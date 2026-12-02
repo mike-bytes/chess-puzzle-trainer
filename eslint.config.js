@@ -3,17 +3,18 @@ import vuePlugin from 'eslint-plugin-vue'
 export default [
   ...vuePlugin.configs['flat/recommended'],
   {
-    files: ['**/*.{js,ts,mjs,cjs}'],
+    files: ['**/*.{js,vue}'],
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: 'module',
+      parser: vuePlugin.vueParser,
     },
     rules: {
-      'no-unused-vars': 'warn',
+      'vue/no-unused-components': 'off',
     },
   },
   {
-    files: ['**/vite.config.ts'],
+    files: ['**/vite.config.js'],
     rules: {},
   },
 ]
