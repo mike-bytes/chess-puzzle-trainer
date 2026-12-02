@@ -1,0 +1,30 @@
+# Dependencies
+node_modules
+
+# TypeScript
+*.tsbuildinfo
+tmp/
+
+# Production
+dist/
+*.local
+
+# Environment variables
+.env*
+.env!.local
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*.8mo
+
+# Vue Tooling
+.vuepress/
+yarn-error.log
+yosemite-sync.json
+
+# binary / addon related
+*.bin
+*.node
