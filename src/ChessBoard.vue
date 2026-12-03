@@ -1,8 +1,7 @@
 ﻿<template>
-  <div
-    ref="boardElement"
-    class="chessboard"
-  />
+  <div class="board-container">
+    <div ref="boardElement" class="chessboard" />
+  </div>
 </template>
 
 <script>
@@ -21,6 +20,7 @@ export default {
       default: 'white',
     },
   },
+  emits: ['fen-changed'],
   data: function (props) {
     return {
       chessGame: null,
@@ -34,7 +34,13 @@ export default {
       this.chessGame.load(newFen);
       this.previousFen = this.chessGame.fen();
       if (this.chessgroundInstance) {
-        this.chessgroundInstance.setPosition(this.chessGame.fen());
+        const color = this.chessGame.turn() === 'w' ? 'white' : 'black';
+        this.chessgroundInstance.set({
+          fen: this.chessGame.fen(),
+          turnColor: color,
+          movable: { color },
+        });
+        this.updateDestinations();
       }
     },
     orientation: function (newOrientation) {
@@ -52,24 +58,38 @@ export default {
         draggable: true,
         moveSpeed: 200,
         snapSpeed: 50,
-        position: this.chessGame.fen(),
-        onMove: (from, to, promotion) => {
-          const move = this.chessGame.move({
-            from,
-            to,
-            promotion: promotion || undefined,
-          });
-          if (move) {
-            this.previousFen = this.chessGame.fen();
-            this.chessgroundInstance.setPosition(this.chessGame.fen());
-          } else {
-            this.chessgroundInstance.setPosition(this.previousFen);
-          }
+        fen: this.chessGame.fen(),
+        turnColor: this.chessGame.turn() === 'w' ? 'white' : 'black',
+        movable: {
+          free: false,
+          color: this.chessGame.turn() === 'w' ? 'white' : 'black',
         },
-        onOutOfBounds: () => {
-          this.chessgroundInstance.setPosition(this.previousFen);
+        events: {
+          move: (orig, dest, capturedPiece) => {
+            try {
+              const move = this.chessGame.move({
+                from: orig,
+                to: dest,
+              });
+              if (move) {
+                this.previousFen = this.chessGame.fen();
+                this.chessgroundInstance.set({ fen: this.chessGame.fen() });
+                const color = this.chessGame.turn() === 'w' ? 'white' : 'black';
+                this.chessgroundInstance.set({ movable: { color } });
+                this.$emit('fen-changed', this.chessGame.fen());
+                // Chessground clears movable.dests internally after this callback;
+                // defer dests update to after that clearing.
+                setTimeout(() => this.updateDestinations(), 0);
+              } else {
+                this.chessgroundInstance.set({ fen: this.previousFen });
+              }
+            } catch (error) {
+              this.chessgroundInstance.set({ fen: this.previousFen });
+            }
+          },
         },
       });
+      this.updateDestinations();
     }
   },
   beforeUnmount: function () {
@@ -77,12 +97,59 @@ export default {
       this.chessgroundInstance.destroy();
       this.chessgroundInstance = null;
     }
-  }
+  },
+  methods: {
+    updateDestinations() {
+      if (!this.chessgroundInstance || !this.chessGame) return;
+      const moves = this.chessGame.moves({ verbose: true });
+      const dests = new Map();
+      for (const m of moves) {
+        if (!dests.has(m.from)) dests.set(m.from, []);
+        dests.get(m.from).push(m.to);
+      }
+      this.chessgroundInstance.set({ movable: { dests } });
+    },
+  },
 };
 </script>
 <style scoped>
 .chessboard {
   width: 400px;
   height: 400px;
+}
+
+.board-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+
+.coords {
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+  font-weight: 700;
+  display: flex;
+  position: absolute;
+}
+
+.coords.ranks {
+  flex-flow: column-reverse;
+  width: 0.8em;
+  height: 100%;
+  top: 1px;
+  right: 0;
+}
+
+.coords.files {
+  text-align: left;
+  flex-flow: row;
+  width: 100%;
+  height: 1.4em;
+  bottom: 0;
+  left: 0;
 }
 </style>

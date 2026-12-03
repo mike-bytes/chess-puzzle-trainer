@@ -12,11 +12,19 @@
     </div>
 
     <div v-else-if="puzzle" class="puzzle">
-      <ChessBoard :starting-fen="puzzle.fen" :orientation="orientation" />
+      <ChessBoard
+        :starting-fen="puzzle.fen"
+        :orientation="orientation"
+        @fen-changed="currentFen = $event"
+      />
+
+      <p class="turn-instruction">{{ turnInstruction }}</p>
 
       <div class="puzzle-details">
         <p class="puzzle-rating">&#9733; Rating: {{ puzzle.rating }}</p>
-        <p class="puzzle-themes">Themes: {{ puzzle.themes.join(', ') }}</p>
+        <p class="puzzle-themes">
+          Themes: {{ puzzle.themes.map(formatTheme).join(', ') }}
+        </p>
       </div>
 
       <button class="button" @click="fetchPuzzle">Load another puzzle</button>
@@ -36,6 +44,7 @@ import { getNextPuzzle } from './services/puzzleService';
 const puzzle = ref(null);
 const loading = ref(false);
 const error = ref(null);
+const currentFen = ref(null);
 
 /**
  * Board orientation follows the side to move in the puzzle position.
@@ -49,6 +58,18 @@ const orientation = computed(() => {
   return sideToMove === 'w' ? 'white' : 'black';
 });
 
+/**
+ * Player turn instruction derived from the current FEN.
+ * 'w' -> White to play, 'b' -> Black to play.
+ */
+const turnInstruction = computed(() => {
+  if (!currentFen.value) return '';
+  const sideToMove = currentFen.value.split(' ')[1];
+  return sideToMove === 'w'
+    ? 'White to play — find the best move'
+    : 'Black to play — find the best move';
+});
+
 async function fetchPuzzle() {
   loading.value = true;
   error.value = null;
@@ -56,11 +77,33 @@ async function fetchPuzzle() {
   try {
     const nextPuzzle = await getNextPuzzle();
     puzzle.value = nextPuzzle;
+    currentFen.value = nextPuzzle.fen;
   } catch (err) {
-    error.value = err.message || 'Failed to load puzzle from Lichess. Please try again.';
+    error.value =
+      err.message || 'Failed to load puzzle from Lichess. Please try again.';
   } finally {
     loading.value = false;
   }
+}
+
+/**
+ * Convert a camelCase Lichess theme identifier into a readable label.
+ * Inserts a space before each uppercase letter, then capitalizes the
+ * first letter of every word. Unknown/future identifiers are handled
+ * gracefully by applying the same transformation.
+ *
+ * @param {string} theme - camelCase theme identifier (e.g. 'veryLong', 'endgame')
+ * @returns {string} readable label (e.g. 'Very Long', 'Endgame')
+ */
+function formatTheme(theme) {
+  if (typeof theme !== 'string' || theme.length === 0) {
+    return theme;
+  }
+  return theme
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .split(' ')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 }
 
 fetchPuzzle();
@@ -99,13 +142,20 @@ fetchPuzzle();
 }
 
 .puzzle-rating {
-  font-weight: bold;
-  font-size: 1.1em;
+  font-size: 1em;
 }
 
 .puzzle-themes {
   color: #555;
   font-size: 0.95em;
+}
+
+.turn-instruction {
+  font-weight: bold;
+  margin-top: 12px;
+  font-size: 1rem;
+  color: #333;
+  text-align: center;
 }
 
 .button {
