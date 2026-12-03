@@ -17,4 +17,7 @@ export default [
     files: ['**/vite.config.js'],
     rules: {},
   },
+  {
+    ignores: ['dist/'],
+  },
 ]
