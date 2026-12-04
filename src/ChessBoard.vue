@@ -20,7 +20,7 @@ export default {
       default: 'white',
     },
   },
-  emits: ['fen-changed'],
+  emits: ['fen-changed', 'move-made'],
   data: function (props) {
     return {
       chessGame: null,
@@ -77,6 +77,14 @@ export default {
                 const color = this.chessGame.turn() === 'w' ? 'white' : 'black';
                 this.chessgroundInstance.set({ movable: { color } });
                 this.$emit('fen-changed', this.chessGame.fen());
+                this.$emit('move-made', {
+                  from: move.from,
+                  to: move.to,
+                  promotion: move.promotion,
+                  uci: move.uci(),
+                  san: move.san(),
+                  fen: this.chessGame.fen(),
+                });
                 // Chessground clears movable.dests internally after this callback;
                 // defer dests update to after that clearing.
                 setTimeout(() => this.updateDestinations(), 0);
