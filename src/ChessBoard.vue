@@ -27,10 +27,20 @@ export default {
       boardElement: null,
       chessgroundInstance: null,
       previousFen: props.startingFen,
+      // FEN before the most recent move; target of the incorrect-move
+      // revert animation.
+      revertFen: props.startingFen,
+      // Timer id of the pending incorrect-move revert sequence, if any.
+      revertTimeout: null,
     };
   },
   watch: {
     startingFen: function (newFen) {
+      // Drop any pending revert: the board is about to show a new position.
+      if (this.revertTimeout) {
+        clearTimeout(this.revertTimeout);
+        this.revertTimeout = null;
+      }
       this.chessGame.load(newFen);
       this.previousFen = this.chessGame.fen();
       if (this.chessgroundInstance) {
@@ -67,11 +77,15 @@ export default {
         events: {
           move: (orig, dest, capturedPiece) => {
             try {
+              // Remember the position before this move so an incorrect but
+              // legal move can be animated back to it later.
+              const beforeFen = this.chessGame.fen();
               const move = this.chessGame.move({
                 from: orig,
                 to: dest,
               });
               if (move) {
+                this.revertFen = beforeFen;
                 this.previousFen = this.chessGame.fen();
                 this.chessgroundInstance.set({ fen: this.chessGame.fen() });
                 const color = this.chessGame.turn() === 'w' ? 'white' : 'black';
@@ -81,8 +95,8 @@ export default {
                   from: move.from,
                   to: move.to,
                   promotion: move.promotion,
-                  uci: move.uci(),
-                  san: move.san(),
+                  uci: move.lan,
+                  san: move.san,
                   fen: this.chessGame.fen(),
                 });
                 // Chessground clears movable.dests internally after this callback;
@@ -101,6 +115,10 @@ export default {
     }
   },
   beforeUnmount: function () {
+    if (this.revertTimeout) {
+      clearTimeout(this.revertTimeout);
+      this.revertTimeout = null;
+    }
     if (this.chessgroundInstance) {
       this.chessgroundInstance.destroy();
       this.chessgroundInstance = null;
@@ -116,6 +134,54 @@ export default {
         dests.get(m.from).push(m.to);
       }
       this.chessgroundInstance.set({ movable: { dests } });
+    },
+    resetPosition(fen) {
+      this.chessGame.load(fen);
+      this.previousFen = this.chessGame.fen();
+      if (this.chessgroundInstance) {
+        const color = this.chessGame.turn() === 'w' ? 'white' : 'black';
+        this.chessgroundInstance.set({
+          fen: this.chessGame.fen(),
+          turnColor: color,
+          movable: { color },
+        });
+        this.updateDestinations();
+      }
+    },
+    /**
+     * Revert an incorrect but legal move: keep the incorrect position visible
+     * briefly, then animate the piece back to its original square so the
+     * player can try again. Player moves are disabled for the whole sequence.
+     */
+    rejectIncorrectMove() {
+      if (!this.chessgroundInstance || !this.chessGame) return;
+
+      // A new position may have arrived while an earlier revert was pending.
+      if (this.revertTimeout) {
+        clearTimeout(this.revertTimeout);
+        this.revertTimeout = null;
+      }
+
+      // Stop the player from making further moves while the feedback runs.
+      this.chessgroundInstance.set({ movable: { color: undefined } });
+
+      const revertFen = this.revertFen;
+      // Keep the incorrect position visible, then animate the piece back to
+      // its original square using Chessground's animated position update.
+      const duration = this.chessgroundInstance.state.animation.duration || 200;
+      this.revertTimeout = setTimeout(() => {
+        this.revertTimeout = null;
+        this.chessGame.load(revertFen);
+        this.previousFen = revertFen;
+        const color = this.chessGame.turn() === 'w' ? 'white' : 'black';
+        this.chessgroundInstance.set({
+          fen: revertFen,
+          turnColor: color,
+          movable: { color },
+        });
+        this.updateDestinations();
+        this.$emit('fen-changed', revertFen);
+      }, 400 + duration);
     },
   },
 };

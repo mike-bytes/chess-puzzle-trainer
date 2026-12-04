@@ -13,17 +13,26 @@
 
     <div v-else-if="puzzle" class="puzzle">
       <ChessBoard
-        :starting-fen="puzzle.fen"
+        ref="chessBoardRef"
+        :starting-fen="boardFen"
         :orientation="orientation"
-        @fen-changed="currentFen = $event"
+        @fen-changed="onFenChanged"
+        @move-made="handleMoveMade"
       />
 
       <p class="turn-instruction">{{ turnInstruction }}</p>
+
+      <div v-if="moveFeedback" class="move-feedback" :class="`feedback-${moveFeedback.type}`">
+        {{ moveFeedback.message }}
+      </div>
 
       <div class="puzzle-details">
         <p class="puzzle-rating">&#9733; Rating: {{ puzzle.rating }}</p>
         <p class="puzzle-themes">
           Themes: {{ puzzle.themes.map(formatTheme).join(', ') }}
+        </p>
+        <p v-if="puzzleProgress" class="puzzle-progress">
+          Move {{ puzzleProgress.current }} of {{ puzzleProgress.total }}
         </p>
       </div>
 
@@ -40,11 +49,17 @@
 import { ref, computed } from 'vue';
 import ChessBoard from './ChessBoard.vue';
 import { getNextPuzzle } from './services/puzzleService';
+import { PuzzleEngine } from './services/puzzleEngine';
 
 const puzzle = ref(null);
 const loading = ref(false);
 const error = ref(null);
+const boardFen = ref(null);
 const currentFen = ref(null);
+const chessBoardRef = ref(null);
+const engine = ref(null);
+const moveFeedback = ref(null);
+const puzzleSolvingSide = ref(null);
 
 /**
  * Board orientation follows the side to move in the puzzle position.
@@ -59,31 +74,85 @@ const orientation = computed(() => {
 });
 
 /**
- * Player turn instruction derived from the current FEN.
+ * Player turn instruction derived from the original puzzle-solving side.
  * 'w' -> White to play, 'b' -> Black to play.
+ * Remains constant throughout the puzzle, regardless of the live position.
  */
 const turnInstruction = computed(() => {
-  if (!currentFen.value) return '';
-  const sideToMove = currentFen.value.split(' ')[1];
-  return sideToMove === 'w'
+  if (!puzzleSolvingSide.value) return '';
+  if (engine.value && engine.value.state.completed) {
+    return 'Puzzle solved!';
+  }
+  return puzzleSolvingSide.value === 'w'
     ? 'White to play — find the best move'
     : 'Black to play — find the best move';
+});
+
+/**
+ * Puzzle progress derived from the engine state.
+ */
+const puzzleProgress = computed(() => {
+  if (!engine.value) return null;
+  return engine.value.state.progress;
 });
 
 async function fetchPuzzle() {
   loading.value = true;
   error.value = null;
+  moveFeedback.value = null;
 
   try {
     const nextPuzzle = await getNextPuzzle();
     puzzle.value = nextPuzzle;
+    boardFen.value = nextPuzzle.fen;
     currentFen.value = nextPuzzle.fen;
+    puzzleSolvingSide.value = nextPuzzle.fen.split(' ')[1];
+    engine.value = new PuzzleEngine(nextPuzzle.fen, nextPuzzle.solution);
   } catch (err) {
     error.value =
       err.message || 'Failed to load puzzle from Lichess. Please try again.';
   } finally {
     loading.value = false;
   }
+}
+
+/**
+ * Handle a move made on the board.
+ * ChessBoard applies legal moves before emitting, so an incorrect but legal
+ * puzzle move must be reverted here.
+ */
+function handleMoveMade(moveData) {
+  if (!engine.value) return;
+
+  const result = engine.value.applyPlayerMove(moveData.uci);
+
+  if (result.accepted) {
+    moveFeedback.value = {
+      type: 'correct',
+      message: 'Correct move!',
+    };
+    // Keep boardFen in sync with the engine position so future reverts
+    // restore to the correct spot.
+    boardFen.value = engine.value.state.fen;
+    currentFen.value = engine.value.state.fen;
+  } else {
+    moveFeedback.value = {
+      type: 'incorrect',
+      message:
+        result.reason === 'Illegal move' ? 'Illegal move.' : 'Incorrect move.',
+    };
+    // Do not remount the board: keep the incorrect position visible, then
+    // let ChessBoard animate the piece back to its original square so the
+    // player can try again. A rejected move does not mutate the engine, so
+    // boardFen stays in sync with the puzzle engine without remounting.
+    boardFen.value = engine.value.state.fen;
+    currentFen.value = engine.value.state.fen;
+    chessBoardRef.value?.rejectIncorrectMove();
+  }
+}
+
+function onFenChanged(fen) {
+  currentFen.value = fen;
 }
 
 /**
@@ -156,6 +225,20 @@ fetchPuzzle();
   font-size: 1rem;
   color: #333;
   text-align: center;
+}
+
+.move-feedback {
+  margin-top: 12px;
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+.feedback-correct {
+  color: #006400;
+}
+
+.feedback-incorrect {
+  color: #b00020;
 }
 
 .button {
