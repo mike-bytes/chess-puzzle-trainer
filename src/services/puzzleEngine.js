@@ -38,10 +38,10 @@ export class PuzzleEngine {
       solutionIndex: this.solutionIndex,
       progress: {
         current: this.playerMovesCount,
-        total: totalPlayerMoves,
+        total: Math.ceil(this.solution.length / 2),
       },
       completed:
-        totalPlayerMoves > 0 && this.playerMovesCount >= totalPlayerMoves,
+        this.solution.length > 0 && this.solutionIndex >= this.solution.length,
     };
   }
 
@@ -145,10 +145,12 @@ export class PuzzleEngine {
    * @returns {Object} { accepted: boolean, reason?: string, uci?: string, move?: Object, fen?: string }
    */
   applyOpponentMove() {
+    // Completion guard: reject moves after the entire solution is exhausted.
+    if (this.state.completed) {
+      return { accepted: false, reason: 'Puzzle already completed' };
+    }
+
     // Player moves live at even indices; the opponent move is at the odd index.
-    // Note: `state.completed` only reflects that the player has made every
-    // player move; a trailing opponent reply may still remain and must be
-    // played, so completion is intentionally not checked here.
     if (this.solutionIndex % 2 === 0) {
       return { accepted: false, reason: 'Not opponent turn' };
     }

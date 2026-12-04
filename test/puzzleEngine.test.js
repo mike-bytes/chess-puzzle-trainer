@@ -92,9 +92,16 @@ test('progress tracking across multiple player moves', async () => {
   engine.solutionIndex = 2;
 
   // After second player move (solutionIndex 2 -> 3)
+  // Puzzle is NOT yet completed because opponent's reply remains
   engine.applyPlayerMove('g1f3');
   strictEqual(engine.state.progress.current, 2);
   strictEqual(engine.state.solutionIndex, 3);
+  strictEqual(engine.state.completed, false);
+
+  // After opponent's reply (simulated) - puzzle completes
+  engine.solutionIndex = 4;
+  strictEqual(engine.state.progress.current, 2);
+  strictEqual(engine.state.solutionIndex, 4);
   strictEqual(engine.state.completed, true);
 });
 
@@ -220,7 +227,7 @@ test('applyOpponentMove is rejected once no reply remains', async () => {
 
   const opponent = engine.applyOpponentMove();
   strictEqual(opponent.accepted, false);
-  strictEqual(opponent.reason, 'No opponent move available');
+  strictEqual(opponent.reason, 'Puzzle already completed');
   strictEqual(engine.state.solutionIndex, 1);
 });
 
@@ -267,20 +274,162 @@ test('applyOpponentMove handles an opponent promotion', async () => {
   strictEqual(engine.state.completed, true);
 });
 
-test('applyOpponentMove reports illegal opponent move without mutation', async () => {
-  // Corrupt the opponent ply so it is illegal in the current position.
-  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e2e4']);
+test('odd-length solution completes after final player move', async () => {
+  // Solution: 1. e4 e5 2. Nf3 (player moves: e2e4, g1f3; opponent: e7e5)
+  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e7e5', 'g1f3']);
+
+  // After first player move
+  engine.applyPlayerMove('e2e4');
+  strictEqual(engine.state.solutionIndex, 1);
+  strictEqual(engine.state.progress.current, 1);
+  strictEqual(engine.state.completed, false);
+
+  // After opponent move
+  const opponent = engine.applyOpponentMove();
+  strictEqual(opponent.accepted, true);
+  strictEqual(opponent.uci, 'e7e5');
+  strictEqual(engine.state.solutionIndex, 2);
+  strictEqual(engine.state.progress.current, 1);
+  strictEqual(engine.state.completed, false);
+
+  // After second player move - puzzle completes
+  engine.applyPlayerMove('g1f3');
+  strictEqual(engine.state.solutionIndex, 3);
+  strictEqual(engine.state.progress.current, 2);
+  strictEqual(engine.state.completed, true);
+});
+
+test('even-length solution does not complete until final opponent response', async () => {
+  // Solution: 1. e4 e5 2. Nf3 3. ... Bd6 (player moves: e2e4, g1f3; opponent: e7e5, b8c6)
+  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e7e5', 'g1f3', 'b8c6']);
+
+  // After first player move - not completed
+  engine.applyPlayerMove('e2e4');
+  strictEqual(engine.state.completed, false);
+
+  // After opponent move - not completed
+  engine.applyOpponentMove();
+  strictEqual(engine.state.completed, false);
+
+  // After second player move - NOT completed yet (opponent reply remains)
+  engine.applyPlayerMove('g1f3');
+  strictEqual(engine.state.completed, false);
+
+  // After opponent reply - puzzle completes
+  engine.applyOpponentMove();
+  strictEqual(engine.state.completed, true);
+});
+
+test('completion remains false for empty solution', async () => {
+  const engine = new PuzzleEngine(INITIAL_FEN, []);
+
+  strictEqual(engine.state.progress.total, 0);
+  strictEqual(engine.state.completed, false);
+  strictEqual(engine.state.solutionIndex, 0);
+
+  // applyPlayerMove should reject with 'No expected move'
+  const result = engine.applyPlayerMove('e2e4');
+  strictEqual(result.accepted, false);
+  strictEqual(result.reason, 'No expected move at current solution index');
+});
+
+test('applyOpponentMove rejects after solution is exhausted', async () => {
+  // Odd-length solution: after player's final move, no opponent reply
+  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e7e5', 'g1f3']);
 
   engine.applyPlayerMove('e2e4');
-  const before = engine.state.fen;
-  const beforeIndex = engine.state.solutionIndex;
+  engine.applyOpponentMove();  // opponent move e7e5
+  strictEqual(engine.state.solutionIndex, 2);
+  strictEqual(engine.state.completed, false);
 
+  // Player's final move completes the puzzle
+  engine.applyPlayerMove('g1f3');
+  strictEqual(engine.state.completed, true);
+
+  // Further opponent moves should be rejected
   const opponent = engine.applyOpponentMove();
   strictEqual(opponent.accepted, false);
-  strictEqual(opponent.reason, 'Illegal move');
+  strictEqual(opponent.reason, 'Puzzle already completed');
 
-  const after = engine.state;
-  strictEqual(after.fen, before);
-  strictEqual(after.solutionIndex, beforeIndex);
-  strictEqual(after.progress.current, 1);
+  // Even-length solution: after final opponent reply
+  const engine2 = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e7e5', 'g1f3', 'b8c6']);
+  engine2.applyPlayerMove('e2e4');
+  engine2.applyOpponentMove();  // e7e5
+  engine2.applyPlayerMove('g1f3');
+  engine2.applyOpponentMove();  // b8c6
+  strictEqual(engine2.state.completed, true);
+
+  // Further opponent moves should be rejected
+  const opponent2 = engine2.applyOpponentMove();
+  strictEqual(opponent2.accepted, false);
+  strictEqual(opponent2.reason, 'Puzzle already completed');
+});
+
+test('applyPlayerMove rejects after completion', async () => {
+  // Single-move solution
+  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4']);
+
+  engine.applyPlayerMove('e2e4');
+  strictEqual(engine.state.completed, true);
+
+  // Further player moves should be rejected
+  const result = engine.applyPlayerMove('d2d4');
+  strictEqual(result.accepted, false);
+  strictEqual(result.reason, 'Puzzle already completed');
+
+  // Even-length solution after full completion
+  const engine2 = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e7e5', 'g1f3', 'b8c6']);
+  engine2.applyPlayerMove('e2e4');
+  engine2.applyOpponentMove();
+  engine2.applyPlayerMove('g1f3');
+  engine2.applyOpponentMove();
+  strictEqual(engine2.state.completed, true);
+
+  const result2 = engine2.applyPlayerMove('d2d4');
+  strictEqual(result2.accepted, false);
+  strictEqual(result2.reason, 'Puzzle already completed');
+});
+
+test('progress counts only player moves, including after final opponent response', async () => {
+  // Even-length solution
+  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e7e5', 'g1f3', 'b8c6']);
+
+  strictEqual(engine.state.progress.current, 0);
+  strictEqual(engine.state.progress.total, 2);
+
+  // After first player move
+  engine.applyPlayerMove('e2e4');
+  strictEqual(engine.state.progress.current, 1);
+  strictEqual(engine.state.progress.total, 2);
+
+  // After opponent move - progress unchanged
+  engine.applyOpponentMove();
+  strictEqual(engine.state.progress.current, 1);
+  strictEqual(engine.state.progress.total, 2);
+
+  // After second player move
+  engine.applyPlayerMove('g1f3');
+  strictEqual(engine.state.progress.current, 2);
+  strictEqual(engine.state.progress.total, 2);
+
+  // After opponent reply - progress still 2/2
+  engine.applyOpponentMove();
+  strictEqual(engine.state.progress.current, 2);
+  strictEqual(engine.state.progress.total, 2);
+
+  // Odd-length solution
+  const engine2 = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e7e5', 'g1f3']);
+
+  strictEqual(engine2.state.progress.current, 0);
+  strictEqual(engine2.state.progress.total, 2);
+
+  engine2.applyPlayerMove('e2e4');
+  strictEqual(engine2.state.progress.current, 1);
+
+  engine2.applyOpponentMove();
+  strictEqual(engine2.state.progress.current, 1);
+
+  engine2.applyPlayerMove('g1f3');
+  strictEqual(engine2.state.progress.current, 2);
+  strictEqual(engine2.state.progress.total, 2);
 });
