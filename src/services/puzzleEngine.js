@@ -134,6 +134,57 @@ export class PuzzleEngine {
   }
 
   /**
+   * Apply the opponent's next solution move (odd solution index).
+   *
+   * Advances `solutionIndex` past the opponent ply without incrementing
+   * `playerMovesCount`, so the player's progress is unaffected. Returns
+   * `accepted: false` (without mutating state) when it is not the opponent's
+   * turn or when no opponent move remains (including a trailing reply after
+   * the player's final move, which is still played).
+   *
+   * @returns {Object} { accepted: boolean, reason?: string, uci?: string, move?: Object, fen?: string }
+   */
+  applyOpponentMove() {
+    // Player moves live at even indices; the opponent move is at the odd index.
+    // Note: `state.completed` only reflects that the player has made every
+    // player move; a trailing opponent reply may still remain and must be
+    // played, so completion is intentionally not checked here.
+    if (this.solutionIndex % 2 === 0) {
+      return { accepted: false, reason: 'Not opponent turn' };
+    }
+
+    const uci = this.solution[this.solutionIndex];
+    if (!uci) {
+      return { accepted: false, reason: 'No opponent move available' };
+    }
+
+    const promotion = uci.length === 5 ? uci[4] : undefined;
+    let move;
+    try {
+      move = this.chess.move({
+        from: uci.slice(0, 2),
+        to: uci.slice(2, 4),
+        promotion,
+      });
+    } catch {
+      return { accepted: false, reason: 'Illegal move' };
+    }
+
+    if (!move) {
+      return { accepted: false, reason: 'Illegal move' };
+    }
+
+    this.solutionIndex += 1;
+
+    return {
+      accepted: true,
+      uci,
+      move,
+      fen: this.chess.fen(),
+    };
+  }
+
+  /**
    * Restore the initial position and reset progress.
    */
   reset() {

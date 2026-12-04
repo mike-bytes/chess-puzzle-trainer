@@ -18,6 +18,7 @@
         :orientation="orientation"
         @fen-changed="onFenChanged"
         @move-made="handleMoveMade"
+        @opponent-move-failed="handleOpponentMoveFailed"
       />
 
       <p class="turn-instruction">{{ turnInstruction }}</p>
@@ -131,9 +132,23 @@ function handleMoveMade(moveData) {
       type: 'correct',
       message: 'Correct move!',
     };
-    // Keep boardFen in sync with the engine position so future reverts
-    // restore to the correct spot.
-    boardFen.value = engine.value.state.fen;
+    // Do NOT touch boardFen here: changing the starting-fen prop would fire
+    // ChessBoard's watcher and re-enable the opponent's pieces. The board is
+    // already at the correct position (it applied the move before emitting),
+    // and reverts use ChessBoard's internal revertFen, not boardFen.
+    currentFen.value = engine.value.state.fen;
+
+    // Automatically play the opponent's reply, then let the player continue.
+    const opponent = engine.value.applyOpponentMove();
+    if (opponent.accepted) {
+      // Keep input locked after the final reply if the puzzle is now solved.
+      const keepLocked = engine.value.state.completed;
+      chessBoardRef.value?.playOpponentMove(opponent.uci, !keepLocked);
+    } else {
+      // No opponent reply remains (solution exhausted): lock the board.
+      chessBoardRef.value?.lockInput();
+    }
+    // Keep the live FEN in sync with the engine's committed position.
     currentFen.value = engine.value.state.fen;
   } else {
     moveFeedback.value = {
@@ -145,7 +160,10 @@ function handleMoveMade(moveData) {
     // let ChessBoard animate the piece back to its original square so the
     // player can try again. A rejected move does not mutate the engine, so
     // boardFen stays in sync with the puzzle engine without remounting.
-    boardFen.value = engine.value.state.fen;
+    // Removed boardFen update: it was previously intended to keep the starting-FEN
+    // prop in sync, but it can trigger the startingFen watcher which races with
+    // rejectIncorrectMove() and disrupts the forward animation. The engine state
+    // is already captured via revertFen in ChessBoard.vue events.move callback.
     currentFen.value = engine.value.state.fen;
     chessBoardRef.value?.rejectIncorrectMove();
   }
@@ -153,6 +171,24 @@ function handleMoveMade(moveData) {
 
 function onFenChanged(fen) {
   currentFen.value = fen;
+}
+
+/**
+ * Recover from an unexpected opponent-move failure.
+ * The engine has already advanced past the opponent ply, but the board could
+ * not reproduce the move, leaving the two out of sync. Resync the board to the
+ * engine's committed position (via the starting-fen watcher) and surface the
+ * problem instead of silently continuing from an inconsistent position.
+ */
+function handleOpponentMoveFailed() {
+  moveFeedback.value = {
+    type: 'incorrect',
+    message: 'Opponent move could not be played. Please reload the puzzle.',
+  };
+  if (engine.value) {
+    boardFen.value = engine.value.state.fen;
+    currentFen.value = engine.value.state.fen;
+  }
 }
 
 /**

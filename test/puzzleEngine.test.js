@@ -170,3 +170,117 @@ test('validateMove is non-mutating even for correct moves', async () => {
   strictEqual(after.solutionIndex, beforeIndex);
   strictEqual(after.progress.current, beforeProgress);
 });
+
+test('applyOpponentMove plays the odd-index move without player progress', async () => {
+  // Solution: 1. e4 e5 2. Nf3 (player: e2e4, g1f3; opponent: e7e5)
+  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e7e5', 'g1f3']);
+
+  engine.applyPlayerMove('e2e4');
+  strictEqual(engine.state.solutionIndex, 1);
+  strictEqual(engine.state.progress.current, 1);
+
+  const opponent = engine.applyOpponentMove();
+  strictEqual(opponent.accepted, true);
+  strictEqual(opponent.uci, 'e7e5');
+
+  const state = engine.state;
+  strictEqual(state.solutionIndex, 2);
+  // Player progress must be unchanged by the opponent move.
+  strictEqual(state.progress.current, 1);
+  strictEqual(state.progress.total, 2);
+  strictEqual(state.completed, false);
+  // After 1...e5 it is White to move again.
+  strictEqual(state.fen.split(' ')[1], 'w');
+  strictEqual(opponent.fen, state.fen);
+});
+
+test('applyOpponentMove is rejected at the player turn without mutation', async () => {
+  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e7e5', 'g1f3']);
+
+  const before = engine.state.fen;
+  const beforeIndex = engine.state.solutionIndex;
+
+  // solutionIndex 0 is even -> a player move is expected, not an opponent move.
+  const opponent = engine.applyOpponentMove();
+  strictEqual(opponent.accepted, false);
+  strictEqual(opponent.reason, 'Not opponent turn');
+
+  const after = engine.state;
+  strictEqual(after.fen, before);
+  strictEqual(after.solutionIndex, beforeIndex);
+  strictEqual(after.progress.current, 0);
+});
+
+test('applyOpponentMove is rejected once no reply remains', async () => {
+  // Single-move solution: the player's only move leaves no opponent reply.
+  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4']);
+
+  engine.applyPlayerMove('e2e4');
+  strictEqual(engine.state.completed, true);
+
+  const opponent = engine.applyOpponentMove();
+  strictEqual(opponent.accepted, false);
+  strictEqual(opponent.reason, 'No opponent move available');
+  strictEqual(engine.state.solutionIndex, 1);
+});
+
+test('full alternation of player and opponent moves completes', async () => {
+  const engine = new PuzzleEngine(INITIAL_FEN, [
+    'e2e4',
+    'e7e5',
+    'g1f3',
+    'b8c6',
+  ]);
+
+  strictEqual(engine.state.progress.total, 2);
+
+  engine.applyPlayerMove('e2e4');
+  strictEqual(engine.applyOpponentMove().accepted, true);
+  strictEqual(engine.state.solutionIndex, 2);
+  strictEqual(engine.state.progress.current, 1);
+
+  engine.applyPlayerMove('g1f3');
+  strictEqual(engine.applyOpponentMove().accepted, true);
+  strictEqual(engine.state.solutionIndex, 4);
+  strictEqual(engine.state.progress.current, 2);
+  strictEqual(engine.state.completed, true);
+
+  // Nothing further can be applied.
+  strictEqual(engine.applyOpponentMove().accepted, false);
+});
+
+test('applyOpponentMove handles an opponent promotion', async () => {
+  // Black to move (player is Black); White's reply promotes a7a8=Q.
+  const promotionFen = '7k/P7/8/8/8/8/8/K7 b - - 0 1';
+  const engine = new PuzzleEngine(promotionFen, ['h8g8', 'a7a8q']);
+
+  const player = engine.applyPlayerMove('h8g8');
+  strictEqual(player.accepted, true);
+  strictEqual(engine.state.solutionIndex, 1);
+
+  const opponent = engine.applyOpponentMove();
+  strictEqual(opponent.accepted, true);
+  strictEqual(opponent.uci, 'a7a8q');
+  strictEqual(engine.state.solutionIndex, 2);
+  // The promoted queen now sits on a8.
+  strictEqual(opponent.fen.split(' ')[0].startsWith('Q'), true);
+  strictEqual(engine.state.completed, true);
+});
+
+test('applyOpponentMove reports illegal opponent move without mutation', async () => {
+  // Corrupt the opponent ply so it is illegal in the current position.
+  const engine = new PuzzleEngine(INITIAL_FEN, ['e2e4', 'e2e4']);
+
+  engine.applyPlayerMove('e2e4');
+  const before = engine.state.fen;
+  const beforeIndex = engine.state.solutionIndex;
+
+  const opponent = engine.applyOpponentMove();
+  strictEqual(opponent.accepted, false);
+  strictEqual(opponent.reason, 'Illegal move');
+
+  const after = engine.state;
+  strictEqual(after.fen, before);
+  strictEqual(after.solutionIndex, beforeIndex);
+  strictEqual(after.progress.current, 1);
+});

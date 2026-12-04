@@ -20,7 +20,7 @@ export default {
       default: 'white',
     },
   },
-  emits: ['fen-changed', 'move-made'],
+  emits: ['fen-changed', 'move-made', 'opponent-move-failed'],
   data: function (props) {
     return {
       chessGame: null,
@@ -32,6 +32,8 @@ export default {
       revertFen: props.startingFen,
       // Timer id of the pending incorrect-move revert sequence, if any.
       revertTimeout: null,
+      // Timer id of the pending opponent-move input restore, if any.
+      opponentTimeout: null,
     };
   },
   watch: {
@@ -40,6 +42,11 @@ export default {
       if (this.revertTimeout) {
         clearTimeout(this.revertTimeout);
         this.revertTimeout = null;
+      }
+      // Drop any pending opponent-move input restore for the same reason.
+      if (this.opponentTimeout) {
+        clearTimeout(this.opponentTimeout);
+        this.opponentTimeout = null;
       }
       this.chessGame.load(newFen);
       this.previousFen = this.chessGame.fen();
@@ -119,6 +126,10 @@ export default {
       clearTimeout(this.revertTimeout);
       this.revertTimeout = null;
     }
+    if (this.opponentTimeout) {
+      clearTimeout(this.opponentTimeout);
+      this.opponentTimeout = null;
+    }
     if (this.chessgroundInstance) {
       this.chessgroundInstance.destroy();
       this.chessgroundInstance = null;
@@ -166,6 +177,20 @@ export default {
       this.chessgroundInstance.set({ movable: { color: undefined } });
 
       const revertFen = this.revertFen;
+      const attemptedFen = this.chessGame.fen();
+
+      // Instantly restore Chessground to the pre-move position (no animation)
+      this.chessgroundInstance.set({
+        fen: revertFen,
+        animation: { enabled: false },
+      });
+
+      // Animate Chessground forward to the attempted move position
+      this.chessgroundInstance.set({
+        fen: attemptedFen,
+        animation: { enabled: true, duration: 200 },
+      });
+
       // Keep the incorrect position visible, then animate the piece back to
       // its original square using Chessground's animated position update.
       const duration = this.chessgroundInstance.state.animation.duration || 200;
@@ -182,6 +207,81 @@ export default {
         this.updateDestinations();
         this.$emit('fen-changed', revertFen);
       }, 400 + duration);
+    },
+    /**
+     * Lock player input without changing the position. Used when the puzzle is
+     * exhausted (no opponent reply remains) so the player cannot keep moving.
+     */
+    lockInput() {
+      if (!this.chessgroundInstance) return;
+      this.chessgroundInstance.set({ movable: { color: undefined } });
+    },
+    /**
+     * Automatically play the opponent's move from the solution with a board
+     * animation, then restore player input for the next player move.
+     *
+     * Uses Chessground's animated `set({ fen })` (not `move()`, which would
+     * re-fire the user move event). Player input is disabled for the whole
+     * sequence and restored once the animation completes, unless `restoreInput`
+     * is false (e.g. the final reply of a solved puzzle, where input stays
+     * locked).
+     *
+     * @param {string} uci - Opponent move in UCI format (e.g. 'e7e5' or 'a7a8q')
+     * @param {boolean} [restoreInput=true] - re-enable player input after animating
+     * @returns {boolean} true if the move was applied, false otherwise
+     */
+    playOpponentMove(uci, restoreInput = true) {
+      if (!this.chessgroundInstance || !this.chessGame) return false;
+
+      // A new position or a new opponent move may have arrived while an earlier
+      // restore was pending.
+      if (this.opponentTimeout) {
+        clearTimeout(this.opponentTimeout);
+        this.opponentTimeout = null;
+      }
+
+      // Stop the player from moving while the opponent reply is shown.
+      this.chessgroundInstance.set({ movable: { color: undefined } });
+
+      const promotion = uci.length === 5 ? uci[4] : undefined;
+      let move;
+      try {
+        move = this.chessGame.move({
+          from: uci.slice(0, 2),
+          to: uci.slice(2, 4),
+          promotion,
+        });
+      } catch {
+        move = null;
+      }
+
+      if (!move) {
+        // The engine and board must never disagree. Surface the failure to the
+        // coordinator instead of silently leaving an inconsistent position.
+        this.$emit('opponent-move-failed', uci);
+        return false;
+      }
+
+      this.previousFen = this.chessGame.fen();
+      const playerColor = this.chessGame.turn() === 'w' ? 'white' : 'black';
+      // Animated position update; turnColor is not derived from the fen.
+      this.chessgroundInstance.set({
+        fen: this.chessGame.fen(),
+        turnColor: playerColor,
+      });
+      this.$emit('fen-changed', this.chessGame.fen());
+
+      const duration = this.chessgroundInstance.state.animation.duration || 200;
+      this.opponentTimeout = setTimeout(() => {
+        this.opponentTimeout = null;
+        if (restoreInput) {
+          this.chessgroundInstance.set({ movable: { color: playerColor } });
+          this.updateDestinations();
+        }
+        // else: keep input locked (puzzle solved, no further player move).
+      }, duration + 20);
+
+      return true;
     },
   },
 };
