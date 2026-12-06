@@ -40,6 +40,29 @@ describe('Lesson metadata', () => {
     });
   });
 
+  it('uses the approved beginner-friendly starting ratings', () => {
+    assert.deepEqual(
+      lessons.map((lesson) => lesson.startingRating),
+      [
+        650, // Checkmate in 1
+        750, // Hanging Pieces
+        750, // Forks
+        900, // Pins
+        750, // Skewers
+        750, // Checkmate in 2
+        900, // Discovered Attacks
+        1100, // Removing the Defender
+        1000, // Deflection
+        1100, // Trapped Pieces
+        850, // Checkmate in 3
+        1100, // Attraction
+        1200, // Clearance
+        1200, // Interference
+        850, // Mixed Tactics
+      ]
+    );
+  });
+
   it('defines the agreed lesson completion and rating adjustments', () => {
     assert.equal(LESSON_CONFIG.puzzlesToComplete, 10);
     assert.equal(LESSON_CONFIG.ratingAdjustment.correct, 15);
