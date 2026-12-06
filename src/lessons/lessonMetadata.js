@@ -1,12 +1,4 @@
-export const LESSON_CONFIG = {
-  puzzlesToComplete: 10,
-  ratingAdjustment: {
-    correct: 15,
-    incorrect: -25,
-  },
-};
-
-const LESSON_THEMES = [
+export const LESSON_THEMES = [
   'mateIn1',
   'hangingPiece',
   'fork',
@@ -23,213 +15,210 @@ const LESSON_THEMES = [
   'interference',
 ];
 
-const lessons = [
+export const LESSONS = [
   {
-    id: 'checkmate-in-1',
+    id: 'mate-in-1',
+    order: 1,
     title: 'Checkmate in 1',
-    description:
-      'Learn to recognize opportunities to deliver checkmate in a single move.',
+    description: 'Find the move that delivers checkmate immediately.',
     explanation:
-      'Checkmate occurs when the opponent’s king is in check and has no legal way to escape.',
+      'Look for a move that leaves the opponent with no legal way to escape check.',
     example: null,
     theme: 'mateIn1',
-    order: 1,
-    startingRating: 800,
+    startingRating: 650,
     ratingMin: 400,
     ratingMax: 1600,
   },
   {
     id: 'hanging-pieces',
+    order: 2,
     title: 'Hanging Pieces',
-    description:
-      'Learn to identify undefended enemy pieces that can be captured.',
+    description: 'Find undefended pieces that can be captured.',
     explanation:
-      'A hanging piece is an undefended piece that can be captured without sufficient compensation.',
+      'A hanging piece is a piece that can be captured without sufficient compensation. Look for pieces your opponent has left undefended.',
     example: null,
     theme: 'hangingPiece',
-    order: 2,
-    startingRating: 850,
+    startingRating: 750,
     ratingMin: 400,
     ratingMax: 1800,
   },
   {
     id: 'forks',
+    order: 3,
     title: 'Forks',
-    description: 'Learn how to attack multiple enemy pieces simultaneously.',
+    description: 'Attack two or more enemy pieces at once.',
     explanation:
-      'A fork occurs when one piece attacks two or more enemy pieces at the same time, often forcing the opponent to lose material.',
+      'A fork happens when one piece attacks multiple enemy pieces simultaneously, often forcing your opponent to lose material.',
     example: null,
     theme: 'fork',
-    order: 3,
-    startingRating: 850,
+    startingRating: 750,
     ratingMin: 400,
     ratingMax: 1900,
   },
   {
     id: 'pins',
+    order: 4,
     title: 'Pins',
-    description:
-      'Learn how to restrict enemy pieces by pinning them to more valuable pieces.',
+    description: 'Use a pin to restrict an opponent’s piece.',
     explanation:
-      'A pin occurs when a piece cannot safely move because doing so would expose a more valuable piece behind it.',
+      'A pinned piece cannot move safely because doing so would expose a more valuable piece or the king behind it.',
     example: null,
     theme: 'pin',
-    order: 4,
-    startingRating: 1000,
+    startingRating: 900,
     ratingMin: 400,
     ratingMax: 2100,
   },
   {
     id: 'skewers',
+    order: 5,
     title: 'Skewers',
-    description:
-      'Learn to attack a valuable piece and capture another piece behind it.',
+    description: 'Attack a valuable piece to win something behind it.',
     explanation:
-      'A skewer attacks a valuable piece first. When that piece moves out of danger, a less valuable piece behind it becomes vulnerable.',
+      'A skewer attacks a valuable piece first. When it moves out of danger, a piece behind it becomes vulnerable.',
     example: null,
     theme: 'skewer',
-    order: 5,
-    startingRating: 850,
+    startingRating: 750,
     ratingMin: 400,
     ratingMax: 1900,
   },
   {
-    id: 'checkmate-in-2',
+    id: 'mate-in-2',
+    order: 6,
     title: 'Checkmate in 2',
-    description:
-      'Learn to calculate a sequence that forces checkmate on the second move.',
+    description: 'Find the sequence that forces checkmate in two moves.',
     explanation:
-      'You must find a first move that forces the opponent into a position where you can deliver checkmate on your next move.',
+      'Plan a move that forces your opponent into a position where you can deliver checkmate on your next move.',
     example: null,
     theme: 'mateIn2',
-    order: 6,
-    startingRating: 950,
+    startingRating: 750,
     ratingMin: 400,
     ratingMax: 2200,
   },
   {
     id: 'discovered-attacks',
+    order: 7,
     title: 'Discovered Attacks',
-    description: 'Learn to uncover attacks by moving a piece out of the way.',
+    description: 'Move one piece to reveal an attack from another.',
     explanation:
-      'A discovered attack happens when one piece moves away and reveals an attack from another piece behind it.',
+      'A discovered attack occurs when moving one piece uncovers an attack from a piece behind it.',
     example: null,
     theme: 'discoveredAttack',
-    order: 7,
-    startingRating: 1000,
+    startingRating: 900,
     ratingMin: 400,
     ratingMax: 2200,
   },
   {
     id: 'removing-the-defender',
+    order: 8,
     title: 'Removing the Defender',
-    description:
-      'Learn to capture or eliminate a piece protecting an important target.',
+    description: 'Capture or distract a piece protecting something important.',
     explanation:
-      'Removing the defender means eliminating a piece that protects another piece or important square, making the target vulnerable.',
+      'Remove the piece defending a valuable target so that the target becomes vulnerable.',
     example: null,
     theme: 'capturingDefender',
-    order: 8,
     startingRating: 1100,
     ratingMin: 400,
     ratingMax: 2300,
   },
   {
     id: 'deflection',
+    order: 9,
     title: 'Deflection',
-    description:
-      'Learn to lure an enemy piece away from its defensive responsibility.',
+    description: 'Force an enemy piece away from its defensive duty.',
     explanation:
-      'A deflection forces an enemy piece away from a square or piece it is protecting, creating a tactical opportunity.',
+      'Deflection involves forcing a defending piece away from an important square or responsibility.',
     example: null,
     theme: 'deflection',
-    order: 9,
-    startingRating: 1100,
+    startingRating: 1000,
     ratingMin: 400,
     ratingMax: 2300,
   },
   {
     id: 'trapped-pieces',
+    order: 10,
     title: 'Trapped Pieces',
-    description:
-      'Learn to recognize enemy pieces that have no safe escape squares.',
+    description: 'Find pieces with no safe escape.',
     explanation:
       'A trapped piece has no safe squares to move to and can often be captured.',
     example: null,
     theme: 'trappedPiece',
-    order: 10,
-    startingRating: 1200,
+    startingRating: 1100,
     ratingMin: 400,
     ratingMax: 2400,
   },
   {
-    id: 'checkmate-in-3',
+    id: 'mate-in-3',
+    order: 11,
     title: 'Checkmate in 3',
-    description: 'Learn to calculate longer forced checkmate sequences.',
+    description: 'Calculate a sequence that forces checkmate in three moves.',
     explanation:
-      'You must calculate a sequence of moves that forces the opponent into checkmate after three moves by your side.',
+      'Look for a forcing sequence that leaves your opponent unable to prevent checkmate.',
     example: null,
     theme: 'mateIn3',
-    order: 11,
-    startingRating: 1150,
+    startingRating: 850,
     ratingMin: 400,
     ratingMax: 2400,
   },
   {
     id: 'attraction',
+    order: 12,
     title: 'Attraction',
-    description: 'Learn to lure an enemy piece onto a vulnerable square.',
+    description: 'Lure an enemy piece onto a vulnerable square.',
     explanation:
-      'Attraction encourages an opponent’s piece to move to a square where it becomes vulnerable to an attack or combination.',
+      'Attraction uses a sacrifice or threat to draw an enemy piece to a square where it becomes vulnerable.',
     example: null,
     theme: 'attraction',
-    order: 12,
-    startingRating: 1300,
+    startingRating: 1100,
     ratingMin: 400,
     ratingMax: 2500,
   },
   {
     id: 'clearance',
+    order: 13,
     title: 'Clearance',
-    description:
-      'Learn to create tactical opportunities by clearing a square, file, or diagonal.',
+    description: 'Move a piece to open an important line or square.',
     explanation:
-      'A clearance move vacates a square or line so another piece can use it to attack or deliver checkmate.',
+      'A clearance move gets a piece out of the way so another piece can use the newly opened line or square.',
     example: null,
     theme: 'clearance',
-    order: 13,
-    startingRating: 1400,
+    startingRating: 1200,
     ratingMin: 400,
     ratingMax: 2600,
   },
   {
     id: 'interference',
+    order: 14,
     title: 'Interference',
-    description: 'Learn to disrupt the coordination between enemy pieces.',
+    description: 'Block the connection between enemy pieces.',
     explanation:
-      'Interference occurs when a piece is placed between two enemy pieces, disrupting their ability to defend or support each other.',
+      'Interference disrupts the coordination between enemy pieces by placing a piece where it blocks an important line.',
     example: null,
     theme: 'interference',
-    order: 14,
-    startingRating: 1350,
+    startingRating: 1200,
     ratingMin: 400,
     ratingMax: 2500,
   },
   {
     id: 'mixed-tactics',
-    title: 'Mixed Tactics',
-    description:
-      'Combine everything you have learned to solve puzzles involving different tactical themes.',
-    explanation:
-      'Mixed tactics challenge you to identify the right tactical idea without being told which theme to look for.',
-    example: null,
-    theme: [...LESSON_THEMES],
     order: 15,
-    startingRating: 1100,
+    title: 'Mixed Tactics',
+    description: 'Practice identifying different tactical patterns.',
+    explanation:
+      'Apply what you have learned by recognizing and solving a variety of tactical patterns.',
+    example: null,
+    theme: LESSON_THEMES,
+    startingRating: 850,
     ratingMin: 400,
     ratingMax: 2600,
   },
 ];
 
-export { LESSON_THEMES };
-export default lessons;
+export const LESSON_CONFIG = {
+  puzzlesToComplete: 10,
+  ratingAdjustment: {
+    correct: 15,
+    incorrect: -25,
+  },
+};
+
+export default LESSONS;
