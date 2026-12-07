@@ -20,56 +20,37 @@ export const LESSON_EXAMPLES = {
 
   'hanging-pieces': {
     id: 'hanging-pieces-example',
-    title: 'Finding a Hanging Piece',
-    description: 'Use a forcing move to win an exposed piece.',
-    source: 'MentoChess',
-    sourceUrl: 'https://mentochess.com/chess-puzzles/hanging-piece',
-    startingFen: '6k1/p3r1bp/1p3p2/5N2/8/8/PP5P/3r1RK1 w - - 0 30',
+    title: 'Capturing a Hanging Piece',
+    description: 'Capture an undefended enemy piece to win material.',
+    source: 'Wangyi Chess',
+    sourceUrl:
+      'https://chess.hksapientia.org/en/problems/hanging-piece-basic-1/',
+    startingFen: '4k3/8/8/3r4/8/8/3Q4/4K3 w - - 0 1',
     moves: [
       {
-        uci: 'f5e7',
+        uci: 'd2d5',
         explanation:
-          'The knight captures the rook on e7 with check. Black must respond to the check.',
-      },
-      {
-        uci: 'g8f7',
-        explanation: 'The black king moves to f7 to escape check.',
-      },
-      {
-        uci: 'f1d1',
-        explanation:
-          'White captures the other black rook on d1, winning additional material.',
+          'Qxd5 — White captures the undefended rook with the queen. Black has no piece that can recapture it.',
       },
     ],
     conclusion:
-      'A hanging piece is insufficiently protected. Look for forcing captures and checks that prevent the opponent from saving their material.',
+      'A hanging piece is an enemy piece that is not adequately defended. Look for pieces you can capture safely.',
   },
 
   forks: {
     id: 'forks-example',
     title: 'The Knight Fork',
-    description: 'Attack two valuable pieces at once.',
-    source: 'MentoChess',
-    sourceUrl: 'https://mentochess.com/chess-puzzles/fork',
-    startingFen: '2r3k1/p5p1/2p3N1/2Pp4/1n4Pp/5P1P/1PP2B2/5K2 w - - 1 29',
+    description: 'Attack two enemy pieces with one move.',
+    startingFen: '7k/8/3r4/N7/8/8/1b6/4K3 w - - 0 1',
     moves: [
       {
-        uci: 'g6e7',
+        uci: 'a5c4',
         explanation:
-          'The knight jumps to e7 with check while attacking the black rook on c8.',
-      },
-      {
-        uci: 'g8f7',
-        explanation:
-          'Black moves the king out of check, but cannot save the rook.',
-      },
-      {
-        uci: 'e7c8',
-        explanation: 'White captures the rook with the knight.',
+          'Nc4 — The knight attacks the rook on d6 and bishop on b2 simultaneously. Black cannot save both pieces with one move.',
       },
     ],
     conclusion:
-      'A fork attacks two or more targets simultaneously. A check is especially powerful because the opponent must respond to the king threat.',
+      'A fork happens when one piece attacks two or more enemy pieces at the same time.',
   },
 
   pins: {
