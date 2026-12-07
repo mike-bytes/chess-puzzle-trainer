@@ -20,15 +20,17 @@
   </header>
 </template>
 
-<script setup>
-defineProps({
-  currentScreen: {
-    type: String,
-    required: true,
+<script>
+export default {
+  name: 'AppHeader',
+  props: {
+    currentScreen: {
+      type: String,
+      required: true,
+    },
   },
-});
-
-defineEmits(['back']);
+  emits: ['back'],
+};
 </script>
 
 <style scoped>

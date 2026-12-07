@@ -36,25 +36,29 @@
   </section>
 </template>
 
-<script setup>
-import { computed } from 'vue';
+<script>
+export default {
+  name: 'LessonNavigation',
 
-const props = defineProps({
-  lessons: {
-    type: Array,
-    required: true,
+  props: {
+    lessons: {
+      type: Array,
+      required: true,
+    },
+    currentLessonId: {
+      type: String,
+      default: null,
+    },
   },
-  currentLessonId: {
-    type: String,
-    default: null,
+
+  emits: ['select-lesson'],
+
+  computed: {
+    completedLessons() {
+      return this.lessons.filter((lesson) => lesson.completed).length;
+    },
   },
-});
-
-defineEmits(['select-lesson']);
-
-const completedLessons = computed(
-  () => props.lessons.filter((lesson) => lesson.completed).length
-);
+};
 </script>
 
 <style scoped>

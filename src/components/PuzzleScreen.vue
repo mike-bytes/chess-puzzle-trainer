@@ -114,82 +114,95 @@
   </div>
 </template>
 
-<script setup>
-import { ref } from 'vue';
+<script>
 import ChessBoard from './ChessBoard.vue';
 
-defineProps({
-  lesson: {
-    type: Object,
-    default: null,
-  },
-  lessonProgress: {
-    type: Object,
-    default: null,
-  },
-  completedCount: {
-    type: Number,
-    required: true,
-  },
-  puzzlesToComplete: {
-    type: Number,
-    required: true,
-  },
-  targetRating: {
-    type: Number,
-    default: null,
-  },
-  loading: {
-    type: Boolean,
-    required: true,
-  },
-  error: {
-    type: String,
-    default: null,
-  },
-  puzzle: {
-    type: Object,
-    default: null,
-  },
-  puzzleCompleted: {
-    type: Boolean,
-    default: false,
-  },
-  boardFen: {
-    type: String,
-    default: null,
-  },
-  orientation: {
-    type: String,
-    default: 'white',
-  },
-  moveFeedback: {
-    type: Object,
-    default: null,
-  },
-  turnInstruction: {
-    type: String,
-    default: '',
-  },
-});
+export default {
+  name: 'PuzzleScreen',
 
-defineEmits([
-  'retry',
-  'fen-changed',
-  'move-made',
-  'opponent-move-failed',
-  'opponent-move-complete',
-  'next-puzzle',
-  'back',
-]);
+  components: {
+    ChessBoard,
+  },
 
-const chessBoardRef = ref(null);
+  props: {
+    lesson: {
+      type: Object,
+      default: null,
+    },
+    lessonProgress: {
+      type: Object,
+      default: null,
+    },
+    completedCount: {
+      type: Number,
+      required: true,
+    },
+    puzzlesToComplete: {
+      type: Number,
+      required: true,
+    },
+    targetRating: {
+      type: Number,
+      default: null,
+    },
+    loading: {
+      type: Boolean,
+      required: true,
+    },
+    error: {
+      type: String,
+      default: null,
+    },
+    puzzle: {
+      type: Object,
+      default: null,
+    },
+    puzzleCompleted: {
+      type: Boolean,
+      default: false,
+    },
+    boardFen: {
+      type: String,
+      default: null,
+    },
+    orientation: {
+      type: String,
+      default: 'white',
+    },
+    moveFeedback: {
+      type: Object,
+      default: null,
+    },
+    turnInstruction: {
+      type: String,
+      default: '',
+    },
+  },
 
-defineExpose({
-  playOpponentMove: (...args) => chessBoardRef.value?.playOpponentMove(...args),
-  lockInput: () => chessBoardRef.value?.lockInput(),
-  rejectIncorrectMove: () => chessBoardRef.value?.rejectIncorrectMove(),
-});
+  emits: [
+    'retry',
+    'fen-changed',
+    'move-made',
+    'opponent-move-failed',
+    'opponent-move-complete',
+    'next-puzzle',
+    'back',
+  ],
+
+  methods: {
+    playOpponentMove(...args) {
+      return this.$refs.chessBoardRef?.playOpponentMove(...args);
+    },
+
+    lockInput() {
+      return this.$refs.chessBoardRef?.lockInput();
+    },
+
+    rejectIncorrectMove() {
+      return this.$refs.chessBoardRef?.rejectIncorrectMove();
+    },
+  },
+};
 </script>
 
 <style scoped>

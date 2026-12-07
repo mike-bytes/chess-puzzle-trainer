@@ -44,14 +44,6 @@
       <button v-if="!isComplete" type="button" @click="nextMove">Next</button>
 
       <button v-else type="button" @click="resetExample">Replay</button>
-
-      <button
-        v-if="currentMoveIndex > 0 && !isComplete"
-        type="button"
-        @click="resetExample"
-      >
-        Reset
-      </button>
     </div>
   </section>
 </template>

@@ -30,32 +30,39 @@
       </div>
 
       <button class="button button-primary" @click="$emit('start')">
-        {{ progress.completed ? 'Replay Lesson' : 'Start Lesson' }}
-        →
+        Start Lesson →
       </button>
     </section>
   </section>
 </template>
 
-<script setup>
+<script>
 import GuidedExample from './GuidedExample.vue';
 
-defineProps({
-  lesson: {
-    type: Object,
-    required: true,
-  },
-  example: {
-    type: Object,
-    default: null,
-  },
-  progress: {
-    type: Object,
-    required: true,
-  },
-});
+export default {
+  name: 'LessonOverview',
 
-defineEmits(['start']);
+  components: {
+    GuidedExample,
+  },
+
+  props: {
+    lesson: {
+      type: Object,
+      required: true,
+    },
+    example: {
+      type: Object,
+      default: null,
+    },
+    progress: {
+      type: Object,
+      required: true,
+    },
+  },
+
+  emits: ['start'],
+};
 </script>
 
 <style scoped>

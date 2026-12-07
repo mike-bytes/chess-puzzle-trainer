@@ -27,7 +27,7 @@
             <template v-else>★</template>
           </span>
 
-          <span class="marker-number">{{ lesson.order }}</span>
+          <!-- <span class="marker-number">{{ lesson.order }}</span> -->
           <span class="marker-title">{{ lesson.title }}</span>
 
           <span v-if="lesson.completed" class="marker-status"> Completed </span>
@@ -70,8 +70,7 @@
           class="start-button"
           @click="$emit('select-lesson', selectedLesson.id)"
         >
-          {{ selectedLesson.completed ? 'Replay Lesson' : 'View Lesson' }}
-          <span>→</span>
+          View Lesson →
         </button>
       </div>
     </section>
