@@ -2,6 +2,16 @@
   <div class="app">
     <h1>Chess Puzzle Trainer</h1>
 
+    <div v-if="currentLesson" class="lesson-details">
+      <h2>{{ currentLesson.title }}</h2>
+      <p>{{ currentLesson.description }}</p>
+      <p>
+        Puzzles completed: {{ completedCount }} /
+        {{ puzzlesToComplete }}
+      </p>
+      <p>Target rating: {{ targetRating }}</p>
+    </div>
+
     <div v-if="loading" class="loading">
       <p>Loading puzzle&#8230;</p>
     </div>
@@ -12,6 +22,8 @@
     </div>
 
     <div v-else-if="puzzle" class="puzzle">
+      <p class="turn-instruction">{{ turnInstruction }}</p>
+
       <ChessBoard
         ref="chessBoardRef"
         :starting-fen="boardFen"
@@ -19,11 +31,14 @@
         @fen-changed="onFenChanged"
         @move-made="handleMoveMade"
         @opponent-move-failed="handleOpponentMoveFailed"
+        @opponent-move-complete="handleOpponentMoveComplete"
       />
 
-      <p class="turn-instruction">{{ turnInstruction }}</p>
-
-      <div v-if="moveFeedback" class="move-feedback" :class="`feedback-${moveFeedback.type}`">
+      <div
+        v-if="moveFeedback"
+        class="move-feedback"
+        :class="`feedback-${moveFeedback.type}`"
+      >
         {{ moveFeedback.message }}
       </div>
 
@@ -37,7 +52,17 @@
         </p>
       </div>
 
-      <button class="button" @click="fetchPuzzle">Load another puzzle</button>
+      <button
+        v-if="engine?.state.completed && completedCount < puzzlesToComplete"
+        class="button"
+        @click="fetchPuzzle"
+      >
+        Next puzzle
+      </button>
+
+      <p v-if="completedCount >= puzzlesToComplete" class="lesson-complete">
+        Lesson completed!
+      </p>
     </div>
 
     <div v-else class="empty">
@@ -49,8 +74,10 @@
 <script setup>
 import { ref, computed } from 'vue';
 import ChessBoard from './ChessBoard.vue';
-import { getNextPuzzle } from './services/puzzleService';
 import { PuzzleEngine } from './services/puzzleEngine';
+import { PuzzleSessionService } from './services/puzzleSessionService';
+
+const session = new PuzzleSessionService();
 
 const puzzle = ref(null);
 const loading = ref(false);
@@ -62,65 +89,94 @@ const engine = ref(null);
 const moveFeedback = ref(null);
 const puzzleSolvingSide = ref(null);
 
-/**
- * Board orientation follows the side to move in the puzzle position.
- * 'w' -> white at the bottom, 'b' -> black at the bottom.
- */
+const currentLesson = ref(null);
+const completedCount = ref(0);
+const puzzlesToComplete = ref(10);
+const targetRating = ref(null);
+
+function syncSessionState() {
+  const state = session.state;
+  currentLesson.value = state.lesson;
+  completedCount.value = state.completedCount;
+  puzzlesToComplete.value = state.puzzlesToComplete;
+  targetRating.value = state.targetRating;
+}
+
 const orientation = computed(() => {
-  if (!puzzle.value) {
-    return 'white';
-  }
+  if (!puzzle.value) return 'white';
+
   const sideToMove = puzzle.value.fen.split(' ')[1];
   return sideToMove === 'w' ? 'white' : 'black';
 });
 
-/**
- * Player turn instruction derived from the original puzzle-solving side.
- * 'w' -> White to play, 'b' -> Black to play.
- * Remains constant throughout the puzzle, regardless of the live position.
- */
 const turnInstruction = computed(() => {
   if (!puzzleSolvingSide.value) return '';
-  if (engine.value && engine.value.state.completed) {
+
+  if (engine.value?.state.completed) {
     return 'Puzzle solved!';
   }
-  return puzzleSolvingSide.value === 'w'
-    ? 'White to play — find the best move'
-    : 'Black to play — find the best move';
+
+  return puzzleSolvingSide.value === 'w' ? 'White to play' : 'Black to play';
 });
 
-/**
- * Puzzle progress derived from the engine state.
- */
 const puzzleProgress = computed(() => {
   if (!engine.value) return null;
   return engine.value.state.progress;
 });
 
 async function fetchPuzzle() {
+  if (loading.value || session.state.completed) return;
+
   loading.value = true;
   error.value = null;
   moveFeedback.value = null;
 
   try {
-    const nextPuzzle = await getNextPuzzle();
+    const nextPuzzle = await session.loadNextPuzzle();
+
     puzzle.value = nextPuzzle;
     boardFen.value = nextPuzzle.fen;
     currentFen.value = nextPuzzle.fen;
     puzzleSolvingSide.value = nextPuzzle.fen.split(' ')[1];
     engine.value = new PuzzleEngine(nextPuzzle.fen, nextPuzzle.solution);
+
+    syncSessionState();
   } catch (err) {
-    error.value =
-      err.message || 'Failed to load puzzle from Lichess. Please try again.';
+    error.value = err.message || 'Failed to load puzzle. Please try again.';
   } finally {
     loading.value = false;
   }
 }
 
 /**
+ * Record a completed puzzle exactly once.
+ * The session clears its currentPuzzle after recording it.
+ */
+function completeCurrentPuzzle() {
+  if (!engine.value?.state.completed) return;
+  if (!session.state.currentPuzzle) return;
+
+  session.recordCorrectPuzzle();
+  syncSessionState();
+
+  moveFeedback.value = {
+    type: 'correct',
+    message: session.state.completed
+      ? 'Puzzle solved! Lesson completed!'
+      : 'Puzzle solved! Well done.',
+  };
+}
+
+/**
+ * Handle the end of an opponent animation.
+ * Only the final opponent response completes a puzzle.
+ */
+function handleOpponentMoveComplete() {
+  completeCurrentPuzzle();
+}
+
+/**
  * Handle a move made on the board.
- * ChessBoard applies legal moves before emitting, so an incorrect but legal
- * puzzle move must be reverted here.
  */
 function handleMoveMade(moveData) {
   if (!engine.value) return;
@@ -132,23 +188,22 @@ function handleMoveMade(moveData) {
       type: 'correct',
       message: 'Correct move!',
     };
-    // Do NOT touch boardFen here: changing the starting-fen prop would fire
-    // ChessBoard's watcher and re-enable the opponent's pieces. The board is
-    // already at the correct position (it applied the move before emitting),
-    // and reverts use ChessBoard's internal revertFen, not boardFen.
+
     currentFen.value = engine.value.state.fen;
 
-    // Automatically play the opponent's reply, then let the player continue.
     const opponent = engine.value.applyOpponentMove();
+
     if (opponent.accepted) {
-      // Keep input locked after the final reply if the puzzle is now solved.
       const keepLocked = engine.value.state.completed;
       chessBoardRef.value?.playOpponentMove(opponent.uci, !keepLocked);
     } else {
-      // No opponent reply remains (solution exhausted): lock the board.
       chessBoardRef.value?.lockInput();
+
+      // No opponent reply remains, so the player move
+      // completed the solution.
+      completeCurrentPuzzle();
     }
-    // Keep the live FEN in sync with the engine's committed position.
+
     currentFen.value = engine.value.state.fen;
   } else {
     moveFeedback.value = {
@@ -156,14 +211,13 @@ function handleMoveMade(moveData) {
       message:
         result.reason === 'Illegal move' ? 'Illegal move.' : 'Incorrect move.',
     };
-    // Do not remount the board: keep the incorrect position visible, then
-    // let ChessBoard animate the piece back to its original square so the
-    // player can try again. A rejected move does not mutate the engine, so
-    // boardFen stays in sync with the puzzle engine without remounting.
-    // Removed boardFen update: it was previously intended to keep the starting-FEN
-    // prop in sync, but it can trigger the startingFen watcher which races with
-    // rejectIncorrectMove() and disrupts the forward animation. The engine state
-    // is already captured via revertFen in ChessBoard.vue events.move callback.
+
+    // Only an incorrect legal move counts as a failed attempt.
+    if (result.reason !== 'Illegal move') {
+      session.recordIncorrectMove();
+      syncSessionState();
+    }
+
     currentFen.value = engine.value.state.fen;
     chessBoardRef.value?.rejectIncorrectMove();
   }
@@ -173,37 +227,23 @@ function onFenChanged(fen) {
   currentFen.value = fen;
 }
 
-/**
- * Recover from an unexpected opponent-move failure.
- * The engine has already advanced past the opponent ply, but the board could
- * not reproduce the move, leaving the two out of sync. Resync the board to the
- * engine's committed position (via the starting-fen watcher) and surface the
- * problem instead of silently continuing from an inconsistent position.
- */
 function handleOpponentMoveFailed() {
   moveFeedback.value = {
     type: 'incorrect',
     message: 'Opponent move could not be played. Please reload the puzzle.',
   };
+
   if (engine.value) {
     boardFen.value = engine.value.state.fen;
     currentFen.value = engine.value.state.fen;
   }
 }
 
-/**
- * Convert a camelCase Lichess theme identifier into a readable label.
- * Inserts a space before each uppercase letter, then capitalizes the
- * first letter of every word. Unknown/future identifiers are handled
- * gracefully by applying the same transformation.
- *
- * @param {string} theme - camelCase theme identifier (e.g. 'veryLong', 'endgame')
- * @returns {string} readable label (e.g. 'Very Long', 'Endgame')
- */
 function formatTheme(theme) {
   if (typeof theme !== 'string' || theme.length === 0) {
     return theme;
   }
+
   return theme
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .split(' ')
@@ -211,6 +251,9 @@ function formatTheme(theme) {
     .join(' ');
 }
 
+// Start the first lesson.
+session.startLesson('mate-in-1');
+syncSessionState();
 fetchPuzzle();
 </script>
 
@@ -221,6 +264,11 @@ fetchPuzzle();
   padding: 20px;
   max-width: 520px;
   margin: 0 auto;
+}
+
+.lesson-details {
+  margin-top: 20px;
+  line-height: 1.5;
 }
 
 .loading {
@@ -269,7 +317,8 @@ fetchPuzzle();
   font-size: 0.95rem;
 }
 
-.feedback-correct {
+.feedback-correct,
+.lesson-complete {
   color: #006400;
 }
 

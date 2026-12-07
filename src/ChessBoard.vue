@@ -20,7 +20,12 @@ export default {
       default: 'white',
     },
   },
-  emits: ['fen-changed', 'move-made', 'opponent-move-failed'],
+  emits: [
+    'fen-changed',
+    'move-made',
+    'opponent-move-failed',
+    'opponent-move-complete',
+  ],
   data: function (props) {
     return {
       chessGame: null,
@@ -279,6 +284,8 @@ export default {
           this.updateDestinations();
         }
         // else: keep input locked (puzzle solved, no further player move).
+
+        this.$emit('opponent-move-complete');
       }, duration + 20);
 
       return true;

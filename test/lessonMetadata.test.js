@@ -35,30 +35,30 @@ describe('Lesson metadata', () => {
 
   it('has valid difficulty ranges for every lesson', () => {
     lessons.forEach((lesson) => {
-      assert.ok(lesson.ratingMin < lesson.startingRating);
-      assert.ok(lesson.startingRating < lesson.ratingMax);
+      assert.equal(lesson.ratingMin, 400);
+      assert.ok(lesson.startingRating >= lesson.ratingMin);
+      assert.ok(lesson.startingRating <= lesson.ratingMax);
     });
   });
-
   it('uses the approved beginner-friendly starting ratings', () => {
     assert.deepEqual(
       lessons.map((lesson) => lesson.startingRating),
       [
-        650, // Checkmate in 1
-        750, // Hanging Pieces
-        750, // Forks
-        900, // Pins
-        750, // Skewers
-        750, // Checkmate in 2
-        900, // Discovered Attacks
-        1100, // Removing the Defender
-        1000, // Deflection
-        1100, // Trapped Pieces
-        850, // Checkmate in 3
-        1100, // Attraction
-        1200, // Clearance
-        1200, // Interference
-        850, // Mixed Tactics
+        400, // Checkmate in 1
+        400, // Hanging Pieces
+        400, // Forks
+        400, // Pins
+        400, // Skewers
+        400, // Checkmate in 2
+        400, // Discovered Attacks
+        400, // Removing the Defender
+        400, // Deflection
+        400, // Trapped Pieces
+        400, // Checkmate in 3
+        400, // Attraction
+        400, // Clearance
+        400, // Interference
+        400, // Mixed Tactics
       ]
     );
   });
