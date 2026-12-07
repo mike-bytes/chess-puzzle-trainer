@@ -1,73 +1,123 @@
 <template>
   <div class="app">
-    <h1>Chess Puzzle Trainer</h1>
-
-    <div v-if="currentLesson" class="lesson-details">
-      <h2>{{ currentLesson.title }}</h2>
-      <p>{{ currentLesson.description }}</p>
-      <p>
-        Puzzles completed: {{ completedCount }} /
-        {{ puzzlesToComplete }}
-      </p>
-      <p>Target rating: {{ targetRating }}</p>
-    </div>
-
-    <div v-if="loading" class="loading">
-      <p>Loading puzzle&#8230;</p>
-    </div>
-
-    <div v-else-if="error" class="error">
-      <p class="error-message">{{ error }}</p>
-      <button class="button" @click="fetchPuzzle">Try again</button>
-    </div>
-
-    <div v-else-if="puzzle" class="puzzle">
-      <p class="turn-instruction">{{ turnInstruction }}</p>
-
-      <ChessBoard
-        ref="chessBoardRef"
-        :starting-fen="boardFen"
-        :orientation="orientation"
-        @fen-changed="onFenChanged"
-        @move-made="handleMoveMade"
-        @opponent-move-failed="handleOpponentMoveFailed"
-        @opponent-move-complete="handleOpponentMoveComplete"
-      />
-
-      <div
-        v-if="moveFeedback"
-        class="move-feedback"
-        :class="`feedback-${moveFeedback.type}`"
-      >
-        {{ moveFeedback.message }}
+    <header class="app-header">
+      <div class="header-content">
+        <div class="header-icon">♞</div>
+        <div>
+          <h1>Little Chess Club</h1>
+          <p>A little practice, a lot of progress ♡</p>
+        </div>
       </div>
+    </header>
 
-      <div class="puzzle-details">
-        <p class="puzzle-rating">&#9733; Rating: {{ puzzle.rating }}</p>
-        <p class="puzzle-themes">
-          Themes: {{ puzzle.themes.map(formatTheme).join(', ') }}
+    <main class="main-content">
+      <section v-if="currentLesson" class="lesson-card">
+        <div class="lesson-heading">
+          <div>
+            <p class="section-label">YOUR LEARNING PATH</p>
+            <h2>{{ currentLesson.title }} ✨</h2>
+          </div>
+
+          <span class="lesson-badge">
+            {{
+              completedCount >= puzzlesToComplete ? 'Completed' : 'In progress'
+            }}
+          </span>
+        </div>
+
+        <p class="lesson-description">
+          {{ currentLesson.description }}
         </p>
-        <p v-if="puzzleProgress" class="puzzle-progress">
-          Move {{ puzzleProgress.current }} of {{ puzzleProgress.total }}
-        </p>
-      </div>
 
-      <button
-        v-if="engine?.state.completed && completedCount < puzzlesToComplete"
-        class="button"
-        @click="fetchPuzzle"
-      >
-        Next puzzle
-      </button>
+        <div class="progress-grid">
+          <div class="progress-item">
+            <span class="progress-label">PUZZLES</span>
+            <strong>{{ completedCount }} / {{ puzzlesToComplete }}</strong>
+          </div>
 
-      <p v-if="completedCount >= puzzlesToComplete" class="lesson-complete">
-        Lesson completed!
-      </p>
-    </div>
+          <div class="progress-item">
+            <span class="progress-label">CURRENT RATING</span>
+            <strong>{{ targetRating }}</strong>
+          </div>
+        </div>
 
-    <div v-else class="empty">
-      <button class="button" @click="fetchPuzzle">Load puzzle</button>
-    </div>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            :style="{
+              width: `${(completedCount / puzzlesToComplete) * 100}%`,
+            }"
+          ></div>
+        </div>
+      </section>
+
+      <section v-if="loading" class="message-card loading">
+        <p>Finding your next puzzle... ♡</p>
+      </section>
+
+      <section v-else-if="error" class="message-card error">
+        <p class="error-message">{{ error }}</p>
+
+        <button class="button button-primary" @click="fetchPuzzle">
+          Try again
+        </button>
+      </section>
+
+      <section v-else-if="puzzle" class="puzzle-card">
+        <p class="section-label">FIND THE BEST MOVE</p>
+
+        <div class="puzzle-status-row">
+          <div
+            class="status-message"
+            :class="
+              moveFeedback
+                ? `feedback-${moveFeedback.type}`
+                : 'turn-instruction'
+            "
+          >
+            {{ moveFeedback?.message || `${turnInstruction}` }}
+          </div>
+
+          <span class="rating-badge"> ★ {{ puzzle.rating }} </span>
+        </div>
+
+        <div class="board-container">
+          <ChessBoard
+            ref="chessBoardRef"
+            :starting-fen="boardFen"
+            :orientation="orientation"
+            @fen-changed="onFenChanged"
+            @move-made="handleMoveMade"
+            @opponent-move-failed="handleOpponentMoveFailed"
+            @opponent-move-complete="handleOpponentMoveComplete"
+          />
+        </div>
+
+        <div class="puzzle-footer">
+          <button
+            v-if="engine?.state.completed && completedCount < puzzlesToComplete"
+            class="button button-primary"
+            @click="fetchPuzzle"
+          >
+            Next puzzle →
+          </button>
+
+          <p v-if="completedCount >= puzzlesToComplete" class="lesson-complete">
+            Lesson completed! Great work! 🎉
+          </p>
+        </div>
+      </section>
+
+      <section v-else class="message-card">
+        <p>No puzzle loaded.</p>
+
+        <button class="button button-primary" @click="fetchPuzzle">
+          Load puzzle
+        </button>
+      </section>
+
+      <p class="encouragement">You got this! ♡</p>
+    </main>
   </div>
 </template>
 
@@ -76,8 +126,10 @@ import { ref, computed } from 'vue';
 import ChessBoard from './ChessBoard.vue';
 import { PuzzleEngine } from './services/puzzleEngine';
 import { PuzzleSessionService } from './services/puzzleSessionService';
+import { LessonProgressService } from './services/lessonProgressService';
 
 const session = new PuzzleSessionService();
+const lessonProgress = new LessonProgressService();
 
 const puzzle = ref(null);
 const loading = ref(false);
@@ -102,6 +154,15 @@ function syncSessionState() {
   targetRating.value = state.targetRating;
 }
 
+function syncLessonRating() {
+  if (!currentLesson.value) return;
+
+  lessonProgress.updateLessonRating(
+    currentLesson.value.id,
+    session.state.targetRating
+  );
+}
+
 const orientation = computed(() => {
   if (!puzzle.value) return 'white';
 
@@ -110,10 +171,8 @@ const orientation = computed(() => {
 });
 
 const turnInstruction = computed(() => {
-  if (!puzzleSolvingSide.value) return '';
-
-  if (engine.value?.state.completed) {
-    return 'Puzzle solved!';
+  if (!puzzleSolvingSide.value || engine.value?.state.completed) {
+    return '';
   }
 
   return puzzleSolvingSide.value === 'w' ? 'White to play' : 'Black to play';
@@ -148,36 +207,29 @@ async function fetchPuzzle() {
   }
 }
 
-/**
- * Record a completed puzzle exactly once.
- * The session clears its currentPuzzle after recording it.
- */
 function completeCurrentPuzzle() {
   if (!engine.value?.state.completed) return;
   if (!session.state.currentPuzzle) return;
 
   session.recordCorrectPuzzle();
+
+  lessonProgress.recordPuzzleCompleted(
+    currentLesson.value.id,
+    session.state.targetRating
+  );
+
   syncSessionState();
 
   moveFeedback.value = {
     type: 'correct',
-    message: session.state.completed
-      ? 'Puzzle solved! Lesson completed!'
-      : 'Puzzle solved! Well done.',
+    message: session.state.completed ? 'Lesson completed!' : 'Puzzle solved!',
   };
 }
 
-/**
- * Handle the end of an opponent animation.
- * Only the final opponent response completes a puzzle.
- */
 function handleOpponentMoveComplete() {
   completeCurrentPuzzle();
 }
 
-/**
- * Handle a move made on the board.
- */
 function handleMoveMade(moveData) {
   if (!engine.value) return;
 
@@ -198,9 +250,6 @@ function handleMoveMade(moveData) {
       chessBoardRef.value?.playOpponentMove(opponent.uci, !keepLocked);
     } else {
       chessBoardRef.value?.lockInput();
-
-      // No opponent reply remains, so the player move
-      // completed the solution.
       completeCurrentPuzzle();
     }
 
@@ -212,10 +261,10 @@ function handleMoveMade(moveData) {
         result.reason === 'Illegal move' ? 'Illegal move.' : 'Incorrect move.',
     };
 
-    // Only an incorrect legal move counts as a failed attempt.
     if (result.reason !== 'Illegal move') {
       session.recordIncorrectMove();
       syncSessionState();
+      syncLessonRating();
     }
 
     currentFen.value = engine.value.state.fen;
@@ -239,97 +288,329 @@ function handleOpponentMoveFailed() {
   }
 }
 
-function formatTheme(theme) {
-  if (typeof theme !== 'string' || theme.length === 0) {
-    return theme;
-  }
+function initializeLesson() {
+  lessonProgress.load();
 
-  return theme
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .split(' ')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+  const savedState = lessonProgress.state;
+  const savedLessonId = savedState.currentLessonId;
+  const savedLesson = savedState.lessons[savedLessonId];
+
+  const lessonId = savedLesson?.unlocked ? savedLessonId : 'mate-in-1';
+
+  const progress = savedState.lessons[lessonId];
+
+  lessonProgress.setCurrentLesson(lessonId);
+
+  session.startLesson(
+    lessonId,
+    progress.currentRating,
+    progress.completed ? 0 : progress.completedCount
+  );
+
+  syncSessionState();
 }
 
-// Start the first lesson.
-session.startLesson('mate-in-1');
-syncSessionState();
+initializeLesson();
 fetchPuzzle();
 </script>
 
 <style scoped>
 .app {
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 20px;
-  max-width: 520px;
+  min-height: 100vh;
+  background: #faf7fc;
+  color: #494256;
+  font-family: 'Nunito', 'Arial Rounded MT Bold', Arial, sans-serif;
+}
+
+.app-header {
+  background: #8275a9;
+  color: white;
+  padding: 6px 14px;
+}
+
+.header-content {
+  max-width: 620px;
   margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.lesson-details {
-  margin-top: 20px;
-  line-height: 1.5;
+.header-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 18%);
+  border-radius: 10px;
+  font-size: 20px;
 }
 
-.loading {
-  margin-top: 40px;
-  color: #555;
+.header-content h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
 }
 
-.error {
-  margin-top: 40px;
-  color: #b00020;
+.header-content p {
+  margin: 0;
+  color: #eee9f7;
+  font-size: 0.68rem;
+  line-height: 1.2;
 }
 
-.error-message {
-  margin-bottom: 12px;
+.main-content {
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 14px 14px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.puzzle {
-  margin-top: 24px;
+.lesson-card,
+.puzzle-card,
+.message-card {
+  background: #fff;
+  border: 1px solid #eee7f3;
+  border-radius: 16px;
+  padding: 15px;
+  box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
 }
 
-.puzzle-details {
-  margin-top: 16px;
-  line-height: 1.6;
+.lesson-card {
+  padding: 11px 13px;
 }
 
-.puzzle-rating {
-  font-size: 1em;
+.puzzle-card {
+  padding: 11px 13px;
 }
 
-.puzzle-themes {
-  color: #555;
-  font-size: 0.95em;
+.lesson-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.turn-instruction {
-  font-weight: bold;
-  margin-top: 12px;
-  font-size: 1rem;
-  color: #333;
-  text-align: center;
+.section-label {
+  margin: 0 0 2px;
+  color: #998bad;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
-.move-feedback {
-  margin-top: 12px;
-  font-weight: bold;
+.lesson-heading h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.2;
+}
+
+.lesson-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #edf4e9;
+  color: #68845f;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lesson-description {
+  margin: 5px 0 7px;
+  color: #81788b;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.progress-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 9px;
+  background: #f6f2fa;
+  border-radius: 10px;
+}
+
+.progress-item:last-child {
+  background: #f1f5ed;
+}
+
+.progress-label {
+  color: #958aa1;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.progress-item strong {
   font-size: 0.95rem;
 }
 
-.feedback-correct,
-.lesson-complete {
-  color: #006400;
+.progress-track {
+  height: 4px;
+  margin-top: 7px;
+  background: #eee8f2;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #a99bc9;
+  border-radius: 10px;
+  transition: width 0.3s ease;
+}
+
+.puzzle-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.status-message {
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #494256;
+}
+
+.turn-instruction {
+  background: transparent;
+  color: #494256;
+}
+
+.feedback-correct {
+  color: #68845f;
 }
 
 .feedback-incorrect {
-  color: #b00020;
+  color: #b45e75;
+}
+
+.rating-badge {
+  flex-shrink: 0;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #fbf2dc;
+  color: #96772e;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.board-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+}
+
+.puzzle-footer {
+  margin-top: 6px;
+  text-align: center;
+}
+
+.lesson-complete {
+  margin: 4px 0 0;
+  color: #68845f;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.encouragement {
+  margin: 4px 0 8px;
+  text-align: center;
+  color: #a99bc9;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
 }
 
 .button {
-  margin-top: 16px;
-  padding: 8px 16px;
-  font-size: 1rem;
+  padding: 9px 18px;
+  border: none;
+  border-radius: 20px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
   cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.button-primary {
+  background: #9383b5;
+  color: white;
+}
+
+.button-primary:hover {
+  background: #7f6fa2;
+}
+
+.message-card {
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.loading {
+  color: #81788b;
+}
+
+.error {
+  color: #b45e75;
+}
+
+.error-message {
+  margin: 0 0 10px;
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 10px 10px 18px;
+    gap: 10px;
+  }
+
+  .lesson-card,
+  .puzzle-card,
+  .message-card {
+    padding: 10px 11px;
+    border-radius: 14px;
+  }
+
+  .lesson-heading h2 {
+    font-size: 1rem;
+  }
+
+  .header-content h1 {
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .status-message {
+    font-size: 0.82rem;
+  }
 }
 </style>

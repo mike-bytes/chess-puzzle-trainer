@@ -295,15 +295,20 @@ export default {
 </script>
 <style scoped>
 .chessboard {
-  width: 400px;
-  height: 400px;
+  width: min(400px, 100%);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  box-sizing: border-box;
 }
 
 .board-container {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
   user-select: none;
+  overflow: hidden;
 }
 
 .coords {

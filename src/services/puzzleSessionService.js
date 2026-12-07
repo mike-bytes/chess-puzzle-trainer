@@ -34,16 +34,33 @@ export class PuzzleSessionService {
     };
   }
 
-  startLesson(lessonId) {
+  startLesson(lessonId, startingRating = null, completedCount = 0) {
     const lesson = this.lessons.find((item) => item.id === lessonId);
 
     if (!lesson) {
       throw new Error(`Unknown lesson: ${lessonId}`);
     }
 
+    const initialRating = startingRating ?? lesson.startingRating;
+
+    if (!Number.isFinite(initialRating)) {
+      throw new Error('Starting rating must be a finite number');
+    }
+
+    if (
+      !Number.isInteger(completedCount) ||
+      completedCount < 0 ||
+      completedCount > LESSON_CONFIG.puzzlesToComplete
+    ) {
+      throw new Error('Completed count is outside the valid range');
+    }
+
     this.lesson = lesson;
-    this.targetRating = lesson.startingRating;
-    this.completedCount = 0;
+    this.targetRating = Math.max(
+      lesson.ratingMin,
+      Math.min(initialRating, lesson.ratingMax)
+    );
+    this.completedCount = completedCount;
     this.currentPuzzle = null;
     this.unavailablePuzzleIds.clear();
 

@@ -193,4 +193,98 @@ describe('PuzzleSessionService', () => {
     assert.equal(session.state.completedCount, 0);
     assert.equal(session.state.currentPuzzle, null);
   });
+
+  it('uses the lesson starting rating when no starting rating is provided', () => {
+    const service = new PuzzleSessionService();
+
+    service.startLesson('mate-in-1');
+
+    assert.equal(service.state.targetRating, 400);
+  });
+
+  it('uses a supplied starting rating', () => {
+    const service = new PuzzleSessionService();
+
+    service.startLesson('mate-in-1', 700);
+
+    assert.equal(service.state.targetRating, 700);
+  });
+
+  it('clamps a supplied starting rating to the lesson maximum', () => {
+    const service = new PuzzleSessionService();
+    const lesson = service.lessons.find((item) => item.id === 'mate-in-1');
+
+    service.startLesson('mate-in-1', lesson.ratingMax + 500);
+
+    assert.equal(service.state.targetRating, lesson.ratingMax);
+  });
+
+  it('clamps a supplied starting rating to the lesson minimum', () => {
+    const service = new PuzzleSessionService();
+
+    service.startLesson('mate-in-1', 100);
+
+    assert.equal(service.state.targetRating, 400);
+  });
+
+  it('rejects a non-finite starting rating', () => {
+    const service = new PuzzleSessionService();
+
+    assert.throws(
+      () => service.startLesson('mate-in-1', Number.NaN),
+      /Starting rating must be a finite number/
+    );
+  });
+
+  it('restores a supplied completed puzzle count', () => {
+    const service = new PuzzleSessionService();
+
+    service.startLesson('mate-in-1', 600, 7);
+
+    assert.equal(service.state.completedCount, 7);
+    assert.equal(service.state.targetRating, 600);
+  });
+
+  it('defaults completed count to zero', () => {
+    const service = new PuzzleSessionService();
+
+    service.startLesson('mate-in-1', 600);
+
+    assert.equal(service.state.completedCount, 0);
+  });
+
+  it('rejects a negative completed count', () => {
+    const service = new PuzzleSessionService();
+
+    assert.throws(
+      () => service.startLesson('mate-in-1', 400, -1),
+      /Completed count is outside the valid range/
+    );
+  });
+
+  it('rejects a completed count above the lesson limit', () => {
+    const service = new PuzzleSessionService();
+
+    assert.throws(
+      () => service.startLesson('mate-in-1', 400, 11),
+      /Completed count is outside the valid range/
+    );
+  });
+
+  it('rejects a non-integer completed count', () => {
+    const service = new PuzzleSessionService();
+
+    assert.throws(
+      () => service.startLesson('mate-in-1', 400, 2.5),
+      /Completed count is outside the valid range/
+    );
+  });
+
+  it('recognizes a restored session that has reached the completion limit', () => {
+    const service = new PuzzleSessionService();
+
+    service.startLesson('mate-in-1', 600, 10);
+
+    assert.equal(service.state.completed, true);
+  });
 });
