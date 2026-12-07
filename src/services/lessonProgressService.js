@@ -1,7 +1,8 @@
 import LESSONS, { LESSON_CONFIG } from '../lessons/lessonMetadata.js';
 
 const STORAGE_KEY = 'chess-puzzle-trainer-progress';
-const PROGRESS_VERSION = 1;
+const PROGRESS_VERSION = 2;
+const PREVIOUS_PROGRESS_VERSION = 1;
 
 export class LessonProgressService {
   constructor({ storage = globalThis.localStorage } = {}) {
@@ -17,6 +18,7 @@ export class LessonProgressService {
         unlocked: lesson.order === 1,
         completed: false,
         completedCount: 0,
+        totalPuzzlesCompleted: 0,
         currentRating: lesson.startingRating,
         highestRating: lesson.startingRating,
       };
@@ -48,21 +50,39 @@ export class LessonProgressService {
     try {
       const parsed = JSON.parse(saved);
 
+      if (parsed?.version === PREVIOUS_PROGRESS_VERSION) {
+        if (!this.isValidProgress(parsed, true)) {
+          return this.state;
+        }
+
+        for (const lesson of LESSONS) {
+          const entry = parsed.lessons[lesson.id];
+          entry.totalPuzzlesCompleted = entry.completedCount;
+        }
+
+        parsed.version = PROGRESS_VERSION;
+      }
+
       if (!this.isValidProgress(parsed)) {
         return this.state;
       }
 
       this.progress = parsed;
+      this.save();
+
       return this.state;
     } catch {
       return this.state;
     }
   }
 
-  isValidProgress(progress) {
+  isValidProgress(progress, allowLegacy = false) {
     if (
       !progress ||
-      progress.version !== PROGRESS_VERSION ||
+      ![
+        PROGRESS_VERSION,
+        ...(allowLegacy ? [PREVIOUS_PROGRESS_VERSION] : []),
+      ].includes(progress.version) ||
       !progress.lessons ||
       typeof progress.lessons !== 'object'
     ) {
@@ -79,6 +99,9 @@ export class LessonProgressService {
         Number.isInteger(entry.completedCount) &&
         entry.completedCount >= 0 &&
         entry.completedCount <= LESSON_CONFIG.puzzlesToComplete &&
+        (allowLegacy ||
+          (Number.isInteger(entry.totalPuzzlesCompleted) &&
+            entry.totalPuzzlesCompleted >= entry.completedCount)) &&
         Number.isFinite(entry.currentRating) &&
         Number.isFinite(entry.highestRating)
       );
@@ -161,6 +184,7 @@ export class LessonProgressService {
 
     progress.currentRating = boundedRating;
     progress.highestRating = Math.max(progress.highestRating, boundedRating);
+    progress.totalPuzzlesCompleted += 1;
 
     if (!progress.completed) {
       progress.completedCount = Math.min(

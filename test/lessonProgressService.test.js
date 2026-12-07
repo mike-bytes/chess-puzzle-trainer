@@ -65,6 +65,7 @@ describe('LessonProgressService', () => {
     for (const progress of Object.values(service.state.lessons)) {
       assert.equal(progress.completed, false);
       assert.equal(progress.completedCount, 0);
+      assert.equal(progress.totalPuzzlesCompleted, 0);
     }
   });
 
@@ -96,7 +97,7 @@ describe('LessonProgressService', () => {
     assert.ok(storage.value);
 
     const saved = JSON.parse(storage.value);
-    assert.equal(saved.version, 1);
+    assert.equal(saved.version, 2);
     assert.equal(saved.currentLessonId, 'mate-in-1');
   });
 
@@ -106,6 +107,7 @@ describe('LessonProgressService', () => {
 
     original.progress.lessons['mate-in-1'].completed = true;
     original.progress.lessons['mate-in-1'].completedCount = 10;
+    original.progress.lessons['mate-in-1'].totalPuzzlesCompleted = 10;
     original.save();
 
     const restored = new LessonProgressService({ storage });
@@ -113,6 +115,46 @@ describe('LessonProgressService', () => {
 
     assert.equal(restored.state.lessons['mate-in-1'].completed, true);
     assert.equal(restored.state.lessons['mate-in-1'].completedCount, 10);
+    assert.equal(restored.state.lessons['mate-in-1'].totalPuzzlesCompleted, 10);
+  });
+
+  it('migrates version 1 progress and preserves existing completion data', () => {
+    const legacyProgress = {
+      version: 1,
+      currentLessonId: 'hanging-pieces',
+      lessons: {},
+    };
+
+    for (const lesson of LESSONS) {
+      legacyProgress.lessons[lesson.id] = {
+        unlocked: lesson.order <= 2,
+        completed: lesson.order === 1,
+        completedCount: lesson.order === 1 ? 10 : 3,
+        currentRating: 500,
+        highestRating: 600,
+      };
+    }
+
+    const storage = createStorage(JSON.stringify(legacyProgress));
+    const service = new LessonProgressService({ storage });
+
+    service.load();
+
+    const firstLesson = service.getLessonProgress('mate-in-1');
+    const secondLesson = service.getLessonProgress('hanging-pieces');
+
+    assert.equal(service.state.version, 2);
+    assert.equal(service.state.currentLessonId, 'hanging-pieces');
+    assert.equal(firstLesson.completed, true);
+    assert.equal(firstLesson.completedCount, 10);
+    assert.equal(firstLesson.totalPuzzlesCompleted, 10);
+    assert.equal(secondLesson.completedCount, 3);
+    assert.equal(secondLesson.totalPuzzlesCompleted, 3);
+    assert.equal(firstLesson.currentRating, 500);
+    assert.equal(firstLesson.highestRating, 600);
+
+    const saved = JSON.parse(storage.value);
+    assert.equal(saved.version, 2);
   });
 
   it('keeps initial progress when storage is empty', () => {
@@ -147,7 +189,7 @@ describe('LessonProgressService', () => {
 
     service.load();
 
-    assert.equal(service.state.version, 1);
+    assert.equal(service.state.version, 2);
     assert.equal(service.state.currentLessonId, 'mate-in-1');
   });
 
@@ -238,6 +280,7 @@ describe('LessonProgressService', () => {
     const progress = service.getLessonProgress('mate-in-1');
 
     assert.equal(progress.completedCount, 1);
+    assert.equal(progress.totalPuzzlesCompleted, 1);
     assert.equal(progress.currentRating, 415);
   });
 
@@ -254,6 +297,7 @@ describe('LessonProgressService', () => {
 
     assert.equal(progress.completed, true);
     assert.equal(progress.completedCount, 10);
+    assert.equal(progress.totalPuzzlesCompleted, 10);
   });
 
   it('unlocks the next lesson when a lesson is completed', () => {
@@ -280,7 +324,7 @@ describe('LessonProgressService', () => {
     assert.equal(service.getLessonProgress('hanging-pieces').unlocked, false);
   });
 
-  it('does not increase historical completion count when replaying a completed lesson', () => {
+  it('increments cumulative total without changing lesson completion count on replay', () => {
     const service = new LessonProgressService({
       storage: createStorage(),
     });
@@ -290,11 +334,31 @@ describe('LessonProgressService', () => {
     }
 
     service.recordPuzzleCompleted('mate-in-1', 415);
+    service.recordPuzzleCompleted('mate-in-1', 430);
 
     const progress = service.getLessonProgress('mate-in-1');
 
+    assert.equal(progress.completed, true);
     assert.equal(progress.completedCount, 10);
-    assert.equal(progress.currentRating, 415);
+    assert.equal(progress.totalPuzzlesCompleted, 12);
+    assert.equal(progress.currentRating, 430);
+  });
+
+  it('persists cumulative puzzle totals across reloads', () => {
+    const storage = createStorage();
+    const service = new LessonProgressService({ storage });
+
+    for (let i = 0; i < 12; i += 1) {
+      service.recordPuzzleCompleted('mate-in-1', 400);
+    }
+
+    const restored = new LessonProgressService({ storage });
+    restored.load();
+
+    const progress = restored.getLessonProgress('mate-in-1');
+
+    assert.equal(progress.completedCount, 10);
+    assert.equal(progress.totalPuzzlesCompleted, 12);
   });
 
   it('persists progression and unlocking', () => {
