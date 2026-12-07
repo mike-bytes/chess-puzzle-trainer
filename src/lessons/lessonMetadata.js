@@ -22,7 +22,7 @@ export const LESSONS = [
     title: 'Checkmate in 1',
     description: 'Find the move that delivers checkmate immediately.',
     explanation:
-      'Look for a move that leaves the opponent with no legal way to escape check.',
+      'Look for ways to attack the enemy king. Checkmate happens when the king is in check and there is no legal move to escape, block the attack, or capture the attacking piece.',
     example: null,
     theme: 'mateIn1',
     startingRating: 400,
@@ -35,7 +35,7 @@ export const LESSONS = [
     title: 'Hanging Pieces',
     description: 'Find undefended pieces that can be captured.',
     explanation:
-      'A hanging piece is a piece that can be captured without sufficient compensation. Look for pieces your opponent has left undefended.',
+      'Look for enemy pieces that are undefended or insufficiently protected. Before capturing, check whether your opponent can recapture and whether the exchange is worthwhile.',
     example: null,
     theme: 'hangingPiece',
     startingRating: 400,
@@ -48,7 +48,7 @@ export const LESSONS = [
     title: 'Forks',
     description: 'Attack two or more enemy pieces at once.',
     explanation:
-      'A fork happens when one piece attacks multiple enemy pieces simultaneously, often forcing your opponent to lose material.',
+      'Look for a move that attacks two or more enemy pieces at the same time. Your opponent may only be able to save one, allowing you to win the other.',
     example: null,
     theme: 'fork',
     startingRating: 400,
@@ -61,7 +61,7 @@ export const LESSONS = [
     title: 'Pins',
     description: 'Use a pin to restrict an opponent’s piece.',
     explanation:
-      'A pinned piece cannot move safely because doing so would expose a more valuable piece or the king behind it.',
+      'Look for an enemy piece lined up with a more valuable piece or the king behind it. Attacking the pinned piece can make it difficult or impossible for your opponent to move it safely.',
     example: null,
     theme: 'pin',
     startingRating: 400,
@@ -74,7 +74,7 @@ export const LESSONS = [
     title: 'Skewers',
     description: 'Attack a valuable piece to win something behind it.',
     explanation:
-      'A skewer attacks a valuable piece first. When it moves out of danger, a piece behind it becomes vulnerable.',
+      'Look for two enemy pieces lined up on the same rank, file, or diagonal. Attack the more valuable piece first; when it moves, the piece behind it may become vulnerable.',
     example: null,
     theme: 'skewer',
     startingRating: 400,
@@ -87,7 +87,7 @@ export const LESSONS = [
     title: 'Checkmate in 2',
     description: 'Find the sequence that forces checkmate in two moves.',
     explanation:
-      'Plan a move that forces your opponent into a position where you can deliver checkmate on your next move.',
+      'Think one step ahead. Find a move that creates a threat your opponent cannot prevent, then identify the checkmate that follows. Consider the opponent’s strongest possible response.',
     example: null,
     theme: 'mateIn2',
     startingRating: 400,
@@ -100,7 +100,7 @@ export const LESSONS = [
     title: 'Discovered Attacks',
     description: 'Move one piece to reveal an attack from another.',
     explanation:
-      'A discovered attack occurs when moving one piece uncovers an attack from a piece behind it.',
+      'Look for a piece blocking the line between one of your long-range pieces and an enemy target. Moving the blocking piece reveals the attack, and the moving piece may create another threat of its own.',
     example: null,
     theme: 'discoveredAttack',
     startingRating: 400,
@@ -113,7 +113,7 @@ export const LESSONS = [
     title: 'Removing the Defender',
     description: 'Capture or distract a piece protecting something important.',
     explanation:
-      'Remove the piece defending a valuable target so that the target becomes vulnerable.',
+      'Find an important enemy piece that is protecting another piece or square. Capture it, exchange it, or force it away so the original target becomes vulnerable.',
     example: null,
     theme: 'capturingDefender',
     startingRating: 400,
@@ -126,7 +126,7 @@ export const LESSONS = [
     title: 'Deflection',
     description: 'Force an enemy piece away from its defensive duty.',
     explanation:
-      'Deflection involves forcing a defending piece away from an important square or responsibility.',
+      'Identify an enemy piece with an important defensive job. Force it to move away from that responsibility, and take advantage of what it was protecting.',
     example: null,
     theme: 'deflection',
     startingRating: 400,
@@ -139,7 +139,7 @@ export const LESSONS = [
     title: 'Trapped Pieces',
     description: 'Find pieces with no safe escape.',
     explanation:
-      'A trapped piece has no safe squares to move to and can often be captured.',
+      'Look for enemy pieces with very few safe escape squares. Restrict their movement, control their escape routes, and find a way to win the trapped piece.',
     example: null,
     theme: 'trappedPiece',
     startingRating: 400,
@@ -152,7 +152,7 @@ export const LESSONS = [
     title: 'Checkmate in 3',
     description: 'Calculate a sequence that forces checkmate in three moves.',
     explanation:
-      'Look for a forcing sequence that leaves your opponent unable to prevent checkmate.',
+      'Calculate a longer forcing sequence. Look for checks and threats that limit your opponent’s choices, and make sure you account for their best responses before committing to a plan.',
     example: null,
     theme: 'mateIn3',
     startingRating: 400,
@@ -165,7 +165,7 @@ export const LESSONS = [
     title: 'Attraction',
     description: 'Lure an enemy piece onto a vulnerable square.',
     explanation:
-      'Attraction uses a sacrifice or threat to draw an enemy piece to a square where it becomes vulnerable.',
+      'Look for a way to lure an enemy piece onto a vulnerable square. A sacrifice, capture, or threat can tempt the piece into a position where a follow-up tactic becomes possible.',
     example: null,
     theme: 'attraction',
     startingRating: 400,
@@ -178,7 +178,7 @@ export const LESSONS = [
     title: 'Clearance',
     description: 'Move a piece to open an important line or square.',
     explanation:
-      'A clearance move gets a piece out of the way so another piece can use the newly opened line or square.',
+      'Look for a piece occupying a square or line that another piece needs. Move it—sometimes with a sacrifice—to open a route for an attack or create a new threat.',
     example: null,
     theme: 'clearance',
     startingRating: 400,
@@ -191,7 +191,7 @@ export const LESSONS = [
     title: 'Interference',
     description: 'Block the connection between enemy pieces.',
     explanation:
-      'Interference disrupts the coordination between enemy pieces by placing a piece where it blocks an important line.',
+      'Look for two enemy pieces that depend on each other along a rank, file, or diagonal. Place a piece between them to break their coordination and disrupt an important defense.',
     example: null,
     theme: 'interference',
     startingRating: 400,
@@ -204,7 +204,7 @@ export const LESSONS = [
     title: 'Mixed Tactics',
     description: 'Practice identifying different tactical patterns.',
     explanation:
-      'Apply what you have learned by recognizing and solving a variety of tactical patterns.',
+      'Combine everything you’ve learned. First identify vulnerable pieces, forcing moves, and important lines. Then calculate how your opponent can respond before choosing your move.',
     example: null,
     theme: LESSON_THEMES,
     startingRating: 400,
