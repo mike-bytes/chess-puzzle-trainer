@@ -25,7 +25,9 @@ export async function fetchRandomPuzzle() {
   }
 
   if (!response.ok) {
-    throw new Error(`Lichess API returned ${response.status} ${response.statusText}`);
+    throw new Error(
+      `Lichess API returned ${response.status} ${response.statusText}`
+    );
   }
 
   let data;
@@ -36,4 +38,46 @@ export async function fetchRandomPuzzle() {
   }
 
   return data;
+}
+
+/**
+ * Fetch a specific puzzle from Lichess by ID.
+ *
+ * @param {string} id - Lichess puzzle ID.
+ * @returns {Promise<Object>} Raw Lichess puzzle response.
+ */
+export async function fetchPuzzleById(id) {
+  if (typeof id !== 'string' || id.length === 0) {
+    throw new Error('A valid puzzle ID is required');
+  }
+
+  const url = `https://lichess.org/api/puzzle/${encodeURIComponent(id)}`;
+
+  let response;
+
+  try {
+    response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+      },
+    });
+  } catch (error) {
+    throw new Error(
+      `Network error while retrieving puzzle ${id}: ${error.message}`
+    );
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Lichess API returned ${response.status} ${response.statusText} for puzzle ${id}`
+    );
+  }
+
+  try {
+    return await response.json();
+  } catch (error) {
+    throw new Error(
+      `Lichess API returned invalid JSON for puzzle ${id}: ${error.message}`
+    );
+  }
 }

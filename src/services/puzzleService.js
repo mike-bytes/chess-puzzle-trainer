@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js';
-import { fetchRandomPuzzle } from './lichessService.js';
+import { fetchRandomPuzzle, fetchPuzzleById } from './lichessService.js';
 
 const SOURCE = 'lichess';
 
@@ -13,6 +13,47 @@ const SOURCE = 'lichess';
 export async function getNextPuzzle() {
   const raw = await fetchRandomPuzzle();
   return parseLichessPuzzle(raw);
+}
+
+/**
+ * Retrieve a selected puzzle's full details from Lichess.
+ *
+ * @param {{id: string, rating: number, theme: string}} selectedPuzzle
+ * @returns {Promise<Object>} Parsed internal puzzle object.
+ */
+export async function getPuzzleById(
+  selectedPuzzle,
+  fetchPuzzle = fetchPuzzleById
+) {
+  if (
+    !selectedPuzzle ||
+    typeof selectedPuzzle.id !== 'string' ||
+    !selectedPuzzle.id
+  ) {
+    throw new Error('A valid selected puzzle is required');
+  }
+
+  const raw = await fetchPuzzle(selectedPuzzle.id);
+  const puzzle = parseLichessPuzzle(raw);
+
+  if (puzzle.id !== selectedPuzzle.id) {
+    throw new Error(
+      `Lichess returned puzzle ${puzzle.id} instead of ${selectedPuzzle.id}`
+    );
+  }
+
+  if (
+    typeof puzzle.fen !== 'string' ||
+    !Array.isArray(puzzle.solution) ||
+    puzzle.solution.length === 0 ||
+    !Number.isFinite(puzzle.rating)
+  ) {
+    throw new Error(
+      `Invalid puzzle data returned for puzzle ${selectedPuzzle.id}`
+    );
+  }
+
+  return puzzle;
 }
 
 /**
@@ -31,7 +72,9 @@ export async function getNextPuzzle() {
  */
 export function parseLichessPuzzle(raw) {
   if (!raw || !raw.game || !raw.puzzle) {
-    throw new Error('Invalid Lichess puzzle response: missing game or puzzle data');
+    throw new Error(
+      'Invalid Lichess puzzle response: missing game or puzzle data'
+    );
   }
 
   const { game, puzzle } = raw;
@@ -41,7 +84,12 @@ export function parseLichessPuzzle(raw) {
   const themes = Array.isArray(puzzle.themes) ? puzzle.themes : [];
   const solution = Array.isArray(puzzle.solution) ? puzzle.solution : [];
 
-  const fen = reconstructFen(game.pgn, puzzle.initialPly, puzzle.lastMove, puzzle.fen);
+  const fen = reconstructFen(
+    game.pgn,
+    puzzle.initialPly,
+    puzzle.lastMove,
+    puzzle.fen
+  );
 
   return {
     id,
@@ -87,7 +135,9 @@ function reconstructFen(pgn, initialPly, lastMove, fen) {
     return fen;
   }
 
-  throw new Error('Unable to reconstruct puzzle position from Lichess response');
+  throw new Error(
+    'Unable to reconstruct puzzle position from Lichess response'
+  );
 }
 
 /**
@@ -100,7 +150,10 @@ function rebuildFenFromPgn(pgn, initialPly, lastMove) {
   const moves = reference.history({ verbose: true });
 
   const game = new Chess();
-  const pliesToReplay = Math.min(Math.max(Number(initialPly) || 0, 0), moves.length);
+  const pliesToReplay = Math.min(
+    Math.max(Number(initialPly) || 0, 0),
+    moves.length
+  );
   for (let i = 0; i < pliesToReplay; i++) {
     const move = moves[i];
     if (
