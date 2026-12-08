@@ -3,6 +3,7 @@ import Vue from '@vitejs/plugin-vue';
 import { fileURLToPath } from 'url';
 
 export default defineConfig({
+  base: '/little-dragon-chess/',
   plugins: [Vue()],
   resolve: {
     alias: {

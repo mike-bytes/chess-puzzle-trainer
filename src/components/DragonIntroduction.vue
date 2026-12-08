@@ -77,7 +77,7 @@ export default {
       draftName: '',
       nameError: null,
       profileService: null,
-      dragonImage: '/images/dragons/hatchling.png',
+      dragonImage: `${import.meta.env.BASE_URL}images/dragons/hatchling.png`,
       dragonAltText: 'A cute baby dragon hatchling',
     };
   },

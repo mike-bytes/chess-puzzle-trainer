@@ -1,7 +1,7 @@
 <template>
   <main class="dragonland">
     <div class="map-scroll">
-      <section class="map">
+      <section class="map" :style="{ backgroundImage: `url(${mapImageUrl})` }">
         <div class="map-overlay"></div>
 
         <div class="marker-layer">
@@ -86,6 +86,7 @@ export default {
 
   data() {
     return {
+      mapImageUrl: `${import.meta.env.BASE_URL}images/dragonland-map.png`,
       selectedId: this.currentLessonId,
       chessPieces: ['♟', '♞', '♝', '♜', '♛'],
       markerPositions: [
@@ -152,7 +153,6 @@ export default {
   aspect-ratio: 3 / 2;
   border: 3px solid #d9c9e9;
   border-radius: 22px;
-  background-image: url('/images/dragonland-map.png');
   background-size: 100% 100%;
   background-position: center;
 }

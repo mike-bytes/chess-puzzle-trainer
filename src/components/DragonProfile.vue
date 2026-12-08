@@ -170,6 +170,8 @@
 </template>
 
 <script>
+const baseUrl = import.meta.env.BASE_URL;
+
 export default {
   name: 'DragonProfile',
 
@@ -199,32 +201,32 @@ export default {
         {
           name: 'Hatchling',
           snacks: 0,
-          image: '/images/dragons/hatchling.png',
+          image: `${baseUrl}images/dragons/hatchling.png`,
         },
         {
           name: 'Curious',
           snacks: 75,
-          image: '/images/dragons/curious.png',
+          image: `${baseUrl}images/dragons/curious.png`,
         },
         {
           name: 'Quick Learner',
           snacks: 200,
-          image: '/images/dragons/quick-learner.png',
+          image: `${baseUrl}images/dragons/quick-learner.png`,
         },
         {
           name: 'Clever Thinker',
           snacks: 400,
-          image: '/images/dragons/clever-thinker.png',
+          image: `${baseUrl}images/dragons/clever-thinker.png`,
         },
         {
           name: 'Rising Star',
           snacks: 700,
-          image: '/images/dragons/rising-star.png',
+          image: `${baseUrl}images/dragons/rising-star.png`,
         },
         {
           name: 'Chess Champion',
           snacks: 1000,
-          image: '/images/dragons/chess-champion.png',
+          image: `${baseUrl}images/dragons/chess-champion.png`,
         },
       ];
 

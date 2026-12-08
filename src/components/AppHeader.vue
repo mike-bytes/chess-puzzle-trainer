@@ -38,6 +38,8 @@
 </template>
 
 <script>
+const baseUrl = import.meta.env.BASE_URL;
+
 export default {
   name: 'AppHeader',
 
@@ -59,27 +61,27 @@ export default {
       const stages = [
         {
           name: 'Hatchling',
-          image: '/images/dragons/hatchling.png',
+          image: `${baseUrl}images/dragons/hatchling.png`,
         },
         {
           name: 'Curious',
-          image: '/images/dragons/curious.png',
+          image: `${baseUrl}images/dragons/curious.png`,
         },
         {
           name: 'Quick Learner',
-          image: '/images/dragons/quick-learner.png',
+          image: `${baseUrl}images/dragons/quick-learner.png`,
         },
         {
           name: 'Clever Thinker',
-          image: '/images/dragons/clever-thinker.png',
+          image: `${baseUrl}images/dragons/clever-thinker.png`,
         },
         {
           name: 'Rising Star',
-          image: '/images/dragons/rising-star.png',
+          image: `${baseUrl}images/dragons/rising-star.png`,
         },
         {
           name: 'Chess Champion',
-          image: '/images/dragons/chess-champion.png',
+          image: `${baseUrl}images/dragons/chess-champion.png`,
         },
       ];
 
