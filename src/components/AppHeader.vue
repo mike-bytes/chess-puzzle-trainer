@@ -27,10 +27,10 @@
         @click="$emit('open-profile')"
         aria-label="Open dragon profile"
       >
-        <img src="/images/dragon-hatchling.jpg" alt="" />
+        <img :src="currentStage.image" :alt="`${currentStage.name} dragon`" />
         <span class="dragon-profile-info">
           <strong>{{ profile.name || 'My Little Dragon' }}</strong>
-          <small>{{ profile.level }} · 🍪 {{ profile.snacks }}</small>
+          <small>{{ currentStage.name }} · 🍪 {{ profile.snacks }}</small>
         </span>
       </button>
     </div>
@@ -53,6 +53,39 @@ export default {
   },
 
   emits: ['back', 'open-profile'],
+
+  computed: {
+    currentStage() {
+      const stages = [
+        {
+          name: 'Hatchling',
+          image: '/images/dragons/hatchling.png',
+        },
+        {
+          name: 'Curious',
+          image: '/images/dragons/curious.png',
+        },
+        {
+          name: 'Quick Learner',
+          image: '/images/dragons/quick-learner.png',
+        },
+        {
+          name: 'Clever Thinker',
+          image: '/images/dragons/clever-thinker.png',
+        },
+        {
+          name: 'Rising Star',
+          image: '/images/dragons/rising-star.png',
+        },
+        {
+          name: 'Chess Champion',
+          image: '/images/dragons/chess-champion.png',
+        },
+      ];
+
+      return stages[this.profile?.levelIndex] ?? stages[0];
+    },
+  },
 };
 </script>
 
@@ -133,11 +166,11 @@ export default {
 }
 
 .dragon-profile-button img {
-  width: 32px;
-  height: 32px;
-  object-fit: cover;
-  border-radius: 50%;
-  background: #e9dff3;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 0;
+  background: transparent;
 }
 
 .dragon-profile-info {
@@ -192,8 +225,8 @@ export default {
   }
 
   .dragon-profile-button img {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
 }
 </style>

@@ -4,8 +4,8 @@
       <div class="dragon-avatar-wrapper">
         <img
           class="dragon-avatar"
-          src="/images/dragon-hatchling.jpg"
-          alt="Your baby dragon"
+          :src="currentStage.image"
+          :alt="`${currentStage.name} dragon`"
         />
       </div>
 
@@ -40,7 +40,7 @@
 
     <section class="profile-card">
       <h2>Dragon Intelligence</h2>
-      <p class="intelligence-level">{{ profile.level }}</p>
+      <p class="intelligence-level">{{ currentStage.name }}</p>
 
       <div
         class="progress-track"
@@ -87,17 +87,24 @@
           :key="stage.name"
           class="evolution-row"
           :class="{
-            'stage-reached': stage.reached,
             'stage-current': stage.current,
             'stage-locked': !stage.reached,
           }"
         >
-          <div class="stage-avatar-wrapper">
+          <div v-if="stage.reached" class="stage-avatar-wrapper">
             <img
-              src="/images/dragon-hatchling.jpg"
-              alt=""
+              :src="stage.image"
+              :alt="`${stage.name} dragon`"
               class="stage-avatar"
             />
+          </div>
+
+          <div
+            v-else
+            class="stage-avatar-wrapper mystery-avatar"
+            aria-label="Mystery dragon stage"
+          >
+            <span aria-hidden="true">?</span>
           </div>
 
           <div class="stage-details">
@@ -189,12 +196,36 @@ export default {
   computed: {
     evolutionStages() {
       const stages = [
-        { name: 'Curious', snacks: 0 },
-        { name: 'Learning', snacks: 75 },
-        { name: 'Clever', snacks: 200 },
-        { name: 'Bright', snacks: 400 },
-        { name: 'Brilliant', snacks: 700 },
-        { name: 'Chess Genius', snacks: 1000 },
+        {
+          name: 'Hatchling',
+          snacks: 0,
+          image: '/images/dragons/hatchling.png',
+        },
+        {
+          name: 'Curious',
+          snacks: 75,
+          image: '/images/dragons/curious.png',
+        },
+        {
+          name: 'Quick Learner',
+          snacks: 200,
+          image: '/images/dragons/quick-learner.png',
+        },
+        {
+          name: 'Clever Thinker',
+          snacks: 400,
+          image: '/images/dragons/clever-thinker.png',
+        },
+        {
+          name: 'Rising Star',
+          snacks: 700,
+          image: '/images/dragons/rising-star.png',
+        },
+        {
+          name: 'Chess Champion',
+          snacks: 1000,
+          image: '/images/dragons/chess-champion.png',
+        },
       ];
 
       return stages.map((stage, index) => ({
@@ -202,6 +233,12 @@ export default {
         reached: this.profile.snacks >= stage.snacks,
         current: this.profile.levelIndex === index,
       }));
+    },
+
+    currentStage() {
+      return (
+        this.evolutionStages[this.profile.levelIndex] ?? this.evolutionStages[0]
+      );
     },
   },
 
@@ -259,16 +296,17 @@ export default {
   justify-content: center;
   width: 120px;
   height: 120px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #e9dff3;
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
 .dragon-avatar {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: scale(1.8);
+  transform: none;
 }
 
 .dragon-name-section {
@@ -426,19 +464,30 @@ export default {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 54px;
-  height: 54px;
-  overflow: hidden;
-  border: 1px solid #e8dff0;
-  border-radius: 50%;
-  background: #faf7fc;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+  background: transparent;
 }
 
 .stage-avatar {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: scale(1.8);
+  transform: none;
+}
+
+.mystery-avatar {
+  background: #f0eaf7;
+  color: #806b9c;
+}
+
+.mystery-avatar span {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .stage-details {
@@ -485,11 +534,6 @@ export default {
 .locked-status {
   background: #f2f0f3;
   color: #99919e;
-}
-
-.stage-locked .stage-avatar-wrapper {
-  opacity: 0.45;
-  filter: grayscale(1);
 }
 
 .stage-locked .stage-details h3 {
@@ -620,8 +664,8 @@ input:focus-visible {
   }
 
   .stage-avatar-wrapper {
-    width: 46px;
-    height: 46px;
+    width: 54px;
+    height: 54px;
   }
 
   .rating-column {

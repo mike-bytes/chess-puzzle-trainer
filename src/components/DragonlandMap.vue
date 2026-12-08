@@ -1,39 +1,43 @@
 <template>
   <main class="dragonland">
-    <section class="map">
-      <div class="map-overlay"></div>
+    <div class="map-scroll">
+      <section class="map">
+        <div class="map-overlay"></div>
 
-      <div class="marker-layer">
-        <button
-          v-for="(lesson, index) in lessons"
-          :key="lesson.id"
-          class="lesson-marker"
-          :class="{
-            completed: lesson.completed,
-            current: lesson.id === selectedId,
-            locked: !lesson.unlocked,
-          }"
-          :style="markerPositions[index]"
-          :disabled="!lesson.unlocked"
-          :aria-label="`${lesson.title}, ${
-            lesson.completed
-              ? 'completed'
-              : !lesson.unlocked
-                ? 'locked'
-                : 'available'
-          }`"
-          @click="selectedId = lesson.id"
-        >
-          <span class="marker-icon">
-            <template v-if="lesson.completed">✓</template>
-            <template v-else-if="!lesson.unlocked">🔒</template>
-            <template v-else>{{ chessPieces[Math.floor(index / 3)] }}</template>
-          </span>
+        <div class="marker-layer">
+          <button
+            v-for="(lesson, index) in lessons"
+            :key="lesson.id"
+            class="lesson-marker"
+            :class="{
+              completed: lesson.completed,
+              current: lesson.id === selectedId,
+              locked: !lesson.unlocked,
+            }"
+            :style="markerPositions[index]"
+            :disabled="!lesson.unlocked"
+            :aria-label="`${lesson.title}, ${
+              lesson.completed
+                ? 'completed'
+                : !lesson.unlocked
+                  ? 'locked'
+                  : 'available'
+            }`"
+            @click="selectedId = lesson.id"
+          >
+            <span class="marker-icon">
+              <template v-if="lesson.completed">✓</template>
+              <template v-else-if="!lesson.unlocked">🔒</template>
+              <template v-else>{{
+                chessPieces[Math.floor(index / 3)]
+              }}</template>
+            </span>
 
-          <span class="marker-title">{{ lesson.title }}</span>
-        </button>
-      </div>
-    </section>
+            <span class="marker-title">{{ lesson.title }}</span>
+          </button>
+        </div>
+      </section>
+    </div>
 
     <section v-if="selectedLesson" class="lesson-panel">
       <span class="panel-label">
@@ -85,21 +89,21 @@ export default {
       selectedId: this.currentLessonId,
       chessPieces: ['♟', '♞', '♝', '♜', '♛'],
       markerPositions: [
-        { left: '7%', top: '85%' },
-        { left: '13%', top: '73%' },
-        { left: '22%', top: '66%' },
-        { left: '31%', top: '57%' },
-        { left: '40%', top: '50%' },
-        { left: '49%', top: '43%' },
-        { left: '59%', top: '43%' },
-        { left: '70%', top: '44%' },
-        { left: '81%', top: '42%' },
-        { left: '92%', top: '31%' },
-        { left: '91%', top: '68%' },
-        { left: '80%', top: '82%' },
-        { left: '68%', top: '88%' },
-        { left: '54%', top: '91%' },
-        { left: '39%', top: '91%' },
+        { left: '6%', top: '70%' },
+        { left: '13%', top: '62%' },
+        { left: '22%', top: '55%' },
+        { left: '31%', top: '50%' },
+        { left: '40%', top: '44%' },
+        { left: '49%', top: '40%' },
+        { left: '59%', top: '38%' },
+        { left: '70%', top: '42%' },
+        { left: '83%', top: '40%' },
+        { left: '95%', top: '48%' },
+        { left: '90%', top: '61%' },
+        { left: '80%', top: '70%' },
+        { left: '68%', top: '73%' },
+        { left: '54%', top: '70%' },
+        { left: '39%', top: '73%' },
       ],
     };
   },
@@ -131,15 +135,24 @@ export default {
   color: #494256;
 }
 
+.map-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 22px;
+  -webkit-overflow-scrolling: touch;
+}
+
 .map {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   width: 100%;
+  min-width: 0;
   aspect-ratio: 3 / 2;
   border: 3px solid #d9c9e9;
   border-radius: 22px;
-  background-image: url('/images/dragonland-placeholder.png');
+  background-image: url('/images/dragonland-map.png');
   background-size: 100% 100%;
   background-position: center;
 }
@@ -352,7 +365,13 @@ export default {
 }
 
 @media (max-width: 650px) {
+  .map-scroll {
+    border-radius: 15px;
+  }
+
   .map {
+    width: 600px;
+    min-width: 600px;
     border-radius: 15px;
   }
 

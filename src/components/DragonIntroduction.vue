@@ -12,7 +12,7 @@
         </div>
 
         <h2 class="introduction-title">
-          <span v-if="stage === 'naming'">A New Friend Has Arrived! 🐉</span>
+          <span v-if="stage === 'naming'">A New Friend Has Arrived! 🥚</span>
           <span v-else-if="stage === 'hatching'">Hatching... 🥚</span>
           <span v-else>Welcome, {{ dragonName }}! ✨</span>
         </h2>
@@ -51,7 +51,7 @@
             class="button button-primary"
             :disabled="!draftName.trim()"
           >
-            Name My Dragon →
+            Name My Little Dragon →
           </button>
         </form>
 
@@ -77,7 +77,7 @@ export default {
       draftName: '',
       nameError: null,
       profileService: null,
-      dragonImage: '/images/dragon-hatchling.jpg',
+      dragonImage: '/images/dragons/hatchling.png',
       dragonAltText: 'A cute baby dragon hatchling',
     };
   },
@@ -150,19 +150,15 @@ export default {
 }
 
 .dragon-image-wrapper {
-  width: 170px;
-  height: 170px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  border: 3px solid #d9c9e9;
   background: rgb(250 247 252 / 38%);
   overflow: hidden;
 }
 
 .dragon-image {
-  width: 140px;
+  width: 300px;
   height: auto;
   display: block;
   filter: drop-shadow(0 4px 8px rgb(65 46 85 / 15%));

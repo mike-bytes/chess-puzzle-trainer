@@ -14,12 +14,12 @@
         <div class="dragon-avatar-wrapper" :class="`dragon-${companionState}`">
           <img
             class="dragon-avatar"
-            src="/images/dragon-hatchling.jpg"
-            alt=""
+            :src="currentStage.image"
+            :alt="`${currentStage.name} dragon`"
           />
         </div>
 
-        <p class="dragon-level">{{ profile.level }} Dragon</p>
+        <p class="dragon-level">{{ currentStage.name }}</p>
       </div>
 
       <div class="dragon-details-column">
@@ -88,6 +88,47 @@ export default {
   emits: ['open-profile'],
 
   computed: {
+    evolutionStages() {
+      return [
+        {
+          name: 'Hatchling',
+          snacks: 0,
+          image: '/images/dragons/hatchling.png',
+        },
+        {
+          name: 'Curious',
+          snacks: 75,
+          image: '/images/dragons/curious.png',
+        },
+        {
+          name: 'Quick Learner',
+          snacks: 200,
+          image: '/images/dragons/quick-learner.png',
+        },
+        {
+          name: 'Clever Thinker',
+          snacks: 400,
+          image: '/images/dragons/clever-thinker.png',
+        },
+        {
+          name: 'Rising Star',
+          snacks: 700,
+          image: '/images/dragons/rising-star.png',
+        },
+        {
+          name: 'Chess Champion',
+          snacks: 1000,
+          image: '/images/dragons/chess-champion.png',
+        },
+      ];
+    },
+
+    currentStage() {
+      return (
+        this.evolutionStages[this.profile.levelIndex] ?? this.evolutionStages[0]
+      );
+    },
+
     companionMessage() {
       const messages = {
         curious: 'Ready for another puzzle? 🤔',
@@ -178,60 +219,38 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #e4d6ef;
-  border-radius: 50%;
-  background: #faf7fc;
-  overflow: hidden;
-  transition:
-    border-color 0.25s ease,
-    background 0.25s ease;
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  transition: none;
 }
 
 .dragon-avatar {
-  width: 60px;
-  height: auto;
+  width: 68px;
+  height: 68px;
   display: block;
+  object-fit: contain;
   filter: drop-shadow(0 3px 5px rgb(65 46 85 / 12%));
-  transform: scale(2);
-  transition: transform 0.25s ease;
-}
-
-.dragon-thinking {
-  border-color: #d9cbed;
-  background: #f5f0fa;
+  transform: none;
+  transition: none;
 }
 
 .dragon-thinking .dragon-avatar {
-  transform: scale(2) rotate(-3deg);
-}
-
-.dragon-happy {
-  border-color: #dcebd5;
-  background: #f5f9f2;
+  transform: rotate(-3deg);
 }
 
 .dragon-happy .dragon-avatar {
-  transform: scale(2) rotate(-4deg);
-}
-
-.dragon-confused {
-  border-color: #f0dce3;
-  background: #fdf6f8;
+  transform: rotate(-4deg);
 }
 
 .dragon-confused .dragon-avatar {
-  transform: scale(2) rotate(4deg);
-}
-
-.dragon-celebrating,
-.dragon-level-up {
-  border-color: #d9c5ec;
-  background: #f8f2fc;
+  transform: rotate(4deg);
 }
 
 .dragon-celebrating .dragon-avatar,
 .dragon-level-up .dragon-avatar {
-  transform: scale(2) rotate(-5deg);
+  transform: rotate(-5deg);
 }
 
 .dragon-level {
@@ -350,7 +369,8 @@ export default {
   }
 
   .dragon-avatar {
-    width: 48px;
+    width: 54px;
+    height: 54px;
   }
 
   .dragon-level {
