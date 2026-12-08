@@ -1,21 +1,18 @@
 <template>
   <header class="app-header">
     <div class="header-content">
-      <div class="header-brand">
-        <div class="header-icon">♞</div>
-        <div>
-          <h1>Little Chess Club</h1>
-          <p>A little practice, a lot of progress ♡</p>
-        </div>
-      </div>
-
       <button
         v-if="currentScreen !== 'dragonland'"
         class="header-back-button"
         @click="$emit('back')"
       >
-        ← Back to Dragonland
+        ❮
       </button>
+      <div class="header-brand">
+        <div>
+          <h1>Little Dragon Chess Club</h1>
+        </div>
+      </div>
     </div>
   </header>
 </template>
@@ -45,7 +42,7 @@ export default {
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: left;
   gap: 12px;
 }
 

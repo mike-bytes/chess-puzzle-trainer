@@ -32,6 +32,8 @@
         ref="puzzleScreenRef"
         :lesson="currentLesson"
         :lesson-progress="currentLessonProgress"
+        :dragon-profile="dragonProfileState"
+        :companion-state="companionState"
         :completed-count="completedCount"
         :puzzles-to-complete="puzzlesToComplete"
         :target-rating="targetRating"
@@ -60,6 +62,7 @@ import { markRaw } from 'vue';
 
 import AppHeader from './components/AppHeader.vue';
 import DragonIntroduction from './components/DragonIntroduction.vue';
+import DragonProgress from './components/DragonProgress.vue';
 import LessonOverview from './components/LessonOverview.vue';
 import PuzzleScreen from './components/PuzzleScreen.vue';
 import DragonlandMap from './components/DragonlandMap.vue';
@@ -76,10 +79,12 @@ export default {
   components: {
     AppHeader,
     DragonIntroduction,
+    DragonProgress,
     LessonOverview,
     PuzzleScreen,
     DragonlandMap,
   },
+
   data() {
     return {
       currentScreen: 'dragonland',
@@ -98,6 +103,18 @@ export default {
       targetRating: null,
       lessonNavigationItems: [],
       progressVersion: 0,
+      companionState: 'curious',
+      companionTimeout: null,
+      dragonProfileState: {
+        name: null,
+        hatched: false,
+        snacks: 0,
+        level: 'Curious',
+        levelIndex: 0,
+        nextLevel: 'Learning',
+        progressPercent: 0,
+        snacksToNextLevel: 75,
+      },
     };
   },
 
@@ -109,11 +126,13 @@ export default {
 
       return this.lessonProgress.getLessonProgress(this.selectedLesson.id);
     },
+
     selectedLessonExample() {
       if (!this.selectedLesson) return null;
 
       return LESSON_EXAMPLES[this.selectedLesson.id] ?? null;
     },
+
     currentLessonProgress() {
       this.progressVersion;
 
@@ -121,39 +140,59 @@ export default {
 
       return this.lessonProgress.getLessonProgress(this.currentLesson.id);
     },
+
     orientation() {
       if (!this.puzzle) return 'white';
 
       const sideToMove = this.puzzle.fen.split(' ')[1];
       return sideToMove === 'w' ? 'white' : 'black';
     },
+
     turnInstruction() {
       if (!this.puzzleSolvingSide || this.engine?.state.completed) {
         return '';
       }
 
-      return this.puzzleSolvingSide === 'w'
-        ? 'White to play'
-        : 'Black to play';
+      return this.puzzleSolvingSide === 'w' ? 'White to play' : 'Black to play';
     },
   },
+
   created() {
     this.session = markRaw(new PuzzleSessionService());
     this.lessonProgress = markRaw(new LessonProgressService());
     this.dragonProfile = markRaw(new DragonProfileService());
 
     this.dragonProfile.load();
+    this.syncDragonProfile();
 
     this.initializeLesson();
 
-    if (
-      !this.dragonProfile.state.name ||
-      !this.dragonProfile.state.hatched
-    ) {
+    if (!this.dragonProfile.state.name || !this.dragonProfile.state.hatched) {
       this.currentScreen = 'dragon-introduction';
     }
   },
+
+  beforeUnmount() {
+    clearTimeout(this.companionTimeout);
+  },
+
   methods: {
+    setCompanionState(state, resetAfter = 0) {
+      clearTimeout(this.companionTimeout);
+      this.companionState = state;
+
+      if (resetAfter > 0) {
+        this.companionTimeout = setTimeout(() => {
+          this.companionState = 'curious';
+          this.companionTimeout = null;
+        }, resetAfter);
+      }
+    },
+
+    syncDragonProfile() {
+      this.dragonProfileState = this.dragonProfile.state;
+    },
+
     syncLessonProgress() {
       const progress = this.lessonProgress.state;
 
@@ -164,6 +203,7 @@ export default {
 
       this.progressVersion += 1;
     },
+
     syncSessionState() {
       const state = this.session.state;
 
@@ -172,6 +212,7 @@ export default {
       this.puzzlesToComplete = state.puzzlesToComplete;
       this.targetRating = state.targetRating;
     },
+
     syncLessonRating() {
       if (!this.currentLesson) return;
 
@@ -186,6 +227,7 @@ export default {
     async fetchPuzzle() {
       if (this.loading || this.session.state.completed) return;
 
+      this.setCompanionState('thinking');
       this.loading = true;
       this.error = null;
       this.moveFeedback = null;
@@ -200,8 +242,10 @@ export default {
         this.engine = new PuzzleEngine(nextPuzzle.fen, nextPuzzle.solution);
 
         this.syncSessionState();
+        this.setCompanionState('curious');
       } catch (err) {
         this.error = err.message || 'Failed to load puzzle. Please try again.';
+        this.setCompanionState('confused', 1800);
       } finally {
         this.loading = false;
       }
@@ -213,8 +257,8 @@ export default {
       if (!progress.unlocked) return;
 
       this.selectedLesson = LESSONS.find((lesson) => lesson.id === lessonId);
-
       this.currentScreen = 'overview';
+      this.setCompanionState('curious');
     },
 
     async startSelectedLesson() {
@@ -252,6 +296,8 @@ export default {
       if (!this.engine?.state.completed) return;
       if (!this.session.state.currentPuzzle) return;
 
+      const previousLevel = this.dragonProfileState.level;
+
       this.session.recordCorrectPuzzle();
 
       this.lessonProgress.recordPuzzleCompleted(
@@ -259,20 +305,30 @@ export default {
         this.session.state.targetRating
       );
 
+      this.dragonProfile.addSnacks(10);
+      this.syncDragonProfile();
+
       this.syncSessionState();
       this.syncLessonProgress();
 
       this.moveFeedback = {
         type: 'correct',
-        message:
-          this.session.state.completed
-            ? 'Lesson completed!'
-            : 'Puzzle solved!',
+        message: this.session.state.completed
+          ? 'Lesson completed! +10 Dragon Snacks!'
+          : 'Puzzle solved! +10 Dragon Snacks!',
       };
+
+      const levelChanged = previousLevel !== this.dragonProfileState.level;
+
+      this.setCompanionState(levelChanged ? 'level-up' : 'celebrating');
     },
 
     handleOpponentMoveComplete() {
-      this.completeCurrentPuzzle();
+      if (this.engine?.state.completed) {
+        this.completeCurrentPuzzle();
+      } else {
+        this.setCompanionState('happy', 1800);
+      }
     },
 
     handleMoveMade(moveData) {
@@ -285,6 +341,8 @@ export default {
           type: 'correct',
           message: 'Correct move!',
         };
+
+        this.setCompanionState('thinking');
 
         this.currentFen = this.engine.state.fen;
 
@@ -318,6 +376,8 @@ export default {
           this.syncLessonRating();
         }
 
+        this.setCompanionState('confused', 1800);
+
         this.currentFen = this.engine.state.fen;
         this.$refs.puzzleScreenRef?.rejectIncorrectMove();
       }
@@ -330,9 +390,10 @@ export default {
     handleOpponentMoveFailed() {
       this.moveFeedback = {
         type: 'incorrect',
-        message:
-          'Opponent move could not be played. Please reload the puzzle.',
+        message: 'Opponent move could not be played. Please reload the puzzle.',
       };
+
+      this.setCompanionState('confused', 1800);
 
       if (this.engine) {
         this.boardFen = this.engine.state.fen;
@@ -341,16 +402,17 @@ export default {
     },
 
     handleBack() {
-      if (
-        !this.dragonProfile.state.name ||
-        !this.dragonProfile.state.hatched
-      )
+      if (!this.dragonProfile.state.name || !this.dragonProfile.state.hatched) {
         return;
+      }
 
+      this.setCompanionState('curious');
       this.currentScreen = 'dragonland';
     },
 
     handleDragonIntroductionComplete() {
+      this.syncDragonProfile();
+      this.setCompanionState('curious');
       this.currentScreen = 'dragonland';
     },
 
@@ -391,7 +453,7 @@ export default {
 .main-content {
   width: min(100%, 900px);
   margin: 0 auto;
-  padding: 16px 14px 24px;
+  padding: 16px 0 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -399,7 +461,7 @@ export default {
 
 @media (max-width: 480px) {
   .main-content {
-    padding: 10px 10px 18px;
+    padding: 10px 0 18px;
     gap: 10px;
   }
 }

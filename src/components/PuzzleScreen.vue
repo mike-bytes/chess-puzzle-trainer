@@ -1,47 +1,42 @@
 <template>
-  <div>
-    <section v-if="lesson" class="lesson-card">
-      <div class="lesson-heading">
-        <div>
-          <p class="section-label">YOUR LEARNING PATH</p>
-          <h2>{{ lesson.title }} ✨</h2>
+  <div class="puzzle-screen">
+    <div class="top-cards">
+      <DragonProgress
+        v-if="dragonProfile"
+        :profile="dragonProfile"
+        :companion-state="companionState"
+      />
+
+      <section v-if="lesson" class="lesson-card">
+        <div class="lesson-heading">
+          <div>
+            <p class="section-label">TODAY'S LESSON</p>
+            <h2>{{ lesson.title }} ✨</h2>
+          </div>
+
+          <span class="lesson-badge">
+            {{
+              completedCount >= puzzlesToComplete ? 'Completed' : 'In progress'
+            }}
+          </span>
         </div>
 
-        <span class="lesson-badge">
-          {{
-            completedCount >= puzzlesToComplete ? 'Completed' : 'In progress'
-          }}
-        </span>
-      </div>
+        <p class="lesson-description">
+          {{ lesson.description }}
+        </p>
 
-      <p class="lesson-description">
-        {{ lesson.description }}
-      </p>
-
-      <div class="progress-grid">
-        <div class="progress-item">
-          <span class="progress-label">TOTAL PUZZLES COMPLETED</span>
-          <strong>{{ lessonProgress?.totalPuzzlesCompleted ?? 0 }}</strong>
+        <div class="session-progress-label">
+          LESSON PROGRESS — {{ completedCount }} / {{ puzzlesToComplete }}
         </div>
 
-        <div class="progress-item">
-          <span class="progress-label">CURRENT RATING</span>
-          <strong>{{ targetRating }}</strong>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            :style="{ width: `${(completedCount / puzzlesToComplete) * 100}%` }"
+          ></div>
         </div>
-      </div>
-
-      <div class="session-progress-label">
-        {{ lessonProgress?.completed ? 'REPLAY PROGRESS' : 'LESSON PROGRESS' }}
-        — {{ completedCount }} / {{ puzzlesToComplete }}
-      </div>
-
-      <div class="progress-track">
-        <div
-          class="progress-fill"
-          :style="{ width: `${(completedCount / puzzlesToComplete) * 100}%` }"
-        ></div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <section v-if="loading" class="message-card loading">
       <p>Finding your next puzzle... ♡</p>
@@ -67,8 +62,6 @@
         >
           {{ moveFeedback?.message || turnInstruction }}
         </div>
-
-        <span class="rating-badge">★ {{ puzzle.rating }}</span>
       </div>
 
       <div class="board-container">
@@ -116,12 +109,14 @@
 
 <script>
 import ChessBoard from './ChessBoard.vue';
+import DragonProgress from './DragonProgress.vue';
 
 export default {
   name: 'PuzzleScreen',
 
   components: {
     ChessBoard,
+    DragonProgress,
   },
 
   props: {
@@ -132,6 +127,14 @@ export default {
     lessonProgress: {
       type: Object,
       default: null,
+    },
+    dragonProfile: {
+      type: Object,
+      default: null,
+    },
+    companionState: {
+      type: String,
+      default: 'curious',
     },
     completedCount: {
       type: Number,
@@ -206,6 +209,19 @@ export default {
 </script>
 
 <style scoped>
+.puzzle-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.top-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+
 .lesson-card,
 .puzzle-card,
 .message-card {
@@ -218,7 +234,7 @@ export default {
 
 .lesson-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
@@ -233,7 +249,7 @@ export default {
 
 .lesson-heading h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   line-height: 1.3;
 }
 
@@ -251,39 +267,16 @@ export default {
 .lesson-description {
   margin: 8px 0;
   color: #81788b;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
-.progress-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-  margin-top: 12px;
-}
-
-.progress-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
-  background: #f6f2fa;
-  border-radius: 10px;
-}
-
-.progress-item:last-child {
-  background: #f1f5ed;
-}
-
-.progress-label {
+.session-progress-label {
+  margin-top: 10px;
   color: #958aa1;
-  font-size: 0.58rem;
+  font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-}
-
-.progress-item strong {
-  font-size: 0.95rem;
 }
 
 .progress-track {
@@ -299,14 +292,6 @@ export default {
   background: #a99bc9;
   border-radius: 10px;
   transition: width 0.3s ease;
-}
-
-.session-progress-label {
-  margin-top: 10px;
-  color: #958aa1;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
 }
 
 .puzzle-status-row {
@@ -340,16 +325,6 @@ export default {
 
 .feedback-incorrect {
   color: #b45e75;
-}
-
-.rating-badge {
-  flex-shrink: 0;
-  padding: 5px 9px;
-  border-radius: 20px;
-  background: #fbf2dc;
-  color: #96772e;
-  font-size: 0.75rem;
-  font-weight: 800;
 }
 
 .board-container {
@@ -421,6 +396,12 @@ export default {
 
 .error-message {
   margin: 0 0 10px;
+}
+
+@media (max-width: 600px) {
+  .top-cards {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 480px) {

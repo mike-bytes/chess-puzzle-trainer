@@ -1,5 +1,14 @@
 const STORAGE_KEY = 'chess-puzzle-trainer-dragon';
-const PROFILE_VERSION = 1;
+const PROFILE_VERSION = 2;
+
+const INTELLIGENCE_LEVELS = [
+  { name: 'Curious', threshold: 0 },
+  { name: 'Learning', threshold: 75 },
+  { name: 'Clever', threshold: 200 },
+  { name: 'Bright', threshold: 400 },
+  { name: 'Brilliant', threshold: 700 },
+  { name: 'Chess Genius', threshold: 1000 },
+];
 
 export class DragonProfileService {
   constructor({ storage = globalThis.localStorage } = {}) {
@@ -12,11 +21,53 @@ export class DragonProfileService {
       version: PROFILE_VERSION,
       name: null,
       hatched: false,
+      snacks: 0,
     };
   }
 
   get state() {
-    return { ...this.profile };
+    return {
+      ...this.profile,
+      ...this.getProgress(),
+    };
+  }
+
+  getProgress() {
+    const snacks = this.profile.snacks;
+
+    let currentLevelIndex = 0;
+
+    for (let i = 1; i < INTELLIGENCE_LEVELS.length; i += 1) {
+      if (snacks >= INTELLIGENCE_LEVELS[i].threshold) {
+        currentLevelIndex = i;
+      } else {
+        break;
+      }
+    }
+
+    const currentLevel = INTELLIGENCE_LEVELS[currentLevelIndex];
+    const nextLevel = INTELLIGENCE_LEVELS[currentLevelIndex + 1] ?? null;
+
+    if (!nextLevel) {
+      return {
+        level: currentLevel.name,
+        levelIndex: currentLevelIndex,
+        nextLevel: null,
+        progressPercent: 100,
+        snacksToNextLevel: 0,
+      };
+    }
+
+    const levelRange = nextLevel.threshold - currentLevel.threshold;
+    const snacksIntoLevel = snacks - currentLevel.threshold;
+
+    return {
+      level: currentLevel.name,
+      levelIndex: currentLevelIndex,
+      nextLevel: nextLevel.name,
+      progressPercent: Math.floor((snacksIntoLevel / levelRange) * 100),
+      snacksToNextLevel: nextLevel.threshold - snacks,
+    };
   }
 
   save() {
@@ -34,6 +85,16 @@ export class DragonProfileService {
     try {
       const parsed = JSON.parse(saved);
 
+      if (parsed?.version === 1 && this.isValidVersionOneProfile(parsed)) {
+        this.profile = {
+          ...parsed,
+          version: PROFILE_VERSION,
+          snacks: 0,
+        };
+
+        return this.save();
+      }
+
       if (!this.isValidProfile(parsed)) {
         return this.state;
       }
@@ -45,6 +106,16 @@ export class DragonProfileService {
     }
   }
 
+  isValidVersionOneProfile(profile) {
+    return (
+      profile !== null &&
+      typeof profile === 'object' &&
+      !Array.isArray(profile) &&
+      (profile.name === null || typeof profile.name === 'string') &&
+      typeof profile.hatched === 'boolean'
+    );
+  }
+
   isValidProfile(profile) {
     return (
       profile !== null &&
@@ -52,7 +123,9 @@ export class DragonProfileService {
       !Array.isArray(profile) &&
       profile.version === PROFILE_VERSION &&
       (profile.name === null || typeof profile.name === 'string') &&
-      typeof profile.hatched === 'boolean'
+      typeof profile.hatched === 'boolean' &&
+      Number.isInteger(profile.snacks) &&
+      profile.snacks >= 0
     );
   }
 
@@ -63,6 +136,15 @@ export class DragonProfileService {
 
   setHatched(hatched) {
     this.profile.hatched = !!hatched;
+    return this.save();
+  }
+
+  addSnacks(amount) {
+    if (!Number.isInteger(amount) || amount <= 0) {
+      throw new Error('Snack amount must be a positive integer');
+    }
+
+    this.profile.snacks += amount;
     return this.save();
   }
 }

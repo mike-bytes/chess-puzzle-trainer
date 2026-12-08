@@ -14,21 +14,15 @@
       </p>
     </section>
 
-    <GuidedExample v-if="example" :example="example" />
+    <GuidedExample v-if="example" :example="example">
+      <template #footer-action>
+        <button class="button button-primary" @click="$emit('start')">
+          Start Lesson →
+        </button>
+      </template>
+    </GuidedExample>
 
-    <section class="lesson-card">
-      <div class="progress-grid">
-        <div class="progress-item">
-          <span class="progress-label">TOTAL PUZZLES COMPLETED</span>
-          <strong>{{ progress.totalPuzzlesCompleted }}</strong>
-        </div>
-
-        <div class="progress-item">
-          <span class="progress-label">CURRENT RATING</span>
-          <strong>{{ progress.currentRating }}</strong>
-        </div>
-      </div>
-
+    <section v-else class="lesson-footer">
       <button class="button button-primary" @click="$emit('start')">
         Start Lesson →
       </button>
@@ -66,6 +60,12 @@ export default {
 </script>
 
 <style scoped>
+.lesson-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .lesson-card {
   background: #fff;
   border: 1px solid #eee7f3;
@@ -100,35 +100,10 @@ export default {
   font-size: 0.95rem;
 }
 
-.progress-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-  margin-top: 12px;
-}
-
-.progress-item {
+.lesson-footer {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 8px 10px;
-  background: #f6f2fa;
-  border-radius: 10px;
-}
-
-.progress-item:last-child {
-  background: #f1f5ed;
-}
-
-.progress-label {
-  color: #958aa1;
-  font-size: 0.58rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.progress-item strong {
-  font-size: 0.95rem;
+  justify-content: flex-end;
+  margin-top: 0;
 }
 
 .button {
@@ -161,6 +136,11 @@ export default {
   .lesson-card {
     padding: 10px 11px;
     border-radius: 14px;
+  }
+
+  .button {
+    padding: 8px 12px;
+    font-size: 0.78rem;
   }
 }
 </style>

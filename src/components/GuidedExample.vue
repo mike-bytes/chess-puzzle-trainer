@@ -32,18 +32,22 @@
       <p>Start by studying the position and identifying the tactical idea.</p>
     </div>
 
-    <div class="example-controls">
-      <button
-        type="button"
-        :disabled="currentMoveIndex === 0"
-        @click="previousMove"
-      >
-        Previous
-      </button>
+    <div class="example-footer">
+      <div class="example-controls">
+        <button
+          type="button"
+          :disabled="currentMoveIndex === 0"
+          @click="previousMove"
+        >
+          Previous
+        </button>
 
-      <button v-if="!isComplete" type="button" @click="nextMove">Next</button>
+        <button v-if="!isComplete" type="button" @click="nextMove">Next</button>
 
-      <button v-else type="button" @click="resetExample">Replay</button>
+        <button v-else type="button" @click="resetExample">Replay</button>
+      </div>
+
+      <slot name="footer-action"></slot>
     </div>
   </section>
 </template>
@@ -54,15 +58,18 @@ import ChessBoard from './ChessBoard.vue';
 
 export default {
   name: 'GuidedExample',
+
   components: {
     ChessBoard,
   },
+
   props: {
     example: {
       type: Object,
       required: true,
     },
   },
+
   data() {
     return {
       currentMoveIndex: 0,
@@ -70,15 +77,18 @@ export default {
       movesWithSan: [],
     };
   },
+
   computed: {
     currentMove() {
       if (this.currentMoveIndex === 0) return null;
       return this.movesWithSan[this.currentMoveIndex - 1];
     },
+
     isComplete() {
       return this.currentMoveIndex === this.example.moves.length;
     },
   },
+
   watch: {
     example: {
       handler() {
@@ -87,9 +97,11 @@ export default {
       deep: true,
     },
   },
+
   mounted() {
     this.initializeExample();
   },
+
   methods: {
     initializeExample() {
       const game = new Chess(this.example.startingFen);
@@ -123,6 +135,7 @@ export default {
         this.updateBoard();
       });
     },
+
     updateBoard() {
       if (!this.$refs.chessBoard) return;
 
@@ -130,18 +143,21 @@ export default {
         this.positions[this.currentMoveIndex]
       );
     },
+
     nextMove() {
       if (this.isComplete) return;
 
       this.currentMoveIndex += 1;
       this.updateBoard();
     },
+
     previousMove() {
       if (this.currentMoveIndex === 0) return;
 
       this.currentMoveIndex -= 1;
       this.updateBoard();
     },
+
     resetExample() {
       this.currentMoveIndex = 0;
       this.updateBoard();
@@ -215,15 +231,23 @@ export default {
   color: #58764f;
 }
 
-.example-controls {
+.example-footer {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
 }
 
-.example-controls button {
+.example-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.example-controls button,
+:slotted(.button) {
   padding: 10px 18px;
   border: none;
   border-radius: 20px;
@@ -248,7 +272,8 @@ export default {
     padding: 14px;
   }
 
-  .example-controls button {
+  .example-controls button,
+  :slotted(.button) {
     padding: 9px 14px;
   }
 }
