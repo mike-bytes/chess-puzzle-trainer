@@ -134,6 +134,30 @@ export class LessonProgressService {
     return this.save();
   }
 
+  updateCurrentRating(lessonId, rating) {
+    const lesson = LESSONS.find((item) => item.id === lessonId);
+    const progress = this.progress.lessons[lessonId];
+
+    if (!lesson || !progress) {
+      throw new Error(`Unknown lesson: ${lessonId}`);
+    }
+
+    if (!progress.unlocked) {
+      throw new Error(`Lesson is locked: ${lessonId}`);
+    }
+
+    if (!Number.isFinite(rating)) {
+      throw new Error('Rating must be a finite number');
+    }
+
+    progress.currentRating = Math.max(
+      lesson.ratingMin,
+      Math.min(rating, lesson.ratingMax)
+    );
+
+    return this.save();
+  }
+
   updateLessonRating(lessonId, rating) {
     const lesson = LESSONS.find((item) => item.id === lessonId);
     const progress = this.progress.lessons[lessonId];

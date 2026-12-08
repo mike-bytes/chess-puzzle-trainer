@@ -3,7 +3,9 @@
     <AppHeader
       v-if="currentScreen !== 'dragon-introduction'"
       :current-screen="currentScreen"
+      :profile="dragonProfileState"
       @back="handleBack"
+      @open-profile="openDragonProfile"
     />
 
     <main class="main-content">
@@ -20,15 +22,24 @@
       />
 
       <LessonOverview
-        v-else-if="currentScreen === 'overview' && selectedLesson"
+        v-if="currentScreen === 'overview' && selectedLesson"
         :lesson="selectedLesson"
         :example="selectedLessonExample"
         :progress="selectedLessonProgress"
         @start="startSelectedLesson"
       />
 
+      <DragonProfile
+        v-if="currentScreen === 'dragon-profile'"
+        :profile="dragonProfileState"
+        :theme-ratings="themeRatings"
+        @back="handleDragonProfileBack"
+        @rename="handleDragonRename"
+      />
+
       <PuzzleScreen
-        v-else-if="currentScreen === 'puzzle'"
+        v-if="currentLesson"
+        v-show="currentScreen === 'puzzle'"
         ref="puzzleScreenRef"
         :lesson="currentLesson"
         :lesson-progress="currentLessonProgress"
@@ -52,6 +63,8 @@
         @opponent-move-complete="handleOpponentMoveComplete"
         @next-puzzle="fetchPuzzle"
         @back="currentScreen = 'dragonland'"
+        @open-dragon-profile="openDragonProfile"
+        @return-to-tutorial="returnToTutorial"
       />
     </main>
   </div>
@@ -62,7 +75,7 @@ import { markRaw } from 'vue';
 
 import AppHeader from './components/AppHeader.vue';
 import DragonIntroduction from './components/DragonIntroduction.vue';
-import DragonProgress from './components/DragonProgress.vue';
+import DragonProfile from './components/DragonProfile.vue';
 import LessonOverview from './components/LessonOverview.vue';
 import PuzzleScreen from './components/PuzzleScreen.vue';
 import DragonlandMap from './components/DragonlandMap.vue';
@@ -75,11 +88,21 @@ import { DragonProfileService } from './services/dragonProfileService';
 import { LESSONS, LESSON_CONFIG } from './lessons/lessonMetadata';
 import { LESSON_EXAMPLES } from './lessons/lessonExamples';
 
+const NAVIGATION_STORAGE_KEY = 'chess-puzzle-trainer-navigation';
+
+const VALID_SCREENS = [
+  'dragon-introduction',
+  'dragonland',
+  'overview',
+  'puzzle',
+  'dragon-profile',
+];
+
 export default {
   components: {
     AppHeader,
     DragonIntroduction,
-    DragonProgress,
+    DragonProfile,
     LessonOverview,
     PuzzleScreen,
     DragonlandMap,
@@ -88,6 +111,8 @@ export default {
   data() {
     return {
       currentScreen: 'dragonland',
+      profileReturnScreen: 'puzzle',
+      tutorialReturnScreen: 'dragonland',
       selectedLesson: null,
       puzzle: null,
       loading: false,
@@ -141,6 +166,22 @@ export default {
       return this.lessonProgress.getLessonProgress(this.currentLesson.id);
     },
 
+    themeRatings() {
+      this.progressVersion;
+
+      return LESSONS.map((lesson) => {
+        const progress = this.lessonProgress.getLessonProgress(lesson.id);
+
+        return {
+          theme: lesson.title,
+          currentRating:
+            progress.totalPuzzlesCompleted > 0 ? progress.currentRating : null,
+          highestRating:
+            progress.totalPuzzlesCompleted > 0 ? progress.highestRating : null,
+        };
+      });
+    },
+
     orientation() {
       if (!this.puzzle) return 'white';
 
@@ -157,6 +198,24 @@ export default {
     },
   },
 
+  watch: {
+    currentScreen() {
+      this.saveNavigationState();
+    },
+
+    selectedLesson() {
+      this.saveNavigationState();
+    },
+
+    profileReturnScreen() {
+      this.saveNavigationState();
+    },
+
+    tutorialReturnScreen() {
+      this.saveNavigationState();
+    },
+  },
+
   created() {
     this.session = markRaw(new PuzzleSessionService());
     this.lessonProgress = markRaw(new LessonProgressService());
@@ -167,8 +226,20 @@ export default {
 
     this.initializeLesson();
 
-    if (!this.dragonProfile.state.name || !this.dragonProfile.state.hatched) {
-      this.currentScreen = 'dragon-introduction';
+    const hasSavedNavigation = this.restoreNavigationState();
+
+    if (!hasSavedNavigation) {
+      if (!this.dragonProfile.state.name || !this.dragonProfile.state.hatched) {
+        this.currentScreen = 'dragon-introduction';
+      }
+    }
+
+    if (this.currentScreen === 'puzzle' && !this.puzzle) {
+      this.currentScreen = 'dragonland';
+    }
+
+    if (this.currentScreen === 'overview' && !this.selectedLesson) {
+      this.currentScreen = 'dragonland';
     }
   },
 
@@ -177,6 +248,71 @@ export default {
   },
 
   methods: {
+    saveNavigationState() {
+      const navigationState = {
+        version: 1,
+        currentScreen: this.currentScreen,
+        selectedLessonId: this.selectedLesson?.id ?? null,
+        profileReturnScreen: this.profileReturnScreen,
+        tutorialReturnScreen: this.tutorialReturnScreen,
+      };
+
+      try {
+        localStorage.setItem(
+          NAVIGATION_STORAGE_KEY,
+          JSON.stringify(navigationState)
+        );
+      } catch {
+        // Navigation persistence is optional if browser storage is unavailable.
+      }
+    },
+
+    restoreNavigationState() {
+      let savedState;
+
+      try {
+        const saved = localStorage.getItem(NAVIGATION_STORAGE_KEY);
+
+        if (!saved) return false;
+
+        savedState = JSON.parse(saved);
+      } catch {
+        return false;
+      }
+
+      if (
+        savedState?.version !== 1 ||
+        !VALID_SCREENS.includes(savedState.currentScreen)
+      ) {
+        return false;
+      }
+
+      const selectedLesson = savedState.selectedLessonId
+        ? LESSONS.find((lesson) => lesson.id === savedState.selectedLessonId)
+        : null;
+
+      if (savedState.currentScreen === 'overview' && !selectedLesson) {
+        return false;
+      }
+
+      this.selectedLesson = selectedLesson;
+      this.currentScreen = savedState.currentScreen;
+
+      this.profileReturnScreen = VALID_SCREENS.includes(
+        savedState.profileReturnScreen
+      )
+        ? savedState.profileReturnScreen
+        : 'puzzle';
+
+      this.tutorialReturnScreen = VALID_SCREENS.includes(
+        savedState.tutorialReturnScreen
+      )
+        ? savedState.tutorialReturnScreen
+        : 'dragonland';
+
+      return true;
+    },
+
     setCompanionState(state, resetAfter = 0) {
       clearTimeout(this.companionTimeout);
       this.companionState = state;
@@ -216,12 +352,38 @@ export default {
     syncLessonRating() {
       if (!this.currentLesson) return;
 
-      this.lessonProgress.updateLessonRating(
+      this.lessonProgress.updateCurrentRating(
         this.currentLesson.id,
         this.session.state.targetRating
       );
 
       this.syncLessonProgress();
+    },
+
+    openDragonProfile() {
+      this.profileReturnScreen = this.currentScreen;
+      this.currentScreen = 'dragon-profile';
+    },
+
+    handleDragonProfileBack() {
+      this.currentScreen = this.profileReturnScreen || 'dragonland';
+    },
+
+    handleDragonRename(name) {
+      this.dragonProfile.setName(name);
+      this.syncDragonProfile();
+    },
+
+    saveActivePuzzle() {
+      if (!this.engine) return;
+
+      const state = this.engine.state;
+
+      this.session.saveActivePuzzle({
+        fen: state.fen,
+        solutionIndex: state.solutionIndex,
+        playerMovesCount: state.progress.current,
+      });
     },
 
     async fetchPuzzle() {
@@ -241,6 +403,8 @@ export default {
         this.puzzleSolvingSide = nextPuzzle.fen.split(' ')[1];
         this.engine = new PuzzleEngine(nextPuzzle.fen, nextPuzzle.solution);
 
+        this.saveActivePuzzle();
+
         this.syncSessionState();
         this.setCompanionState('curious');
       } catch (err) {
@@ -257,12 +421,23 @@ export default {
       if (!progress.unlocked) return;
 
       this.selectedLesson = LESSONS.find((lesson) => lesson.id === lessonId);
+      this.tutorialReturnScreen = 'dragonland';
       this.currentScreen = 'overview';
       this.setCompanionState('curious');
     },
 
     async startSelectedLesson() {
       if (!this.selectedLesson || this.loading) return;
+
+      if (
+        this.currentLesson?.id === this.selectedLesson.id &&
+        this.puzzle &&
+        this.engine
+      ) {
+        this.currentScreen = 'puzzle';
+        this.setCompanionState('curious');
+        return;
+      }
 
       const progress = this.lessonProgress.getLessonProgress(
         this.selectedLesson.id
@@ -297,13 +472,18 @@ export default {
       if (!this.session.state.currentPuzzle) return;
 
       const previousLevel = this.dragonProfileState.level;
+      const hadIncorrectMove = this.session.state.currentPuzzleHadIncorrectMove;
 
-      this.session.recordCorrectPuzzle();
+      if (hadIncorrectMove) {
+        this.session.recordSolvedPuzzleWithMistake();
+      } else {
+        this.session.recordCorrectPuzzle();
 
-      this.lessonProgress.recordPuzzleCompleted(
-        this.currentLesson.id,
-        this.session.state.targetRating
-      );
+        this.lessonProgress.recordPuzzleCompleted(
+          this.currentLesson.id,
+          this.session.state.targetRating
+        );
+      }
 
       this.dragonProfile.addSnacks(10);
       this.syncDragonProfile();
@@ -313,9 +493,10 @@ export default {
 
       this.moveFeedback = {
         type: 'correct',
-        message: this.session.state.completed
-          ? 'Lesson completed! +10 Dragon Snacks!'
-          : 'Puzzle solved! +10 Dragon Snacks!',
+        message:
+          !hadIncorrectMove && this.session.state.completed
+            ? 'Lesson completed! +10 Dragon Snacks!'
+            : 'Puzzle solved! +10 Dragon Snacks!',
       };
 
       const levelChanged = previousLevel !== this.dragonProfileState.level;
@@ -361,6 +542,7 @@ export default {
         }
 
         this.currentFen = this.engine.state.fen;
+        this.saveActivePuzzle();
       } else {
         this.moveFeedback = {
           type: 'incorrect',
@@ -374,6 +556,7 @@ export default {
           this.session.recordIncorrectMove();
           this.syncSessionState();
           this.syncLessonRating();
+          this.saveActivePuzzle();
         }
 
         this.setCompanionState('confused', 1800);
@@ -388,9 +571,14 @@ export default {
     },
 
     handleOpponentMoveFailed() {
+      if (this.session.state.currentPuzzle) {
+        this.session.abandonCurrentPuzzle();
+      }
+
       this.moveFeedback = {
         type: 'incorrect',
-        message: 'Opponent move could not be played. Please reload the puzzle.',
+        message:
+          'Opponent move could not be played. Please try another puzzle.',
       };
 
       this.setCompanionState('confused', 1800);
@@ -399,10 +587,24 @@ export default {
         this.boardFen = this.engine.state.fen;
         this.currentFen = this.engine.state.fen;
       }
+
+      this.engine = null;
+      this.puzzle = null;
     },
 
     handleBack() {
       if (!this.dragonProfile.state.name || !this.dragonProfile.state.hatched) {
+        return;
+      }
+
+      if (this.currentScreen === 'dragon-profile') {
+        this.handleDragonProfileBack();
+        return;
+      }
+
+      if (this.currentScreen === 'overview') {
+        this.currentScreen = this.tutorialReturnScreen || 'dragonland';
+        this.setCompanionState('curious');
         return;
       }
 
@@ -424,7 +626,6 @@ export default {
       const savedLesson = savedState.lessons[savedLessonId];
 
       const lessonId = savedLesson?.unlocked ? savedLessonId : 'mate-in-1';
-
       const progress = savedState.lessons[lessonId];
 
       this.lessonProgress.setCurrentLesson(lessonId);
@@ -432,11 +633,45 @@ export default {
       this.session.startLesson(
         lessonId,
         progress.currentRating,
-        progress.completed ? 0 : progress.completedCount
+        progress.completed ? 0 : progress.completedCount,
+        { preserveActivePuzzle: true }
       );
+
+      const restored = this.session.restoreActivePuzzle(lessonId);
+
+      if (restored) {
+        this.puzzle = restored.puzzle;
+        this.engine = new PuzzleEngine(
+          restored.puzzle.fen,
+          restored.puzzle.solution
+        );
+
+        try {
+          this.engine.restore(restored.engineSnapshot);
+
+          this.boardFen = restored.engineSnapshot.fen;
+          this.currentFen = restored.engineSnapshot.fen;
+          this.puzzleSolvingSide = restored.puzzle.fen.split(' ')[1];
+
+          this.currentScreen = 'puzzle';
+        } catch {
+          this.session.abandonCurrentPuzzle();
+          this.puzzle = null;
+          this.engine = null;
+        }
+      }
 
       this.syncSessionState();
       this.syncLessonProgress();
+    },
+
+    returnToTutorial() {
+      if (!this.currentLesson) return;
+
+      this.selectedLesson = this.currentLesson;
+      this.tutorialReturnScreen = 'puzzle';
+      this.currentScreen = 'overview';
+      this.setCompanionState('curious');
     },
   },
 };
@@ -451,18 +686,27 @@ export default {
 }
 
 .main-content {
-  width: min(100%, 900px);
+  width: 100%;
+  max-width: 932px;
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 16px 0 24px;
+  padding: 16px 16px 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 650px) {
   .main-content {
-    padding: 10px 0 18px;
-    gap: 10px;
+    padding: 8px 12px 12px;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .main-content {
+    padding: 5px 10px 8px;
+    gap: 6px;
   }
 }
 </style>

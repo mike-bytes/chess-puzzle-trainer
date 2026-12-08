@@ -5,19 +5,24 @@
         v-if="dragonProfile"
         :profile="dragonProfile"
         :companion-state="companionState"
+        @open-profile="$emit('open-dragon-profile')"
       />
 
-      <section v-if="lesson" class="lesson-card">
+      <button
+        v-if="lesson"
+        type="button"
+        class="lesson-card lesson-card-button"
+        @click="$emit('return-to-tutorial')"
+        aria-label="Return to lesson tutorial"
+      >
         <div class="lesson-heading">
           <div>
             <p class="section-label">TODAY'S LESSON</p>
             <h2>{{ lesson.title }} ✨</h2>
           </div>
 
-          <span class="lesson-badge">
-            {{
-              completedCount >= puzzlesToComplete ? 'Completed' : 'In progress'
-            }}
+          <span v-if="completedCount >= puzzlesToComplete" class="lesson-badge">
+            Completed
           </span>
         </div>
 
@@ -26,7 +31,7 @@
         </p>
 
         <div class="session-progress-label">
-          LESSON PROGRESS — {{ completedCount }} / {{ puzzlesToComplete }}
+          IN PROGRESS — {{ completedCount }} / {{ puzzlesToComplete }}
         </div>
 
         <div class="progress-track">
@@ -35,7 +40,7 @@
             :style="{ width: `${(completedCount / puzzlesToComplete) * 100}%` }"
           ></div>
         </div>
-      </section>
+      </button>
     </div>
 
     <section v-if="loading" class="message-card loading">
@@ -190,6 +195,8 @@ export default {
     'opponent-move-complete',
     'next-puzzle',
     'back',
+    'open-dragon-profile',
+    'return-to-tutorial',
   ],
 
   methods: {
@@ -212,23 +219,28 @@ export default {
 .puzzle-screen {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
 }
 
 .top-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .lesson-card,
 .puzzle-card,
 .message-card {
+  min-width: 0;
+  box-sizing: border-box;
   background: #fff;
   border: 1px solid #eee7f3;
-  border-radius: 16px;
-  padding: 15px;
+  border-radius: 14px;
+  padding: 12px;
   box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
 }
 
@@ -236,7 +248,24 @@ export default {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+}
+
+.lesson-card-button {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lesson-card-button:hover h2 {
+  color: #806b9c;
+}
+
+.lesson-card-button:focus-visible {
+  outline: 3px solid #9383b5;
+  outline-offset: 4px;
 }
 
 .section-label {
@@ -249,39 +278,41 @@ export default {
 
 .lesson-heading h2 {
   margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.3;
+  font-size: 1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .lesson-badge {
   display: inline-block;
-  padding: 5px 9px;
+  flex-shrink: 0;
+  padding: 4px 8px;
   border-radius: 20px;
   background: #edf4e9;
   color: #68845f;
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 800;
   white-space: nowrap;
 }
 
 .lesson-description {
-  margin: 8px 0;
+  margin: 6px 0;
   color: #81788b;
-  font-size: 0.8rem;
-  line-height: 1.5;
+  font-size: 0.75rem;
+  line-height: 1.35;
 }
 
 .session-progress-label {
-  margin-top: 10px;
+  margin-top: 6px;
   color: #958aa1;
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.04em;
 }
 
 .progress-track {
   height: 5px;
-  margin-top: 10px;
+  margin-top: 6px;
   background: #eee8f2;
   border-radius: 10px;
   overflow: hidden;
@@ -294,23 +325,34 @@ export default {
   transition: width 0.3s ease;
 }
 
+.puzzle-card {
+  padding: 10px;
+}
+
+.puzzle-card > .section-label {
+  text-align: center;
+}
+
 .puzzle-status-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .status-message {
   flex: 1;
   min-width: 0;
-  min-height: 28px;
+  min-height: 22px;
   margin: 0;
   display: flex;
   align-items: center;
-  font-size: 1rem;
-  font-weight: bold;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
   color: #494256;
 }
 
@@ -331,36 +373,37 @@ export default {
   display: flex;
   justify-content: center;
   width: 100%;
+  min-width: 0;
   overflow: hidden;
 }
 
 .puzzle-footer {
-  margin-top: 10px;
+  margin-top: 6px;
   text-align: center;
 }
 
 .lesson-complete {
-  margin: 4px 0 0;
+  margin: 4px 0 8px;
   color: #68845f;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 800;
 }
 
 .encouragement {
-  margin: 4px 0 8px;
+  margin: 2px 0;
   text-align: center;
   color: #a99bc9;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.03em;
 }
 
 .button {
-  padding: 9px 18px;
+  padding: 8px 16px;
   border: none;
   border-radius: 20px;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 800;
   cursor: pointer;
   transition:
@@ -381,6 +424,11 @@ export default {
   background: #7f6fa2;
 }
 
+.button:focus-visible {
+  outline: 3px solid #70538f;
+  outline-offset: 3px;
+}
+
 .message-card {
   text-align: center;
   font-size: 0.9rem;
@@ -398,22 +446,77 @@ export default {
   margin: 0 0 10px;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 650px) {
   .top-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
-}
 
-@media (max-width: 480px) {
-  .lesson-card,
-  .puzzle-card,
-  .message-card {
-    padding: 10px 11px;
-    border-radius: 14px;
+  .lesson-card {
+    padding: 9px;
   }
 
   .lesson-heading h2 {
-    font-size: 1rem;
+    font-size: 0.88rem;
+  }
+
+  .lesson-description {
+    margin: 4px 0;
+    font-size: 0.68rem;
+    line-height: 1.3;
+  }
+
+  .session-progress-label {
+    font-size: 0.56rem;
+  }
+
+  .puzzle-card {
+    padding: 8px;
+  }
+
+  .board-container {
+    padding: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .puzzle-screen {
+    gap: 5px;
+  }
+
+  .top-cards {
+    gap: 6px;
+  }
+
+  .lesson-card {
+    padding: 7px;
+    border-radius: 11px;
+  }
+
+  .lesson-heading h2 {
+    font-size: 0.8rem;
+  }
+
+  .lesson-description {
+    font-size: 0.64rem;
+  }
+
+  .session-progress-label {
+    font-size: 0.52rem;
+  }
+
+  .puzzle-card {
+    padding: 6px;
+    border-radius: 11px;
+  }
+
+  .status-message {
+    font-size: 0.82rem;
+  }
+
+  .button {
+    padding: 7px 14px;
+    font-size: 0.78rem;
   }
 }
 </style>

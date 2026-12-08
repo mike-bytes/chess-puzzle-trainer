@@ -34,7 +34,9 @@
           class="name-form"
           @submit.prevent="handleNameSubmit"
         >
-          <label for="dragon-name-input" class="name-label">Dragon's name</label>
+          <label for="dragon-name-input" class="name-label"
+            >Dragon's name</label
+          >
           <input
             id="dragon-name-input"
             class="name-input"
@@ -54,10 +56,7 @@
         </form>
 
         <div v-else class="continue-wrapper">
-          <button
-            class="button button-primary"
-            @click="$emit('continue')"
-          >
+          <button class="button button-primary" @click="$emit('continue')">
             Continue to Dragonland →
           </button>
         </div>
@@ -167,7 +166,9 @@ export default {
   height: auto;
   display: block;
   filter: drop-shadow(0 4px 8px rgb(65 46 85 / 15%));
-  transition: transform 0.5s ease, opacity 0.3s ease;
+  transition:
+    transform 0.5s ease,
+    opacity 0.3s ease;
 }
 
 .dragon-image.hatching {
@@ -256,7 +257,9 @@ export default {
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .button:active {

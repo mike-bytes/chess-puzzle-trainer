@@ -1,19 +1,25 @@
 <template>
-  <section class="dragon-progress">
+  <button
+    type="button"
+    class="dragon-progress"
+    aria-label="Open dragon profile"
+    @click="$emit('open-profile')"
+  >
     <div class="dragon-content">
+      <h2 class="dragon-name">
+        {{ profile.name || 'Your Little Dragon' }}
+      </h2>
+
       <div class="dragon-identity-column">
         <div class="dragon-avatar-wrapper" :class="`dragon-${companionState}`">
           <img
             class="dragon-avatar"
             src="/images/dragon-hatchling.jpg"
-            alt="Your baby dragon"
+            alt=""
           />
         </div>
 
-        <div class="dragon-identity">
-          <h2>{{ profile.name || 'Your Little Dragon' }}</h2>
-          <p class="dragon-level">{{ profile.level }} Dragon</p>
-        </div>
+        <p class="dragon-level">{{ profile.level }} Dragon</p>
       </div>
 
       <div class="dragon-details-column">
@@ -48,18 +54,10 @@
               :style="{ width: `${profile.progressPercent}%` }"
             ></div>
           </div>
-
-          <p v-if="profile.nextLevel" class="progress-hint">
-            {{ profile.snacksToNextLevel }} more snacks to next level
-          </p>
-
-          <p v-else class="progress-hint">
-            Your dragon has mastered every intelligence level!
-          </p>
         </div>
       </div>
     </div>
-  </section>
+  </button>
 </template>
 
 <script>
@@ -87,6 +85,8 @@ export default {
     },
   },
 
+  emits: ['open-profile'],
+
   computed: {
     companionMessage() {
       const messages = {
@@ -108,20 +108,59 @@ export default {
 .dragon-progress {
   display: flex;
   align-items: center;
+  width: 100%;
+  max-width: 300px;
+  box-sizing: border-box;
+  margin: 0 auto;
   border: 1px solid #e8dff0;
-  padding-left: 15pxx;
-  padding-right: 15px;
+  padding: 10px 15px;
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
-  height: 100%;
+  min-width: 0;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dragon-progress:hover {
+  border-color: #cbb9df;
+  box-shadow: 0 4px 14px rgb(91 72 117 / 12%);
+}
+
+.dragon-progress:active {
+  transform: scale(0.99);
+}
+
+.dragon-progress:focus-visible {
+  outline: 3px solid #9383b5;
+  outline-offset: 3px;
 }
 
 .dragon-content {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   align-items: center;
+  gap: 6px;
+}
+
+.dragon-name {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #998bad;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .dragon-identity-column {
@@ -133,8 +172,8 @@ export default {
 }
 
 .dragon-avatar-wrapper {
-  width: 76px;
-  height: 76px;
+  width: 68px;
+  height: 68px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -149,7 +188,7 @@ export default {
 }
 
 .dragon-avatar {
-  width: 66px;
+  width: 60px;
   height: auto;
   display: block;
   filter: drop-shadow(0 3px 5px rgb(65 46 85 / 12%));
@@ -195,23 +234,10 @@ export default {
   transform: scale(2) rotate(-5deg);
 }
 
-.dragon-identity {
-  margin-top: 8px;
-  max-width: 100%;
-}
-
-.dragon-identity h2 {
-  margin: 0;
-  color: #604b7e;
-  font-size: 0.95rem;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
 .dragon-level {
   margin: 3px 0 0;
   color: #9383b5;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 
@@ -226,23 +252,23 @@ export default {
 
 .companion-message {
   position: relative;
-  margin: 0 0 5px;
-  padding: 9px 11px;
-  border-radius: 12px;
+  margin: 0 0 2px;
+  padding: 6px 8px;
+  border-radius: 10px;
   background: #f3eef9;
   color: #74618d;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
 .companion-message::before {
   content: '';
   position: absolute;
   left: -5px;
-  bottom: 12px;
-  width: 12px;
-  height: 12px;
+  bottom: 10px;
+  width: 10px;
+  height: 10px;
   background: inherit;
   transform: rotate(45deg);
   border-radius: 2px;
@@ -270,16 +296,16 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 10px;
+  padding: 4px 8px;
   border-radius: 16px;
   background: #fbf3e6;
   color: #896a43;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 800;
 }
 
 .snack-icon {
-  font-size: 1rem;
+  font-size: 0.9rem;
 }
 
 .progress-section {
@@ -287,63 +313,68 @@ export default {
 }
 
 .progress-track {
-  height: 8px;
-  border-radius: 10px;
-  background: #eee8f3;
+  width: 100%;
+  height: 7px;
   overflow: hidden;
+  border-radius: 999px;
+  background: #f8edcf;
 }
 
 .progress-fill {
   height: 100%;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #b9a5d6, #9383b5);
-  transition: width 0.4s ease;
+  border-radius: 999px;
+  background: #e6b94f;
+  transition: width 0.3s ease;
 }
 
 .progress-hint {
-  margin: 6px 0 0;
+  margin: 3px 0 0;
   color: #998bad;
-  font-size: 0.68rem;
-  line-height: 1.4;
+  font-size: 0.63rem;
+  line-height: 1.3;
 }
 
 @media (max-width: 480px) {
   .dragon-progress {
-    padding-left: 11px;
-    padding-right: 11px;
+    padding: 7px 10px;
+    border-radius: 12px;
   }
-  .dragon-content {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+
+  .dragon-name {
+    font-size: 0.6rem;
   }
 
   .dragon-avatar-wrapper {
-    width: 64px;
-    height: 64px;
+    width: 54px;
+    height: 54px;
   }
 
   .dragon-avatar {
-    width: 56px;
-  }
-
-  .dragon-identity h2 {
-    font-size: 0.85rem;
+    width: 48px;
   }
 
   .dragon-level {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
   }
 
   .companion-message {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
+    padding: 5px 7px;
   }
 
   .snack-balance {
-    padding: 5px 8px;
-    font-size: 0.7rem;
+    padding: 3px 7px;
+    font-size: 0.65rem;
   }
 
   .progress-hint {
-    font-size: 0.65rem;
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .dragon-name {
+    font-size: 0.6rem;
   }
 }
 </style>

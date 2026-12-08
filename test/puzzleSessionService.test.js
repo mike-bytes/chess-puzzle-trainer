@@ -287,4 +287,31 @@ describe('PuzzleSessionService', () => {
 
     assert.equal(service.state.completed, true);
   });
+
+  it('abandons an active puzzle without changing rating or progress', async () => {
+    const session = createSession();
+
+    session.startLesson('mate-in-1');
+    await session.loadNextPuzzle();
+    session.recordIncorrectMove();
+
+    session.abandonCurrentPuzzle();
+
+    assert.equal(session.state.currentPuzzle, null);
+    assert.equal(session.state.currentPuzzleHadIncorrectMove, false);
+    assert.equal(session.state.completedCount, 0);
+    assert.equal(session.state.targetRating, 625);
+    assert.ok(session.seenPuzzleIds.has('puzzle123'));
+  });
+
+  it('rejects abandoning when there is no active puzzle', () => {
+    const session = createSession();
+
+    session.startLesson('mate-in-1');
+
+    assert.throws(
+      () => session.abandonCurrentPuzzle(),
+      /There is no active puzzle/
+    );
+  });
 });

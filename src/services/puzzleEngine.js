@@ -187,6 +187,38 @@ export class PuzzleEngine {
   }
 
   /**
+   * Restore a previously saved puzzle position and progress.
+   *
+   * @param {Object} snapshot
+   * @param {string} snapshot.fen
+   * @param {number} snapshot.solutionIndex
+   * @param {number} snapshot.playerMovesCount
+   */
+  restore(snapshot) {
+    if (
+      !snapshot ||
+      typeof snapshot.fen !== 'string' ||
+      !Number.isInteger(snapshot.solutionIndex) ||
+      snapshot.solutionIndex < 0 ||
+      snapshot.solutionIndex > this.solution.length ||
+      !Number.isInteger(snapshot.playerMovesCount) ||
+      snapshot.playerMovesCount < 0 ||
+      snapshot.playerMovesCount > Math.ceil(this.solution.length / 2)
+    ) {
+      throw new Error('Invalid puzzle engine snapshot');
+    }
+
+    // Validate the FEN before changing the current engine state.
+    const restoredChess = new Chess(snapshot.fen);
+
+    this.chess = restoredChess;
+    this.solutionIndex = snapshot.solutionIndex;
+    this.playerMovesCount = snapshot.playerMovesCount;
+
+    return this.state;
+  }
+
+  /**
    * Restore the initial position and reset progress.
    */
   reset() {

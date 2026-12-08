@@ -1,30 +1,23 @@
 <template>
   <section class="lesson-overview">
     <section class="lesson-card">
-      <p class="section-label">YOUR NEXT ADVENTURE</p>
       <h2>{{ lesson.title }} ✨</h2>
-
       <p class="lesson-description">
         {{ lesson.description }}
-      </p>
-
-      <h3>What you'll learn</h3>
-      <p class="lesson-description">
-        {{ lesson.explanation }}
       </p>
     </section>
 
     <GuidedExample v-if="example" :example="example">
       <template #footer-action>
         <button class="button button-primary" @click="$emit('start')">
-          Start Lesson →
+          Puzzles →
         </button>
       </template>
     </GuidedExample>
 
     <section v-else class="lesson-footer">
       <button class="button button-primary" @click="$emit('start')">
-        Start Lesson →
+        Puzzles →
       </button>
     </section>
   </section>
@@ -63,41 +56,28 @@ export default {
 .lesson-overview {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 5px;
 }
 
 .lesson-card {
   background: #fff;
   border: 1px solid #eee7f3;
   border-radius: 16px;
-  padding: 15px;
+  padding: 12px 15px;
   box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
-}
-
-.section-label {
-  margin: 0 0 2px;
-  color: #998bad;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
 }
 
 .lesson-card h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1rem;
   line-height: 1.3;
 }
 
 .lesson-description {
-  margin: 8px 0;
+  margin: 4px 0 0;
   color: #81788b;
   font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-.lesson-overview h3 {
-  margin: 16px 0 5px;
-  font-size: 0.95rem;
+  line-height: 1.45;
 }
 
 .lesson-footer {

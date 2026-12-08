@@ -1,19 +1,28 @@
 <template>
   <section class="guided-example">
-    <header class="example-header">
-      <h3>{{ example.title }}</h3>
-      <p>{{ example.description }}</p>
-    </header>
-
     <ChessBoard
       ref="chessBoard"
       :starting-fen="example.startingFen"
       :interactive="false"
+      board-theme="tutorial"
     />
 
-    <div class="example-progress">
-      <span>MOVE {{ currentMoveIndex }} / {{ example.moves.length }}</span>
-      <span v-if="isComplete">Example complete</span>
+    <div class="example-footer">
+      <div class="example-controls">
+        <button
+          type="button"
+          :disabled="currentMoveIndex === 0"
+          @click="previousMove"
+        >
+          ◀
+        </button>
+
+        <button v-if="!isComplete" type="button" @click="nextMove">▶</button>
+
+        <button v-else type="button" @click="resetExample">Reset</button>
+      </div>
+
+      <slot name="footer-action"></slot>
     </div>
 
     <div v-if="isComplete" class="move-explanation conclusion">
@@ -29,25 +38,7 @@
     </div>
 
     <div v-else class="move-explanation">
-      <p>Start by studying the position and identifying the tactical idea.</p>
-    </div>
-
-    <div class="example-footer">
-      <div class="example-controls">
-        <button
-          type="button"
-          :disabled="currentMoveIndex === 0"
-          @click="previousMove"
-        >
-          Previous
-        </button>
-
-        <button v-if="!isComplete" type="button" @click="nextMove">Next</button>
-
-        <button v-else type="button" @click="resetExample">Replay</button>
-      </div>
-
-      <slot name="footer-action"></slot>
+      <p>Study the position and identify the tactical idea.</p>
     </div>
   </section>
 </template>
@@ -171,7 +162,7 @@ export default {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 16px;
   box-sizing: border-box;
   border-radius: 16px;
   background: #fffafc;
@@ -180,25 +171,19 @@ export default {
 
 .example-header {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .example-header h3 {
-  margin: 0 0 8px;
-  font-size: 1.3rem;
-}
-
-.example-header p {
   margin: 0;
-  color: #82758e;
-  line-height: 1.5;
+  font-size: 1.1rem;
 }
 
 .example-progress {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin: 20px 0 12px;
+  margin: 14px 0 10px;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -206,15 +191,15 @@ export default {
 }
 
 .move-explanation {
-  min-height: 100px;
-  padding: 16px;
+  min-height: 80px;
+  padding: 13px;
   border-radius: 12px;
   background: #f4effa;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .move-explanation p {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
 }
 
 .move-number {
@@ -237,13 +222,15 @@ export default {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 4px;
+  margin-bottom: 4px;
 }
 
 .example-controls {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  font-size: 0.85rem;
 }
 
 .example-controls button,
@@ -269,7 +256,7 @@ export default {
 
 @media (max-width: 480px) {
   .guided-example {
-    padding: 14px;
+    padding: 12px;
   }
 
   .example-controls button,

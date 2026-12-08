@@ -1,18 +1,38 @@
 <template>
   <header class="app-header">
     <div class="header-content">
-      <button
-        v-if="currentScreen !== 'dragonland'"
-        class="header-back-button"
-        @click="$emit('back')"
-      >
-        ❮
-      </button>
-      <div class="header-brand">
-        <div>
-          <h1>Little Dragon Chess Club</h1>
+      <div class="header-left">
+        <button
+          v-if="currentScreen !== 'dragonland'"
+          class="header-back-button"
+          @click="$emit('back')"
+        >
+          ❮
+        </button>
+
+        <div class="header-brand">
+          <h1>
+            {{
+              currentScreen === 'dragon-profile'
+                ? 'My Little Dragon'
+                : 'Little Dragon Chess'
+            }}
+          </h1>
         </div>
       </div>
+
+      <button
+        v-if="currentScreen === 'dragonland' && profile"
+        class="dragon-profile-button"
+        @click="$emit('open-profile')"
+        aria-label="Open dragon profile"
+      >
+        <img src="/images/dragon-hatchling.jpg" alt="" />
+        <span class="dragon-profile-info">
+          <strong>{{ profile.name || 'My Little Dragon' }}</strong>
+          <small>{{ profile.level }} · 🍪 {{ profile.snacks }}</small>
+        </span>
+      </button>
     </div>
   </header>
 </template>
@@ -20,29 +40,46 @@
 <script>
 export default {
   name: 'AppHeader',
+
   props: {
     currentScreen: {
       type: String,
       required: true,
     },
+    profile: {
+      type: Object,
+      default: null,
+    },
   },
-  emits: ['back'],
+
+  emits: ['back', 'open-profile'],
 };
 </script>
 
 <style scoped>
 .app-header {
+  height: 45px;
+  display: flex;
+  align-items: center;
   background: #8275a9;
   color: white;
-  padding: 6px 14px;
+  padding: 0 14px;
 }
 
 .header-content {
+  width: 100%;
   max-width: 900px;
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: left;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header-left {
+  min-width: 0;
+  display: flex;
+  align-items: center;
   gap: 12px;
 }
 
@@ -50,19 +87,6 @@ export default {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.header-icon {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(255 255 255 / 18%);
-  border-radius: 10px;
-  font-size: 20px;
 }
 
 .header-content h1 {
@@ -72,16 +96,9 @@ export default {
   line-height: 1.2;
 }
 
-.header-content p {
-  margin: 0;
-  color: #eee9f7;
-  font-size: 0.68rem;
-  line-height: 1.2;
-}
-
 .header-back-button {
   flex-shrink: 0;
-  padding: 8px 13px;
+  padding: 5px 13px;
   border: 1px solid rgb(255 255 255 / 35%);
   border-radius: 20px;
   background: rgb(255 255 255 / 15%);
@@ -97,37 +114,86 @@ export default {
   background: rgb(255 255 255 / 25%);
 }
 
+.dragon-profile-button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px 3px 4px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 15%);
+  color: white;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.dragon-profile-button:hover {
+  background: rgb(255 255 255 / 25%);
+}
+
+.dragon-profile-button img {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #e9dff3;
+}
+
+.dragon-profile-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.1;
+}
+
+.dragon-profile-info strong {
+  max-width: 110px;
+  overflow: hidden;
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dragon-profile-info small {
+  font-size: 0.6rem;
+  opacity: 0.9;
+}
+
+.header-back-button:focus-visible,
+.dragon-profile-button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
 @media (max-width: 480px) {
   .app-header {
-    padding: 7px 10px;
+    padding: 0 10px;
   }
 
-  .header-content {
+  .header-content,
+  .header-left {
     gap: 8px;
   }
 
   .header-content h1 {
-    font-size: 0.95rem;
-  }
-
-  .header-content p {
-    font-size: 0.62rem;
+    font-size: 0.9rem;
   }
 
   .header-back-button {
-    padding: 7px 10px;
+    padding: 5px 9px;
     font-size: 0.68rem;
   }
-}
 
-@media (max-width: 360px) {
-  .header-content p {
-    display: none;
+  .dragon-profile-button {
+    gap: 5px;
+    padding-right: 7px;
   }
 
-  .header-back-button {
-    padding: 6px 8px;
-    font-size: 0.64rem;
+  .dragon-profile-button img {
+    width: 28px;
+    height: 28px;
   }
 }
 </style>

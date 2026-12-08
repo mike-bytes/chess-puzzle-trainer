@@ -1,7 +1,15 @@
-/* Little Chess Club - Lavender Board Theme */
+/* Little Chess Club - Board Themes */
 
-cg-board {
+/* Puzzle board: Lavender */
+.board-puzzle cg-board {
   background-color: #f5f0fa;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23cdbbdf' d='M0 0h1v1H0z M1 1h1v1H1z M2 0h1v1H2z M3 1h1v1H3z M4 0h1v1H4z M5 1h1v1H5z M6 0h1v1H6z M7 1h1v1H7z M0 2h1v1H0z M1 3h1v1H1z M2 2h1v1H2z M3 3h1v1H3z M4 2h1v1H4z M5 3h1v1H5z M6 2h1v1H6z M7 3h1v1H7z M0 4h1v1H0z M1 5h1v1H1z M2 4h1v1H2z M3 5h1v1H3z M4 4h1v1H4z M5 5h1v1H5z M6 4h1v1H6z M7 5h1v1H7z M0 6h1v1H0z M1 7h1v1H1z M2 6h1v1H2z M3 7h1v1H3z M4 6h1v1H4z M5 7h1v1H5z M6 6h1v1H6z M7 7h1v1H7z'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+}
+
+/* Tutorial - Misty Sage */
+.board-tutorial cg-board {
+  background-color: #eaf1e9;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%2391AD91' d='M0 0h1v1H0z M1 1h1v1H1z M2 0h1v1H2z M3 1h1v1H3z M4 0h1v1H4z M5 1h1v1H5z M6 0h1v1H6z M7 1h1v1H7z M0 2h1v1H0z M1 3h1v1H1z M2 2h1v1H2z M3 3h1v1H3z M4 2h1v1H4z M5 3h1v1H5z M6 2h1v1H6z M7 3h1v1H7z M0 4h1v1H0z M1 5h1v1H1z M2 4h1v1H2z M3 5h1v1H3z M4 4h1v1H4z M5 5h1v1H5z M6 4h1v1H6z M7 5h1v1H7z M0 6h1v1H0z M1 7h1v1H1z M2 6h1v1H2z M3 7h1v1H3z M4 6h1v1H4z M5 7h1v1H5z M6 6h1v1H6z M7 7h1v1H7z'/%3E%3C/svg%3E");
   background-size: 100% 100%;
 }

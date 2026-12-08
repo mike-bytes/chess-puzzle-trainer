@@ -1,5 +1,5 @@
 ﻿<template>
-  <div class="board-container">
+  <div class="board-container" :class="`board-${boardTheme}`">
     <div ref="boardElement" class="chessboard" />
   </div>
 </template>
@@ -22,6 +22,11 @@ export default {
     interactive: {
       type: Boolean,
       default: true,
+    },
+    boardTheme: {
+      type: String,
+      default: 'puzzle',
+      validator: (value) => ['puzzle', 'tutorial'].includes(value),
     },
   },
   emits: [
@@ -237,7 +242,10 @@ export default {
       this.chessgroundInstance.set({ movable: { color: undefined } });
     },
     playOpponentMove(uci, restoreInput = true) {
-      if (!this.chessgroundInstance || !this.chessGame) return false;
+      if (!this.chessgroundInstance || !this.chessGame) {
+        this.$emit('opponent-move-failed', uci);
+        return false;
+      }
 
       if (this.opponentTimeout) {
         clearTimeout(this.opponentTimeout);
@@ -301,6 +309,27 @@ export default {
   aspect-ratio: 1 / 1;
   height: auto;
   box-sizing: border-box;
+}
+
+/* Puzzle board: lavender */
+.board-puzzle {
+  --light-square: #f1edf7;
+  --dark-square: #a899c8;
+}
+
+/* Tutorial board: sage green */
+.board-tutorial {
+  --light-square: #f0ead6;
+  --dark-square: #8faf8b;
+}
+
+/* Apply the selected colours to Chessground squares */
+.board-container :deep(.cg-wrap square.light) {
+  fill: var(--light-square);
+}
+
+.board-container :deep(.cg-wrap square.dark) {
+  fill: var(--dark-square);
 }
 
 .board-container {
