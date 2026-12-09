@@ -462,32 +462,70 @@ export default {
   overflow: hidden;
 }
 
-.coords {
+.board-container :deep(.cg-wrap coords) {
   -webkit-user-select: none;
   user-select: none;
   pointer-events: none;
   color: #fff;
-  text-shadow: 0 1px 2px #000;
   font-weight: 700;
   display: flex;
   position: absolute;
+  text-transform: lowercase;
 }
 
-.coords.ranks {
+.board-container :deep(.cg-wrap coords.ranks) {
   flex-flow: column-reverse;
   width: 0.8em;
   height: 100%;
-  top: 1px;
   right: 0;
+  left: auto;
 }
 
-.coords.files {
+.board-container :deep(.cg-wrap coords.files) {
   text-align: left;
   flex-flow: row;
   width: 100%;
-  height: 1.4em;
+  height: 1.2em;
   bottom: 0;
-  left: 0;
+  left: 2px;
+}
+
+/* Coordinate colors: contrast with their underlying squares */
+.board-container :deep(.cg-wrap coords.ranks coord:nth-child(odd)),
+.board-container :deep(.cg-wrap coords.files coord:nth-child(even)) {
+  color: var(--light-square);
+}
+
+.board-container :deep(.cg-wrap coords.ranks coord:nth-child(even)),
+.board-container :deep(.cg-wrap coords.files coord:nth-child(odd)) {
+  color: var(--dark-square);
+}
+
+/* Black orientation: rank-number colors */
+.board-container
+  :deep(.cg-wrap.orientation-black coords.ranks coord:nth-child(odd)) {
+  color: var(--light-square);
+}
+
+.board-container
+  :deep(.cg-wrap.orientation-black coords.ranks coord:nth-child(even)) {
+  color: var(--dark-square);
+}
+
+/* Black orientation: file-letter colors */
+.board-container
+  :deep(.cg-wrap.orientation-black coords.files coord:nth-child(odd)) {
+  color: var(--light-square);
+}
+
+.board-container
+  :deep(.cg-wrap.orientation-black coords.files coord:nth-child(even)) {
+  color: var(--dark-square);
+}
+
+/* Keep reversed file order */
+.board-container :deep(.cg-wrap.orientation-black coords.files) {
+  flex-direction: row-reverse;
 }
 
 .board-shell {

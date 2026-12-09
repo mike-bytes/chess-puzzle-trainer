@@ -283,6 +283,7 @@ export default {
 
 .profile-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 20px;
   padding: 20px;
@@ -296,8 +297,8 @@ export default {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 180px;
-  height: 180px;
+  width: 360px;
+  height: 360px;
   overflow: visible;
   border: none;
   border-radius: 0;
@@ -466,8 +467,8 @@ export default {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 112px;
-  height: 112px;
+  width: 168px;
+  height: 168px;
   overflow: visible;
   border: none;
   border-radius: 0;
@@ -653,8 +654,8 @@ input:focus-visible {
   }
 
   .dragon-avatar-wrapper {
-    width: 140px;
-    height: 140px;
+    width: 280px;
+    height: 280px;
   }
 
   .dragon-name-section h2 {
@@ -666,8 +667,8 @@ input:focus-visible {
   }
 
   .stage-avatar-wrapper {
-    width: 96px;
-    height: 96px;
+    width: 144px;
+    height: 144px;
   }
 
   .rating-column {

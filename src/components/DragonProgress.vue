@@ -239,7 +239,7 @@ export default {
   width: 100%;
   margin: 0;
   color: #604b7e;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 800;
   line-height: 1.3;
   text-align: center;
@@ -263,7 +263,7 @@ export default {
   border-radius: 12px;
   background: #f3eef9;
   color: #74618d;
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.4;
   text-align: left;
@@ -362,8 +362,8 @@ export default {
   }
 
   .dragon-avatar-wrapper {
-    width: 68px;
-    height: 68px;
+    width: 100px;
+    height: 100px;
   }
 
   .dragon-name {
@@ -376,7 +376,7 @@ export default {
 
   .companion-message {
     padding: 7px 6px;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
   }
 
   .snack-progress-ring {
@@ -406,8 +406,8 @@ export default {
   }
 
   .dragon-avatar-wrapper {
-    width: 58px;
-    height: 58px;
+    width: 85px;
+    height: 85px;
   }
 
   .dragon-name {
@@ -419,8 +419,8 @@ export default {
   }
 
   .companion-message {
-    padding: 6px 4px;
-    font-size: 0.65rem;
+    padding: 6px 6px;
+    font-size: 1rem;
   }
 
   .snack-progress-ring {

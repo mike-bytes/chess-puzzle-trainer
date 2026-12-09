@@ -1,14 +1,5 @@
 <template>
   <div class="puzzle-screen">
-    <div class="top-cards">
-      <DragonProgress
-        v-if="dragonProfile"
-        :profile="dragonProfile"
-        :companion-state="companionState"
-        @open-profile="$emit('open-dragon-profile')"
-      />
-    </div>
-
     <section v-if="loading" class="message-card loading">
       <p>Finding your next puzzle... ♡</p>
     </section>
@@ -101,7 +92,7 @@
           </button>
 
           <template v-if="completedCount >= puzzlesToComplete">
-            <p class="lesson-complete">Lesson completed! Great work! 🎉</p>
+            <!-- <p class="lesson-complete">Lesson completed! Great work! 🎉</p> -->
 
             <button class="button button-primary" @click="$emit('back')">
               ← Back to Dragonland
@@ -109,6 +100,15 @@
           </template>
         </div>
       </section>
+
+      <div class="top-cards">
+        <DragonProgress
+          v-if="dragonProfile"
+          :profile="dragonProfile"
+          :companion-state="companionState"
+          @open-profile="$emit('open-dragon-profile')"
+        />
+      </div>
     </template>
 
     <section v-else class="message-card">
