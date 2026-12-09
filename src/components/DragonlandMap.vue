@@ -1,69 +1,80 @@
 <template>
   <main class="dragonland">
-    <div class="map-scroll">
-      <section class="map" :style="{ backgroundImage: `url(${mapImageUrl})` }">
-        <div class="map-overlay"></div>
+    <p class="encouragement">Every great dragon starts somewhere! ♡</p>
 
-        <div class="marker-layer">
-          <button
-            v-for="(lesson, index) in lessons"
-            :key="lesson.id"
-            class="lesson-marker"
-            :class="{
-              completed: lesson.completed,
-              current: lesson.id === selectedId,
-              locked: !lesson.unlocked,
-            }"
-            :style="markerPositions[index]"
-            :disabled="!lesson.unlocked"
-            :aria-label="`${lesson.title}, ${
-              lesson.completed
-                ? 'completed'
-                : !lesson.unlocked
-                  ? 'locked'
-                  : 'available'
-            }`"
-            @click="selectedId = lesson.id"
-          >
-            <span class="marker-icon">
-              <template v-if="lesson.completed">✓</template>
-              <template v-else-if="!lesson.unlocked">🔒</template>
-              <template v-else>{{
-                chessPieces[Math.floor(index / 3)]
-              }}</template>
-            </span>
+    <div class="map-container">
+      <div
+        ref="mapScroll"
+        class="map-scroll"
+        :class="{ dragging: isDragging }"
+        @mousedown="startMapDrag"
+        @mousemove="dragMap"
+        @mouseup="stopMapDrag"
+        @mouseleave="stopMapDrag"
+      >
+        <section
+          class="map"
+          :style="{ backgroundImage: `url(${mapImageUrl})` }"
+        >
+          <div class="map-overlay"></div>
 
-            <span class="marker-title">{{ lesson.title }}</span>
-          </button>
+          <div class="marker-layer">
+            <button
+              v-for="(lesson, index) in lessons"
+              :key="lesson.id"
+              class="lesson-marker"
+              :class="{
+                completed: lesson.completed,
+                current: lesson.id === selectedId,
+                locked: !lesson.unlocked,
+              }"
+              :style="markerPositions[index]"
+              :disabled="!lesson.unlocked"
+              :aria-label="`${lesson.title}, ${
+                lesson.completed
+                  ? 'completed'
+                  : !lesson.unlocked
+                    ? 'locked'
+                    : 'available'
+              }`"
+              @click="selectedId = lesson.id"
+            >
+              <span class="marker-icon">
+                <template v-if="lesson.completed">✓</template>
+                <template v-else-if="!lesson.unlocked">🔒</template>
+                <template v-else>{{
+                  chessPieces[index % chessPieces.length]
+                }}</template>
+              </span>
+
+              <span class="marker-title">{{ lesson.title }}</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <section v-if="selectedLesson" class="lesson-panel">
+        <div class="lesson-panel-content">
+          <span class="panel-icon">
+            {{ chessPieces[Math.floor(lessons.indexOf(selectedLesson) / 3)] }}
+          </span>
+
+          <div class="panel-details">
+            <h2>{{ selectedLesson.title }}</h2>
+            <p>{{ selectedLesson.description }}</p>
+          </div>
         </div>
+
+        <button
+          class="start-button"
+          @click="$emit('select-lesson', selectedLesson.id)"
+        >
+          Start →
+        </button>
       </section>
     </div>
 
-    <section v-if="selectedLesson" class="lesson-panel">
-      <span class="panel-label">
-        {{ selectedLesson.completed ? 'COMPLETED' : 'YOUR NEXT ADVENTURE' }}
-      </span>
-
-      <div class="lesson-panel-content">
-        <span class="panel-icon">
-          {{ chessPieces[Math.floor(lessons.indexOf(selectedLesson) / 3)] }}
-        </span>
-
-        <div class="panel-details">
-          <h2>{{ selectedLesson.title }}</h2>
-          <p>{{ selectedLesson.description }}</p>
-        </div>
-      </div>
-
-      <button
-        class="start-button"
-        @click="$emit('select-lesson', selectedLesson.id)"
-      >
-        Start →
-      </button>
-    </section>
-
-    <p class="encouragement">Every great dragon starts somewhere! ♡</p>
+    <p class="encouragement scroll-hint">← Explore the map →</p>
   </main>
 </template>
 
@@ -88,6 +99,9 @@ export default {
     return {
       mapImageUrl: `${import.meta.env.BASE_URL}images/dragonland-map.png`,
       selectedId: this.currentLessonId,
+      isDragging: false,
+      dragStartX: 0,
+      scrollStartLeft: 0,
       chessPieces: ['♟', '♞', '♝', '♜', '♛'],
       markerPositions: [
         { left: '6%', top: '70%' },
@@ -124,6 +138,38 @@ export default {
       }
     },
   },
+
+  methods: {
+    startMapDrag(event) {
+      if (event.button !== 0) return;
+
+      // Allow lesson markers to receive normal clicks.
+      if (event.target.closest('.lesson-marker')) return;
+
+      const scrollContainer = this.$refs.mapScroll;
+      if (!scrollContainer) return;
+
+      this.isDragging = true;
+      this.dragStartX = event.clientX;
+      this.scrollStartLeft = scrollContainer.scrollLeft;
+
+      event.preventDefault();
+    },
+
+    dragMap(event) {
+      if (!this.isDragging) return;
+
+      const scrollContainer = this.$refs.mapScroll;
+      if (!scrollContainer) return;
+
+      const distance = event.clientX - this.dragStartX;
+      scrollContainer.scrollLeft = this.scrollStartLeft - distance;
+    },
+
+    stopMapDrag() {
+      this.isDragging = false;
+    },
+  },
 };
 </script>
 
@@ -132,8 +178,14 @@ export default {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
   color: #494256;
+}
+
+.map-container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
 }
 
 .map-scroll {
@@ -142,6 +194,13 @@ export default {
   overflow-y: hidden;
   border-radius: 22px;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  cursor: grab;
+  user-select: none;
+}
+
+.map-scroll.dragging {
+  cursor: grabbing;
 }
 
 .map {
@@ -153,8 +212,10 @@ export default {
   aspect-ratio: 3 / 2;
   border: 3px solid #d9c9e9;
   border-radius: 22px;
-  background-size: 100% 100%;
+  background-size: contain;
+  background-repeat: no-repeat;
   background-position: center;
+  touch-action: pan-x;
 }
 
 .map-overlay {
@@ -283,30 +344,29 @@ export default {
 }
 
 .lesson-panel {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 520px;
+  height: 75px;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
   align-items: center;
   column-gap: 14px;
-  row-gap: 6px;
   padding: 12px 16px;
-  border: 1px solid #eee0f0;
+  border: 1px solid rgb(238 224 240 / 90%);
   border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
-}
-
-.panel-label {
-  grid-column: 1 / -1;
-  color: #998bad;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 3px 12px rgb(65 46 85 / 20%);
+  backdrop-filter: blur(5px);
 }
 
 .lesson-panel-content {
   grid-column: 1;
-  grid-row: 2;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -314,27 +374,40 @@ export default {
 }
 
 .panel-icon {
+  flex-shrink: 0;
   font-size: 2rem;
 }
 
 .panel-details {
   min-width: 0;
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .panel-details h2 {
-  margin: 3px 0;
+  margin: 0 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 1.05rem;
 }
 
 .panel-details p {
+  display: -webkit-box;
   margin: 0;
+  overflow: hidden;
   color: #81788b;
   font-size: 0.8rem;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .start-button {
   grid-column: 2;
-  grid-row: 2;
   flex-shrink: 0;
   padding: 12px 17px;
   border: 0;
@@ -364,15 +437,31 @@ export default {
   font-weight: 700;
 }
 
+.scroll-hint {
+  display: none;
+}
+
 @media (max-width: 650px) {
   .map-scroll {
+    width: 100%;
+    height: calc(100dvh - 180px);
+    min-height: 300px;
+    overflow-x: auto;
+    overflow-y: hidden;
     border-radius: 15px;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
   }
 
   .map {
-    width: 600px;
-    min-width: 600px;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+    aspect-ratio: 3 / 2;
     border-radius: 15px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: left center;
   }
 
   .marker-title {
@@ -387,6 +476,9 @@ export default {
   }
 
   .lesson-panel {
+    width: calc(100% - 20px);
+    bottom: 25px;
+    padding: 10px 12px;
     column-gap: 8px;
   }
 
@@ -394,15 +486,27 @@ export default {
     padding: 10px 12px;
     font-size: 0.78rem;
   }
+
+  .scroll-hint {
+    display: block;
+  }
 }
 
 @media (max-width: 380px) {
   .lesson-panel {
-    padding: 12px;
+    padding: 9px 10px;
+  }
+
+  .panel-details h2 {
+    font-size: 0.95rem;
+  }
+
+  .panel-details p {
+    font-size: 0.72rem;
   }
 
   .start-button {
-    padding: 10px 10px;
+    padding: 9px 10px;
     font-size: 0.72rem;
   }
 }

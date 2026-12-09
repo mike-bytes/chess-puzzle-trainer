@@ -23,7 +23,7 @@
       <div class="dragon-message-column">
         <p
           class="companion-message"
-          :class="`message-${companionState}`"
+          :class="`message-${displayedCompanionState}`"
           aria-live="polite"
         >
           {{ companionMessage }}
@@ -79,6 +79,52 @@ export default {
   },
 
   emits: ['open-profile'],
+
+  data() {
+    return {
+      displayedCompanionState: this.companionState,
+      companionMessageTimeout: null,
+    };
+  },
+
+  watch: {
+    companionState(newState) {
+      // Victory takes priority and displays immediately.
+      if (newState === 'celebrating') {
+        if (this.companionMessageTimeout !== null) {
+          clearTimeout(this.companionMessageTimeout);
+        }
+
+        this.displayedCompanionState = 'celebrating';
+
+        this.companionMessageTimeout = setTimeout(() => {
+          this.displayedCompanionState = this.companionState;
+          this.companionMessageTimeout = null;
+        }, 5000);
+
+        return;
+      }
+
+      // Don't interrupt an event message with the default curious state.
+      if (newState === 'curious') return;
+
+      // Keep the current event message visible for 5 seconds.
+      if (this.companionMessageTimeout !== null) return;
+
+      this.displayedCompanionState = newState;
+
+      this.companionMessageTimeout = setTimeout(() => {
+        this.displayedCompanionState = this.companionState;
+        this.companionMessageTimeout = null;
+      }, 5000);
+    },
+  },
+
+  beforeUnmount() {
+    if (this.companionMessageTimeout !== null) {
+      clearTimeout(this.companionMessageTimeout);
+    }
+  },
 
   computed: {
     evolutionStages() {
@@ -195,7 +241,10 @@ export default {
         this.profile.selectedStageIndex ?? this.profile.levelIndex;
 
       const stageMessages = messages[selectedIndex] ?? messages[0];
-      return stageMessages[this.companionState] ?? stageMessages.curious;
+
+      return (
+        stageMessages[this.displayedCompanionState] ?? stageMessages.curious
+      );
     },
   },
 };
