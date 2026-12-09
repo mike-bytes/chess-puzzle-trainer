@@ -14,3 +14,20 @@ export const THEMES = [
   'clearance',
   'interference',
 ];
+
+export const THEME_TITLES = {
+  mateIn1: 'Checkmate in 1',
+  hangingPiece: 'Hanging Pieces',
+  fork: 'Forks',
+  pin: 'Pins',
+  skewer: 'Skewers',
+  mateIn2: 'Checkmate in 2',
+  discoveredAttack: 'Discovered Attacks',
+  capturingDefender: 'Removing the Defender',
+  deflection: 'Deflection',
+  trappedPiece: 'Trapped Pieces',
+  mateIn3: 'Checkmate in 3',
+  attraction: 'Attraction',
+  clearance: 'Clearance',
+  interference: 'Interference',
+};

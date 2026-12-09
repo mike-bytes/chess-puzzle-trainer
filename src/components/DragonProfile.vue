@@ -217,24 +217,9 @@
 </template>
 
 <script>
-const baseUrl = import.meta.env.BASE_URL;
+import { THEME_TITLES } from '../constants/puzzleThemes.js';
 
-const THEME_NAMES = {
-  mateIn1: 'Mate in 1',
-  hangingPiece: 'Hanging Piece',
-  fork: 'Fork',
-  pin: 'Pin',
-  skewer: 'Skewer',
-  mateIn2: 'Mate in 2',
-  discoveredAttack: 'Discovered Attack',
-  capturingDefender: 'Capturing the Defender',
-  deflection: 'Deflection',
-  trappedPiece: 'Trapped Piece',
-  mateIn3: 'Mate in 3',
-  attraction: 'Attraction',
-  clearance: 'Clearance',
-  interference: 'Interference',
-};
+const baseUrl = import.meta.env.BASE_URL;
 
 export default {
   name: 'DragonProfile',
@@ -265,13 +250,13 @@ export default {
 
   computed: {
     themeNames() {
-      return THEME_NAMES;
+      return THEME_TITLES;
     },
 
     formattedThemeRatings() {
       return this.themeRatings.map((item) => ({
         ...item,
-        theme: THEME_NAMES[item.theme] ?? item.theme,
+        theme: THEME_TITLES[item.theme] ?? item.theme,
         hasBeenPlayed: item.puzzlesPlayed > 0,
       }));
     },
