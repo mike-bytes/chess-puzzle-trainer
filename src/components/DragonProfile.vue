@@ -592,7 +592,6 @@ export default {
   padding-right: 8px;
   padding-left: 8px;
   border-radius: 10px;
-  background: #f8f3fc;
 }
 
 .stage-selected {

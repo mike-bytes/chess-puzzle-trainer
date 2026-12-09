@@ -26,6 +26,10 @@
               :class="{
                 completed: lesson.completed,
                 current: lesson.id === selectedId,
+                next:
+                  lesson.unlocked &&
+                  !lesson.completed &&
+                  lesson.id !== selectedId,
                 locked: !lesson.unlocked,
               }"
               :style="markerPositions[index]"
@@ -104,21 +108,21 @@ export default {
       scrollStartLeft: 0,
       chessPieces: ['♟', '♞', '♝', '♜', '♛'],
       markerPositions: [
-        { left: '6%', top: '70%' },
-        { left: '13%', top: '62%' },
-        { left: '22%', top: '55%' },
-        { left: '31%', top: '50%' },
-        { left: '40%', top: '44%' },
+        { left: '13%', top: '73%' },
+        { left: '12%', top: '60%' },
+        { left: '21%', top: '53%' },
+        { left: '30%', top: '49%' },
+        { left: '39%', top: '44%' },
         { left: '49%', top: '40%' },
-        { left: '59%', top: '38%' },
-        { left: '70%', top: '42%' },
-        { left: '83%', top: '40%' },
+        { left: '62%', top: '37%' },
+        { left: '74%', top: '40%' },
+        { left: '85%', top: '38%' },
         { left: '95%', top: '48%' },
         { left: '90%', top: '61%' },
-        { left: '80%', top: '70%' },
-        { left: '68%', top: '73%' },
-        { left: '54%', top: '70%' },
-        { left: '39%', top: '73%' },
+        { left: '77%', top: '70%' },
+        { left: '65%', top: '73%' },
+        { left: '52%', top: '70%' },
+        { left: '38%', top: '74%' },
       ],
     };
   },
@@ -262,25 +266,47 @@ export default {
 }
 
 .marker-icon {
-  width: 36px;
-  height: 36px;
+  position: relative;
+  overflow: hidden;
+  width: 38px;
+  height: 32px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #cbb8df;
+  border: 1px solid rgb(112 75 155 / 18%);
   border-radius: 50%;
-  background: rgb(255 255 255 / 96%);
-  color: #8063a6;
+  background: #e2d1f3;
+  color: #705092;
   font-size: 1.35rem;
   font-weight: 900;
-  box-shadow: 0 2px 5px rgb(65 46 85 / 20%);
+  text-shadow: 0 1px 1px rgb(255 255 255 / 40%);
+  box-shadow:
+    inset 0 -3px 4px rgb(112 75 155 / 18%),
+    0 6px 0 #9878bc,
+    0 8px 9px rgb(65 46 85 / 22%);
+}
+
+.marker-icon::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  width: 20px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 25%);
+  filter: blur(2px);
+  pointer-events: none;
 }
 
 .lesson-marker.completed .marker-icon {
-  border-color: #91b982;
-  background: #edf7e9;
-  color: #639457;
+  border-color: rgb(74 132 64 / 20%);
+  background: #d1e8c7;
+  color: #4d8744;
+  box-shadow:
+    0 6px 0 #77a36c,
+    0 8px 9px rgb(65 85 46 / 20%);
 }
 
 .lesson-marker.current {
@@ -288,21 +314,32 @@ export default {
 }
 
 .lesson-marker.current .marker-icon {
-  width: 42px;
-  height: 42px;
-  border: 2px solid #9675c3;
-  background: #f5eaff;
-  color: #8060ad;
-  box-shadow:
-    0 0 0 3px rgb(150 117 195 / 22%),
-    0 3px 7px rgb(65 46 85 / 20%);
+  width: 44px;
+  height: 37px;
+  border-color: rgb(112 75 155 / 22%);
+  background: #e5d2f7;
+  color: #704b9d;
   font-size: 1.5rem;
+  box-shadow:
+    0 7px 0 #8965b2,
+    0 9px 10px rgb(65 46 85 / 25%),
+    0 0 0 4px rgb(150 117 195 / 20%);
 }
 
 .lesson-marker.locked .marker-icon {
-  border-color: #c8bfd0;
-  background: #eae5ee;
+  border-color: rgb(100 85 115 / 18%);
+  background: #ded7e5;
   color: #82758e;
+  box-shadow:
+    0 6px 0 #aaa0b5,
+    0 8px 9px rgb(65 46 85 / 18%);
+}
+
+.lesson-marker:active:not(:disabled) .marker-icon {
+  transform: translateY(4px);
+  box-shadow:
+    0 2px 0 #9878bc,
+    0 3px 4px rgb(65 46 85 / 18%);
 }
 
 .marker-title {
@@ -323,7 +360,6 @@ export default {
   text-align: center;
   overflow-wrap: anywhere;
   box-shadow: 0 1px 4px rgb(65 46 85 / 10%);
-  pointer-events: none;
 }
 
 .lesson-marker.completed .marker-title {
@@ -335,6 +371,15 @@ export default {
   border-color: #b49bd0;
   background: #f5eaff;
   color: #70538f;
+}
+
+.lesson-marker.next .marker-icon {
+  border-color: rgb(65 135 119 / 25%);
+  background: #bfe5dc;
+  color: #397d6d;
+  box-shadow:
+    0 6px 0 #79ad9e,
+    0 8px 9px rgb(65 85 75 / 20%);
 }
 
 .lesson-marker.locked .marker-title {
@@ -465,7 +510,7 @@ export default {
   }
 
   .marker-title {
-    display: none;
+    display: block;
   }
 
   .lesson-marker.current .marker-title {
