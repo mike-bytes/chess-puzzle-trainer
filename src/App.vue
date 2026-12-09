@@ -32,7 +32,20 @@
       <DragonProfile
         v-if="currentScreen === 'dragon-profile'"
         :profile="dragonProfileState"
-        :theme-ratings="themeRatings"
+        :overall-rating="puzzleRatingState?.overall"
+        :theme-ratings="
+          puzzleRatingState
+            ? Object.entries(puzzleRatingState.themes).map(
+                ([theme, rating]) => ({
+                  theme,
+                  rating: rating.rating,
+                  highestRating: rating.highestRating,
+                  highestPuzzleRatingSolved: rating.highestPuzzleRatingSolved,
+                  puzzlesPlayed: rating.puzzlesPlayed,
+                })
+              )
+            : []
+        "
         @back="handleDragonProfileBack"
         @rename="handleDragonRename"
         @select-stage="handleDragonStageSelection"
@@ -85,6 +98,7 @@ import { PuzzleEngine } from './services/puzzleEngine';
 import { PuzzleSessionService } from './services/puzzleSessionService';
 import { LessonProgressService } from './services/lessonProgressService';
 import { DragonProfileService } from './services/dragonProfileService';
+import { PuzzleRatingService } from './services/puzzleRatingService';
 import { SoundService } from './services/soundService';
 
 import { LESSONS, LESSON_CONFIG } from './lessons/lessonMetadata';
@@ -130,6 +144,7 @@ export default {
       targetRating: null,
       lessonNavigationItems: [],
       progressVersion: 0,
+      puzzleRatingState: null,
       companionState: 'curious',
       companionTimeout: null,
       dragonProfileState: {
@@ -177,22 +192,6 @@ export default {
       return nextLesson?.id ?? this.currentLesson?.id ?? null;
     },
 
-    themeRatings() {
-      this.progressVersion;
-
-      return LESSONS.map((lesson) => {
-        const progress = this.lessonProgress.getLessonProgress(lesson.id);
-
-        return {
-          theme: lesson.title,
-          currentRating:
-            progress.totalPuzzlesCompleted > 0 ? progress.currentRating : null,
-          highestRating:
-            progress.totalPuzzlesCompleted > 0 ? progress.highestRating : null,
-        };
-      });
-    },
-
     orientation() {
       if (!this.puzzle) return 'white';
 
@@ -231,9 +230,13 @@ export default {
     this.session = markRaw(new PuzzleSessionService());
     this.lessonProgress = markRaw(new LessonProgressService());
     this.dragonProfile = markRaw(new DragonProfileService());
+    this.puzzleRatings = markRaw(new PuzzleRatingService());
 
     this.dragonProfile.load();
+    this.puzzleRatings.load();
+
     this.syncDragonProfile();
+    this.syncPuzzleRatings();
 
     this.initializeLesson();
 
@@ -338,6 +341,10 @@ export default {
 
     syncDragonProfile() {
       this.dragonProfileState = this.dragonProfile.state;
+    },
+
+    syncPuzzleRatings() {
+      this.puzzleRatingState = this.puzzleRatings.state;
     },
 
     syncLessonProgress() {
@@ -493,8 +500,28 @@ export default {
       if (!this.engine?.state.completed) return;
       if (!this.session.state.currentPuzzle) return;
 
+      const currentPuzzle = this.session.state.currentPuzzle;
       const previousLevel = this.dragonProfileState.level;
       const hadIncorrectMove = this.session.state.currentPuzzleHadIncorrectMove;
+
+      const selectedTheme =
+        currentPuzzle.theme ??
+        (Array.isArray(this.currentLesson.theme)
+          ? currentPuzzle.themes?.find((theme) =>
+              this.currentLesson.theme.includes(theme)
+            )
+          : this.currentLesson.theme);
+
+      if (selectedTheme) {
+        this.puzzleRatings.recordPuzzleResult({
+          theme: selectedTheme,
+          puzzleRating: currentPuzzle.rating,
+          solvedWithoutMistakes: !hadIncorrectMove,
+        });
+
+        this.puzzleRatings.save();
+        this.syncPuzzleRatings();
+      }
 
       if (hadIncorrectMove) {
         this.session.recordSolvedPuzzleWithMistake();

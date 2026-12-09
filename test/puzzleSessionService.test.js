@@ -24,6 +24,7 @@ const fullPuzzle = {
   rating: 650,
   themes: ['mateIn1'],
   source: 'lichess',
+  theme: 'mateIn1',
 };
 
 function createSession({

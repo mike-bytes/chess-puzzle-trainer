@@ -1,19 +1,6 @@
-export const LESSON_THEMES = [
-  'mateIn1',
-  'hangingPiece',
-  'fork',
-  'pin',
-  'skewer',
-  'mateIn2',
-  'discoveredAttack',
-  'capturingDefender',
-  'deflection',
-  'trappedPiece',
-  'mateIn3',
-  'attraction',
-  'clearance',
-  'interference',
-];
+import { THEMES } from '../constants/puzzleThemes.js';
+
+export const LESSON_THEMES = THEMES;
 
 export const LESSONS = [
   {

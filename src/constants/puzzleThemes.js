@@ -1,0 +1,16 @@
+export const THEMES = [
+  'mateIn1',
+  'hangingPiece',
+  'fork',
+  'pin',
+  'skewer',
+  'mateIn2',
+  'discoveredAttack',
+  'capturingDefender',
+  'deflection',
+  'trappedPiece',
+  'mateIn3',
+  'attraction',
+  'clearance',
+  'interference',
+];

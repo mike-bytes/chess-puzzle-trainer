@@ -149,9 +149,36 @@
     </section>
 
     <section class="profile-card achievements-card">
-      <h2>Theme Ratings</h2>
+      <h2>Puzzle Ratings</h2>
       <p class="section-description">
-        Your current and highest puzzle ratings for each chess theme.
+        Your performance ratings based on the difficulty of puzzles you solve.
+        Clean solves increase your rating, while solves with mistakes decrease
+        it.
+      </p>
+
+      <div class="overall-rating">
+        <div class="overall-rating-main">
+          <span class="rating-label">Overall Rating</span>
+          <strong>{{ overallRating.rating }}</strong>
+        </div>
+
+        <div class="overall-rating-details">
+          <div>
+            <span>Highest rating</span>
+            <strong>{{ overallRating.highestRating }}</strong>
+          </div>
+          <div>
+            <span>Highest puzzle solved cleanly</span>
+            <strong>
+              {{ overallRating.highestPuzzleRatingSolved ?? '—' }}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="theme-ratings-title">Theme Ratings</h3>
+      <p class="section-description">
+        Current and highest ratings for each chess theme.
       </p>
 
       <div v-if="themeRatings.length" class="theme-list">
@@ -163,20 +190,20 @@
           </span>
         </div>
 
-        <div v-for="item in themeRatings" :key="item.theme" class="theme-row">
-          <span class="theme-name">{{ item.theme }}</span>
+        <div
+          v-for="item in formattedThemeRatings"
+          :key="item.theme"
+          class="theme-row"
+        >
+          <span class="theme-name">
+            {{ item.theme }}
+          </span>
           <span class="rating-column">
-            <span
-              class="theme-rating"
-              :class="{ uncompleted: item.currentRating == null }"
-            >
-              {{ item.currentRating == null ? '—' : item.currentRating }}
+            <span class="theme-rating">
+              {{ item.hasBeenPlayed ? item.rating : '—' }}
             </span>
-            <span
-              class="theme-rating"
-              :class="{ uncompleted: item.highestRating == null }"
-            >
-              {{ item.highestRating == null ? '—' : item.highestRating }}
+            <span class="theme-rating">
+              {{ item.hasBeenPlayed ? item.highestRating : '—' }}
             </span>
           </span>
         </div>
@@ -192,11 +219,32 @@
 <script>
 const baseUrl = import.meta.env.BASE_URL;
 
+const THEME_NAMES = {
+  mateIn1: 'Mate in 1',
+  hangingPiece: 'Hanging Piece',
+  fork: 'Fork',
+  pin: 'Pin',
+  skewer: 'Skewer',
+  mateIn2: 'Mate in 2',
+  discoveredAttack: 'Discovered Attack',
+  capturingDefender: 'Capturing the Defender',
+  deflection: 'Deflection',
+  trappedPiece: 'Trapped Piece',
+  mateIn3: 'Mate in 3',
+  attraction: 'Attraction',
+  clearance: 'Clearance',
+  interference: 'Interference',
+};
+
 export default {
   name: 'DragonProfile',
 
   props: {
     profile: {
+      type: Object,
+      required: true,
+    },
+    overallRating: {
       type: Object,
       required: true,
     },
@@ -216,6 +264,18 @@ export default {
   },
 
   computed: {
+    themeNames() {
+      return THEME_NAMES;
+    },
+
+    formattedThemeRatings() {
+      return this.themeRatings.map((item) => ({
+        ...item,
+        theme: THEME_NAMES[item.theme] ?? item.theme,
+        hasBeenPlayed: item.puzzlesPlayed > 0,
+      }));
+    },
+
     evolutionStages() {
       const stages = [
         {
@@ -628,6 +688,63 @@ export default {
   color: #99919e !important;
 }
 
+.overall-rating {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f5f0fa;
+}
+
+.overall-rating-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e8dff0;
+}
+
+.rating-label {
+  color: #604b7e;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.overall-rating-main strong {
+  color: #70538f;
+  font-size: 1.8rem;
+}
+
+.overall-rating-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.overall-rating-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.overall-rating-details span {
+  color: #81788b;
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.overall-rating-details strong {
+  color: #604b7e;
+  font-size: 1rem;
+}
+
+.theme-ratings-title {
+  margin: 20px 0 4px;
+  color: #604b7e;
+  font-size: 0.95rem;
+}
+
 .theme-list {
   display: flex;
   flex-direction: column;
@@ -676,12 +793,6 @@ export default {
   color: #806b9c;
   font-size: 0.88rem;
   font-weight: 800;
-}
-
-.theme-rating.uncompleted {
-  color: #a49baa;
-  font-size: 0.85rem;
-  font-weight: 500;
 }
 
 .empty-message {
@@ -755,6 +866,14 @@ input:focus-visible {
 
   .theme-name {
     font-size: 0.82rem;
+  }
+
+  .overall-rating {
+    padding: 12px;
+  }
+
+  .overall-rating-details {
+    gap: 8px;
   }
 }
 </style>

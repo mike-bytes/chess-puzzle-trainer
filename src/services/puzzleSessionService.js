@@ -171,10 +171,13 @@ export class PuzzleSessionService {
       const puzzle = await this.retrieve(selected);
 
       this.seenPuzzleIds.add(selected.id);
-      this.currentPuzzle = puzzle;
+      this.currentPuzzle = {
+        ...puzzle,
+        theme: selected.theme,
+      };
       this.currentPuzzleHadIncorrectMove = false;
 
-      return puzzle;
+      return this.currentPuzzle;
     } catch (error) {
       this.unavailablePuzzleIds.add(selected.id);
       throw error;
