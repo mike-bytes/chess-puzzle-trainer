@@ -1,6 +1,8 @@
 <template>
   <main class="dragonland">
-    <p class="encouragement">Every great dragon starts somewhere! ♡</p>
+    <p class="encouragement">
+      Every great dragon starts somewhere! ♡
+    </p>
 
     <div class="map-container">
       <div
@@ -16,7 +18,7 @@
           class="map"
           :style="{ backgroundImage: `url(${mapImageUrl})` }"
         >
-          <div class="map-overlay"></div>
+          <div class="map-overlay" />
 
           <div class="marker-layer">
             <button
@@ -57,7 +59,10 @@
         </section>
       </div>
 
-      <section v-if="selectedLesson" class="lesson-panel">
+      <section
+        v-if="selectedLesson"
+        class="lesson-panel"
+      >
         <div class="lesson-panel-content">
           <span class="panel-icon">
             {{ chessPieces[Math.floor(lessons.indexOf(selectedLesson) / 3)] }}
@@ -78,7 +83,9 @@
       </section>
     </div>
 
-    <p class="encouragement scroll-hint">← Explore the map →</p>
+    <p class="encouragement scroll-hint">
+      ← Explore the map →
+    </p>
   </main>
 </template>
 

@@ -17,27 +17,48 @@
           ◀
         </button>
 
-        <button v-if="!isComplete" type="button" @click="nextMove">▶</button>
+        <button
+          v-if="!isComplete"
+          type="button"
+          @click="nextMove"
+        >
+          ▶
+        </button>
 
-        <button v-else type="button" @click="resetExample">Reset</button>
+        <button
+          v-else
+          type="button"
+          @click="resetExample"
+        >
+          Reset
+        </button>
       </div>
 
-      <slot name="footer-action"></slot>
+      <slot name="footer-action" />
     </div>
 
-    <div v-if="isComplete" class="move-explanation conclusion">
+    <div
+      v-if="isComplete"
+      class="move-explanation conclusion"
+    >
       <h4>Well done!</h4>
       <p>{{ example.conclusion }}</p>
     </div>
 
-    <div v-else-if="currentMove" class="move-explanation">
+    <div
+      v-else-if="currentMove"
+      class="move-explanation"
+    >
       <span class="move-number">
         {{ currentMoveIndex }}. {{ currentMove.san }}
       </span>
       <p>{{ currentMove.explanation }}</p>
     </div>
 
-    <div v-else class="move-explanation">
+    <div
+      v-else
+      class="move-explanation"
+    >
       <p>Study the position and identify the tactical idea.</p>
     </div>
   </section>

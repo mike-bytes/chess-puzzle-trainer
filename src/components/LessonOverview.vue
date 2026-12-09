@@ -7,16 +7,28 @@
       </p>
     </section>
 
-    <GuidedExample v-if="example" :example="example">
+    <GuidedExample
+      v-if="example"
+      :example="example"
+    >
       <template #footer-action>
-        <button class="button button-primary" @click="$emit('start')">
+        <button
+          class="button button-primary"
+          @click="$emit('start')"
+        >
           Puzzles →
         </button>
       </template>
     </GuidedExample>
 
-    <section v-else class="lesson-footer">
-      <button class="button button-primary" @click="$emit('start')">
+    <section
+      v-else
+      class="lesson-footer"
+    >
+      <button
+        class="button button-primary"
+        @click="$emit('start')"
+      >
         Puzzles →
       </button>
     </section>

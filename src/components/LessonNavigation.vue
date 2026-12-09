@@ -3,9 +3,7 @@
     <details>
       <summary>
         <span>Learning Path</span>
-        <span class="lesson-count"
-          >{{ completedLessons }} / {{ lessons.length }} completed</span
-        >
+        <span class="lesson-count">{{ completedLessons }} / {{ lessons.length }} completed</span>
       </summary>
 
       <div class="lesson-list">
@@ -24,12 +22,22 @@
           <span class="lesson-order">{{ lesson.order }}.</span>
           <span class="lesson-title">{{ lesson.title }}</span>
 
-          <span v-if="lesson.completed" class="lesson-status">Completed</span>
-          <span v-else-if="!lesson.unlocked" class="lesson-status">Locked</span>
-          <span v-else-if="lesson.id === currentLessonId" class="lesson-status"
-            >Current</span
-          >
-          <span v-else class="lesson-status">Available</span>
+          <span
+            v-if="lesson.completed"
+            class="lesson-status"
+          >Completed</span>
+          <span
+            v-else-if="!lesson.unlocked"
+            class="lesson-status"
+          >Locked</span>
+          <span
+            v-else-if="lesson.id === currentLessonId"
+            class="lesson-status"
+          >Current</span>
+          <span
+            v-else
+            class="lesson-status"
+          >Available</span>
         </button>
       </div>
     </details>
