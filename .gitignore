@@ -28,3 +28,5 @@ yosemite-sync.json
 # binary / addon related
 *.bin
 *.node
+
+.clinerules/
