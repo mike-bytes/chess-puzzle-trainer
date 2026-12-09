@@ -441,7 +441,9 @@ export default {
       if (
         this.currentLesson?.id === this.selectedLesson.id &&
         this.puzzle &&
-        this.engine
+        this.engine &&
+        !this.engine.state.completed &&
+        !this.session.state.completed
       ) {
         this.currentScreen = 'puzzle';
         this.setCompanionState('curious');
