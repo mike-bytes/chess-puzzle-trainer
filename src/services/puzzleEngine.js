@@ -6,7 +6,7 @@ import { Chess } from 'chess.js';
  * Independent of Vue and Chessground. Uses chess.js for move legality
  * and position tracking against a Lichess solution array.
  *
- * The solution array contains alternating player and opponent moves in UCI
+ * The solution array contains alternating player and opponent UCI moves in
  * format (e.g. ['e2e4', 'e7e5', 'g1f3', 'b8c6']). A single `solutionIndex`
  * advances by one after each successfully applied move. Player moves are at
  * even indices; opponent moves are at odd indices (handled by Stage 4.3).
@@ -66,6 +66,7 @@ export class PuzzleEngine {
 
     const promotion = uci.length === 5 ? uci[4] : undefined;
     let move;
+
     try {
       move = this.chess.move({
         from: uci.slice(0, 2),
@@ -80,8 +81,16 @@ export class PuzzleEngine {
       return { accepted: false, reason: 'Illegal move' };
     }
 
-    // validateMove is non-mutating: undo the trial move
+    // Check whether the attempted move produces immediate checkmate.
+    const isCheckmate = this.chess.isCheckmate();
+
+    // Keep validation non-mutating.
     this.chess.undo();
+
+    // Any legal immediate checkmate is accepted.
+    if (isCheckmate) {
+      return { accepted: true, move, isCheckmate: true };
+    }
 
     if (move.lan !== expected) {
       return {
@@ -92,7 +101,7 @@ export class PuzzleEngine {
       };
     }
 
-    return { accepted: true, move };
+    return { accepted: true, move, isCheckmate: false };
   }
 
   /**
@@ -109,6 +118,7 @@ export class PuzzleEngine {
 
     const promotion = uci.length === 5 ? uci[4] : undefined;
     let move;
+
     try {
       move = this.chess.move({
         from: uci.slice(0, 2),
@@ -123,8 +133,14 @@ export class PuzzleEngine {
       return { accepted: false, reason: 'Illegal move' };
     }
 
-    this.solutionIndex += 1;
-    this.playerMovesCount += 1;
+    if (validation.isCheckmate) {
+      // Checkmate completes the puzzle regardless of the remaining solution.
+      this.solutionIndex = this.solution.length;
+      this.playerMovesCount = Math.ceil(this.solution.length / 2);
+    } else {
+      this.solutionIndex += 1;
+      this.playerMovesCount += 1;
+    }
 
     return {
       accepted: true,
@@ -162,6 +178,7 @@ export class PuzzleEngine {
 
     const promotion = uci.length === 5 ? uci[4] : undefined;
     let move;
+
     try {
       move = this.chess.move({
         from: uci.slice(0, 2),

@@ -1,73 +1,32 @@
 <template>
   <div class="puzzle-screen">
-    <section
-      v-if="loading"
-      class="message-card loading"
-    >
+    <section v-if="loading" class="message-card loading">
       <p>Finding your next puzzle... ♡</p>
     </section>
 
-    <section
-      v-else-if="error"
-      class="message-card error"
-    >
+    <section v-else-if="error" class="message-card error">
       <p class="error-message">
         {{ error }}
       </p>
 
-      <button
-        class="button button-primary"
-        @click="$emit('retry')"
-      >
+      <button class="button button-primary" @click="$emit('retry')">
         Try again
       </button>
     </section>
 
     <template v-else-if="puzzle">
-      <button
-        v-if="lesson"
-        type="button"
-        class="theme-card"
-        aria-label="Return to lesson tutorial"
-        @click="$emit('return-to-tutorial')"
-      >
-        <div class="lesson-heading">
-          <div class="lesson-title-group">
-            <h2>{{ lesson.title }} ✨</h2>
-            <p class="lesson-description">
-              {{ lesson.description }}
-            </p>
-          </div>
-
-          <div class="lesson-meta">
-            <span
-              v-if="completedCount >= puzzlesToComplete"
-              class="lesson-badge"
-            >
-              Completed
-            </span>
-
-            <span class="puzzle-count">
-              {{ completedCount }} / {{ puzzlesToComplete }}
-            </span>
-          </div>
-        </div>
-
-        <div class="lesson-progress-track">
-          <div
-            class="lesson-progress-fill"
-            :style="{
-              width: `${(completedCount / puzzlesToComplete) * 100}%`,
-            }"
-          />
-        </div>
-      </button>
+      <div class="top-cards">
+        <DragonProgress
+          v-if="dragonProfile"
+          :profile="dragonProfile"
+          :companion-state="companionState"
+          @open-profile="$emit('open-dragon-profile')"
+        />
+      </div>
 
       <section class="puzzle-card">
         <div class="puzzle-instruction">
-          <p class="section-label">
-            FIND THE BEST MOVE
-          </p>
+          <p class="section-label">FIND THE BEST MOVE</p>
 
           <div class="puzzle-status-row">
             <div
@@ -107,36 +66,53 @@
           <template v-if="completedCount >= puzzlesToComplete">
             <!-- <p class="lesson-complete">Lesson completed! Great work! 🎉</p> -->
 
-            <button
-              class="button button-primary"
-              @click="$emit('back')"
-            >
+            <button class="button button-primary" @click="$emit('back')">
               ← Back to Dragonland
             </button>
           </template>
         </div>
       </section>
+    </template>
+    <button
+      v-if="lesson"
+      type="button"
+      class="theme-card"
+      aria-label="Return to lesson tutorial"
+      @click="$emit('return-to-tutorial')"
+    >
+      <div class="lesson-heading">
+        <div class="lesson-title-group">
+          <h2>{{ lesson.title }} ✨</h2>
+          <p class="lesson-description">
+            {{ lesson.description }}
+          </p>
+        </div>
 
-      <div class="top-cards">
-        <DragonProgress
-          v-if="dragonProfile"
-          :profile="dragonProfile"
-          :companion-state="companionState"
-          @open-profile="$emit('open-dragon-profile')"
+        <div class="lesson-meta">
+          <span v-if="completedCount >= puzzlesToComplete" class="lesson-badge">
+            Completed
+          </span>
+
+          <span class="puzzle-count">
+            {{ completedCount }} / {{ puzzlesToComplete }}
+          </span>
+        </div>
+      </div>
+
+      <div class="lesson-progress-track">
+        <div
+          class="lesson-progress-fill"
+          :style="{
+            width: `${(completedCount / puzzlesToComplete) * 100}%`,
+          }"
         />
       </div>
-    </template>
+    </button>
 
-    <section
-      v-else
-      class="message-card"
-    >
+    <section v-else class="message-card">
       <p>No puzzle loaded.</p>
 
-      <button
-        class="button button-primary"
-        @click="$emit('retry')"
-      >
+      <button class="button button-primary" @click="$emit('retry')">
         Load puzzle
       </button>
     </section>
