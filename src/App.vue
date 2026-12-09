@@ -84,6 +84,7 @@ import { PuzzleEngine } from './services/puzzleEngine';
 import { PuzzleSessionService } from './services/puzzleSessionService';
 import { LessonProgressService } from './services/lessonProgressService';
 import { DragonProfileService } from './services/dragonProfileService';
+import { SoundService } from './services/soundService';
 
 import { LESSONS, LESSON_CONFIG } from './lessons/lessonMetadata';
 import { LESSON_EXAMPLES } from './lessons/lessonExamples';
@@ -499,6 +500,14 @@ export default {
       this.syncSessionState();
       this.syncLessonProgress();
 
+      // Play the lesson celebration only when the final puzzle is solved
+      // without an incorrect move.
+      if (!hadIncorrectMove && this.session.state.completed) {
+        SoundService.lessonCompleted();
+      } else {
+        SoundService.puzzleCompleted();
+      }
+
       this.moveFeedback = {
         type: 'correct',
         message:
@@ -526,6 +535,9 @@ export default {
       const result = this.engine.applyPlayerMove(moveData.uci);
 
       if (result.accepted) {
+        SoundService.playerMove();
+        SoundService.correctMove();
+
         this.moveFeedback = {
           type: 'correct',
           message: 'Correct move!',
@@ -538,6 +550,8 @@ export default {
         const opponent = this.engine.applyOpponentMove();
 
         if (opponent.accepted) {
+          SoundService.opponentMove();
+
           const keepLocked = this.engine.state.completed;
 
           this.$refs.puzzleScreenRef?.playOpponentMove(
@@ -552,6 +566,8 @@ export default {
         this.currentFen = this.engine.state.fen;
         this.saveActivePuzzle();
       } else {
+        SoundService.incorrectMove();
+
         this.moveFeedback = {
           type: 'incorrect',
           message:
