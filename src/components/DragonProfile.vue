@@ -11,8 +11,10 @@
 
       <div class="dragon-name-section">
         <template v-if="!editingName">
-          <h2>{{ profile.name || 'Your Little Dragon' }}</h2>
-          <button class="text-button" @click="startEditing">Rename</button>
+          <h2 @click="startEditing">
+            {{ profile.name || 'Your Little Dragon' }}
+          </h2>
+          <button class="text-button">Rename</button>
         </template>
 
         <form v-else class="rename-form" @submit.prevent="saveName">
@@ -314,6 +316,7 @@ export default {
 
 .dragon-name-section {
   min-width: 0;
+  text-align: center;
 }
 
 .dragon-name-section h2 {
@@ -362,6 +365,7 @@ export default {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  justify-content: center;
 }
 
 .profile-card {

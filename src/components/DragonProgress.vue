@@ -123,16 +123,71 @@ export default {
     },
 
     companionMessage() {
-      const messages = {
-        curious: 'Ready for another puzzle? 🤔',
-        thinking: 'Hmm... let me think! 💭',
-        happy: 'That was a great move! ✨',
-        confused: "Oops! That's okay. Try again! 💜",
-        celebrating: 'We did it! I’m so proud of us! 🎉',
-        'level-up': 'I feel smarter! I learned something new! 🌟',
-      };
+      const messages = [
+        // Hatchling
+        {
+          curious: "Ooh! What's that little piece doing? 🤔",
+          thinking: 'Umm... brain loading! 🥚',
+          happy: 'Yay! I did a good move! ✨',
+          confused: 'Uh-oh! Did my paw slip? 🐾',
+          celebrating: 'We did it! Tiny dragon dance! 🎉',
+          'level-up': 'Look! I grew a brain cell! 🌟',
+        },
 
-      return messages[this.companionState];
+        // Curious
+        {
+          curious: 'Can that knight really jump? Show me! 🐴',
+          thinking: 'Wait... let me think with my whole head! 💭',
+          happy: 'Ooh! That was a paw-some move! 🐾',
+          confused: "Hmm... that doesn't look quite right! 💜",
+          celebrating: 'Hooray! I wonder if we earned a snack! 🍪',
+          'level-up': 'My brain got a little bigger! 🧠',
+        },
+
+        // Quick Learner
+        {
+          curious: 'Ready for a pawn-derful puzzle? ♟️',
+          thinking: 'I think I see something... maybe! 👀',
+          happy: 'Hey! I knew that move! Mostly! ✨',
+          confused: 'Oops! My brain did a little tumble! 💫',
+          celebrating: 'We rook! High five! 🎉',
+          'level-up': "I'm getting cleverer every day! 🌟",
+        },
+
+        // Clever Thinker
+        {
+          curious: 'Ooh! A new puzzle to poke at! 🐉',
+          thinking: "Let's see... what is this board hiding? 💭",
+          happy: 'Check! That was pretty clever, huh? ✨',
+          confused: 'My clever plan needs a tiny rethink! 💜',
+          celebrating: 'We found the sneaky move! Hee-hee! 🎉',
+          'level-up': 'A bigger brain means bigger ideas! 🧠',
+        },
+
+        // Rising Star
+        {
+          curious: "Ooh! Let's make this board sparkle! ⭐",
+          thinking: 'I have a tiny, brilliant suspicion... 💭',
+          happy: 'That move was fire! Did you see that? 🔥',
+          confused: 'Whoopsie! Even stars have wobbly moments! 💜',
+          celebrating: 'Ta-da! A star-worthy victory! 🎉',
+          'level-up': "I'm shining brighter than ever! 🌟",
+        },
+
+        // Chess Champion
+        {
+          curious: 'Another puzzle? I was born ready! Mostly. ♟️',
+          thinking: 'Shhh... my royal brain is thinking. 👑',
+          happy: 'Aha! A check-mate-ical move! ✨',
+          confused: 'Oh! My royal brain had a tiny hiccup! 💜',
+          celebrating: 'Checkmate! I did a happy wiggle! 🎉',
+          'level-up': "I'm a grand... little dragon! Also, snacks please! 🍪",
+        },
+      ];
+
+      const stageMessages = messages[this.profile.levelIndex] ?? messages[0];
+
+      return stageMessages[this.companionState] ?? stageMessages.curious;
     },
   },
 };
