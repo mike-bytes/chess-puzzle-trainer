@@ -593,10 +593,6 @@ export default {
     },
 
     handleBack() {
-      if (!this.dragonProfile.state.name || !this.dragonProfile.state.hatched) {
-        return;
-      }
-
       if (this.currentScreen === 'dragon-profile') {
         this.handleDragonProfileBack();
         return;
