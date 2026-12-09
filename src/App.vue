@@ -14,14 +14,14 @@
         @continue="handleDragonIntroductionComplete"
       />
 
-      <DragonlandMap
+      <DragonlandScreen
         v-if="currentScreen === 'dragonland'"
         :lessons="lessonNavigationItems"
         :current-lesson-id="nextAvailableLessonId"
         @select-lesson="handleLessonSelection"
       />
 
-      <LessonOverview
+      <LessonScreen
         v-if="currentScreen === 'overview' && selectedLesson"
         :lesson="selectedLesson"
         :example="selectedLessonExample"
@@ -29,21 +29,21 @@
         @start="startSelectedLesson"
       />
 
-      <DragonProfile
+      <DragonScreen
         v-if="currentScreen === 'dragon-profile'"
         :profile="dragonProfileState"
         :overall-rating="puzzleRatingState?.overall"
         :theme-ratings="
           puzzleRatingState
             ? Object.entries(puzzleRatingState.themes).map(
-                ([theme, rating]) => ({
-                  theme,
-                  rating: rating.rating,
-                  highestRating: rating.highestRating,
-                  highestPuzzleRatingSolved: rating.highestPuzzleRatingSolved,
-                  puzzlesPlayed: rating.puzzlesPlayed,
-                })
-              )
+              ([theme, rating]) => ({
+                theme,
+                rating: rating.rating,
+                highestRating: rating.highestRating,
+                highestPuzzleRatingSolved: rating.highestPuzzleRatingSolved,
+                puzzlesPlayed: rating.puzzlesPlayed,
+              })
+            )
             : []
         "
         @back="handleDragonProfileBack"
@@ -89,10 +89,10 @@ import { markRaw } from 'vue';
 
 import AppHeader from './components/AppHeader.vue';
 import DragonIntroduction from './components/DragonIntroduction.vue';
-import DragonProfile from './components/DragonProfile.vue';
-import LessonOverview from './components/LessonOverview.vue';
+import DragonScreen from './components/DragonScreen.vue';
+import LessonScreen from './components/LessonScreen.vue';
 import PuzzleScreen from './components/PuzzleScreen.vue';
-import DragonlandMap from './components/DragonlandMap.vue';
+import DragonlandScreen from './components/DragonlandScreen.vue';
 
 import { PuzzleEngine } from './services/puzzleEngine';
 import { PuzzleSessionService } from './services/puzzleSessionService';
@@ -118,10 +118,10 @@ export default {
   components: {
     AppHeader,
     DragonIntroduction,
-    DragonProfile,
-    LessonOverview,
+    DragonScreen,
+    LessonScreen,
     PuzzleScreen,
-    DragonlandMap,
+    DragonlandScreen,
   },
 
   data() {

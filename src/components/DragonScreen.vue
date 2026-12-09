@@ -6,7 +6,7 @@
           class="dragon-avatar"
           :src="selectedStage.image"
           :alt="`${selectedStage.name} dragon`"
-        />
+        >
       </div>
 
       <div class="dragon-name-section">
@@ -14,10 +14,19 @@
           <h2 @click="startEditing">
             {{ profile.name || 'Your Little Dragon' }}
           </h2>
-          <button class="text-button" @click="startEditing">Rename</button>
+          <button
+            class="text-button"
+            @click="startEditing"
+          >
+            Rename
+          </button>
         </template>
 
-        <form v-else class="rename-form" @submit.prevent="saveName">
+        <form
+          v-else
+          class="rename-form"
+          @submit.prevent="saveName"
+        >
           <input
             ref="nameInput"
             v-model="editedName"
@@ -25,9 +34,14 @@
             maxlength="24"
             placeholder="Dragon's name"
             aria-label="Dragon name"
-          />
+          >
           <div class="rename-actions">
-            <button class="button button-primary" type="submit">Save</button>
+            <button
+              class="button button-primary"
+              type="submit"
+            >
+              Save
+            </button>
             <button
               class="button button-secondary"
               type="button"
@@ -42,7 +56,9 @@
 
     <section class="profile-card">
       <h2>Dragon Intelligence</h2>
-      <p class="intelligence-level">{{ progressionStage.name }}</p>
+      <p class="intelligence-level">
+        {{ progressionStage.name }}
+      </p>
 
       <div
         class="progress-track"
@@ -55,13 +71,19 @@
         <div
           class="progress-fill"
           :style="{ width: `${profile.progressPercent}%` }"
-        ></div>
+        />
       </div>
 
-      <p v-if="profile.nextLevel" class="progress-hint">
+      <p
+        v-if="profile.nextLevel"
+        class="progress-hint"
+      >
         {{ profile.snacksToNextLevel }} more snacks needed for the next level
       </p>
-      <p v-else class="progress-hint">
+      <p
+        v-else
+        class="progress-hint"
+      >
         Your dragon has mastered every intelligence level!
       </p>
     </section>
@@ -69,7 +91,9 @@
     <section class="profile-card snack-card">
       <div>
         <h2>Dragon Snacks</h2>
-        <p class="snack-description">Snacks earned through puzzle solving</p>
+        <p class="snack-description">
+          Snacks earned through puzzle solving
+        </p>
       </div>
       <div class="snack-total">
         <span class="snack-icon">🍪</span>
@@ -95,12 +119,15 @@
             'stage-locked': !stage.reached,
           }"
         >
-          <div v-if="stage.reached" class="stage-avatar-wrapper">
+          <div
+            v-if="stage.reached"
+            class="stage-avatar-wrapper"
+          >
             <img
               :src="stage.image"
               :alt="`${stage.name} dragon`"
               class="stage-avatar"
-            />
+            >
           </div>
 
           <div
@@ -115,11 +142,17 @@
             <div class="stage-title-row">
               <h3>{{ stage.name }}</h3>
 
-              <span v-if="stage.selected" class="stage-status selected-status">
+              <span
+                v-if="stage.selected"
+                class="stage-status selected-status"
+              >
                 Selected
               </span>
 
-              <span v-if="!stage.reached" class="stage-status locked-status">
+              <span
+                v-if="!stage.reached"
+                class="stage-status locked-status"
+              >
                 Locked
               </span>
             </div>
@@ -135,11 +168,17 @@
               Select appearance
             </button>
 
-            <span v-else-if="stage.selected" class="stage-selected-label">
+            <span
+              v-else-if="stage.selected"
+              class="stage-selected-label"
+            >
               Current appearance
             </span>
 
-            <p v-else class="stage-unlock-hint">
+            <p
+              v-else
+              class="stage-unlock-hint"
+            >
               Earn {{ (stage.snacks - profile.snacks).toLocaleString() }}
               more snacks to unlock
             </p>
@@ -176,12 +215,17 @@
         </div>
       </div>
 
-      <h3 class="theme-ratings-title">Theme Ratings</h3>
+      <h3 class="theme-ratings-title">
+        Theme Ratings
+      </h3>
       <p class="section-description">
         Current and highest ratings for each chess theme.
       </p>
 
-      <div v-if="themeRatings.length" class="theme-list">
+      <div
+        v-if="themeRatings.length"
+        class="theme-list"
+      >
         <div class="theme-row theme-header">
           <span class="theme-name">Theme</span>
           <span class="rating-column">
@@ -209,7 +253,10 @@
         </div>
       </div>
 
-      <p v-else class="empty-message">
+      <p
+        v-else
+        class="empty-message"
+      >
         Your theme ratings will appear here as you play puzzles.
       </p>
     </section>
@@ -222,7 +269,7 @@ import { THEME_TITLES } from '../constants/puzzleThemes.js';
 const baseUrl = import.meta.env.BASE_URL;
 
 export default {
-  name: 'DragonProfile',
+  name: 'DragonScreen',
 
   props: {
     profile: {

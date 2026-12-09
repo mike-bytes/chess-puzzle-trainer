@@ -7,12 +7,15 @@
   >
     <div class="dragon-content">
       <div class="dragon-identity-column">
-        <div class="dragon-avatar-wrapper" :class="`dragon-${companionState}`">
+        <div
+          class="dragon-avatar-wrapper"
+          :class="`dragon-${companionState}`"
+        >
           <img
             class="dragon-avatar"
             :src="currentStage.image"
             :alt="`${currentStage.name} dragon`"
-          />
+          >
         </div>
 
         <h2 class="dragon-name">
@@ -85,45 +88,6 @@ export default {
       displayedCompanionState: this.companionState,
       companionMessageTimeout: null,
     };
-  },
-
-  watch: {
-    companionState(newState) {
-      // Victory takes priority and displays immediately.
-      if (newState === 'celebrating') {
-        if (this.companionMessageTimeout !== null) {
-          clearTimeout(this.companionMessageTimeout);
-        }
-
-        this.displayedCompanionState = 'celebrating';
-
-        this.companionMessageTimeout = setTimeout(() => {
-          this.displayedCompanionState = this.companionState;
-          this.companionMessageTimeout = null;
-        }, 5000);
-
-        return;
-      }
-
-      // Don't interrupt an event message with the default curious state.
-      if (newState === 'curious') return;
-
-      // Keep the current event message visible for 5 seconds.
-      if (this.companionMessageTimeout !== null) return;
-
-      this.displayedCompanionState = newState;
-
-      this.companionMessageTimeout = setTimeout(() => {
-        this.displayedCompanionState = this.companionState;
-        this.companionMessageTimeout = null;
-      }, 5000);
-    },
-  },
-
-  beforeUnmount() {
-    if (this.companionMessageTimeout !== null) {
-      clearTimeout(this.companionMessageTimeout);
-    }
   },
 
   computed: {
@@ -246,6 +210,45 @@ export default {
         stageMessages[this.displayedCompanionState] ?? stageMessages.curious
       );
     },
+  },
+
+  watch: {
+    companionState(newState) {
+      // Victory takes priority and displays immediately.
+      if (newState === 'celebrating') {
+        if (this.companionMessageTimeout !== null) {
+          clearTimeout(this.companionMessageTimeout);
+        }
+
+        this.displayedCompanionState = 'celebrating';
+
+        this.companionMessageTimeout = setTimeout(() => {
+          this.displayedCompanionState = this.companionState;
+          this.companionMessageTimeout = null;
+        }, 5000);
+
+        return;
+      }
+
+      // Don't interrupt an event message with the default curious state.
+      if (newState === 'curious') return;
+
+      // Keep the current event message visible for 5 seconds.
+      if (this.companionMessageTimeout !== null) return;
+
+      this.displayedCompanionState = newState;
+
+      this.companionMessageTimeout = setTimeout(() => {
+        this.displayedCompanionState = this.companionState;
+        this.companionMessageTimeout = null;
+      }, 5000);
+    },
+  },
+
+  beforeUnmount() {
+    if (this.companionMessageTimeout !== null) {
+      clearTimeout(this.companionMessageTimeout);
+    }
   },
 };
 </script>

@@ -24,10 +24,13 @@
       <button
         v-if="currentScreen === 'dragonland' && profile"
         class="dragon-profile-button"
-        @click="$emit('open-profile')"
         aria-label="Open dragon profile"
+        @click="$emit('open-profile')"
       >
-        <img :src="currentStage.image" :alt="`${currentStage.name} dragon`" />
+        <img
+          :src="currentStage.image"
+          :alt="`${currentStage.name} dragon`"
+        >
         <span class="dragon-profile-info">
           <strong>{{ profile.name || 'My Little Dragon' }}</strong>
           <small>{{ currentStage.name }} · 🍪 {{ profile.snacks }}</small>

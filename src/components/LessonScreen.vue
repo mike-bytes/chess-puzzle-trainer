@@ -39,7 +39,7 @@
 import GuidedExample from './GuidedExample.vue';
 
 export default {
-  name: 'LessonOverview',
+  name: 'LessonScreen',
 
   components: {
     GuidedExample,
@@ -72,6 +72,9 @@ export default {
 }
 
 .lesson-card {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
   background: #fff;
   border: 1px solid #eee7f3;
   border-radius: 16px;
@@ -93,6 +96,9 @@ export default {
 }
 
 .lesson-footer {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
   display: flex;
   justify-content: flex-end;
   margin-top: 0;

@@ -1,9 +1,18 @@
 ﻿<template>
-  <div class="board-container" :class="`board-${boardTheme}`">
+  <div
+    class="board-container"
+    :class="`board-${boardTheme}`"
+  >
     <div class="board-shell">
-      <div ref="boardElement" class="chessboard" />
+      <div
+        ref="boardElement"
+        class="chessboard"
+      />
 
-      <div v-if="pendingPromotion" class="promotion-overlay">
+      <div
+        v-if="pendingPromotion"
+        class="promotion-overlay"
+      >
         <div class="promotion-dialog">
           <p>Promote your pawn</p>
 

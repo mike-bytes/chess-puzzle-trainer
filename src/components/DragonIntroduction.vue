@@ -8,7 +8,7 @@
             :src="dragonImage"
             :alt="dragonAltText"
             :class="{ hatching: stage === 'hatching' }"
-          />
+          >
         </div>
 
         <h2 class="introduction-title">
@@ -17,14 +17,23 @@
           <span v-else>Welcome, {{ dragonName }}! ✨</span>
         </h2>
 
-        <p v-if="stage === 'naming'" class="introduction-message">
+        <p
+          v-if="stage === 'naming'"
+          class="introduction-message"
+        >
           Before we explore Dragonland together, your baby dragon needs a name.
           What would you like to call them?
         </p>
-        <p v-else-if="stage === 'hatching'" class="hatching-message">
+        <p
+          v-else-if="stage === 'hatching'"
+          class="hatching-message"
+        >
           {{ dragonName }} is hatching, please wait...
         </p>
-        <p v-else class="welcome-message">
+        <p
+          v-else
+          class="welcome-message"
+        >
           {{ dragonName }} is ready for adventure! Every great dragon starts
           somewhere ♡
         </p>
@@ -34,18 +43,24 @@
           class="name-form"
           @submit.prevent="handleNameSubmit"
         >
-          <label for="dragon-name-input" class="name-label"
-            >Dragon's name</label
-          >
+          <label
+            for="dragon-name-input"
+            class="name-label"
+          >Dragon's name</label>
           <input
             id="dragon-name-input"
-            class="name-input"
             v-model="draftName"
+            class="name-input"
             type="text"
             maxlength="24"
             placeholder="e.g. Ember"
-          />
-          <p v-if="nameError" class="name-error">{{ nameError }}</p>
+          >
+          <p
+            v-if="nameError"
+            class="name-error"
+          >
+            {{ nameError }}
+          </p>
           <button
             type="submit"
             class="button button-primary"
@@ -55,8 +70,14 @@
           </button>
         </form>
 
-        <div v-else class="continue-wrapper">
-          <button class="button button-primary" @click="$emit('continue')">
+        <div
+          v-else
+          class="continue-wrapper"
+        >
+          <button
+            class="button button-primary"
+            @click="$emit('continue')"
+          >
             Continue to Dragonland →
           </button>
         </div>

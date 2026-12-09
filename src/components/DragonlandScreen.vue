@@ -91,7 +91,7 @@
 
 <script>
 export default {
-  name: 'DragonlandMap',
+  name: 'DragonlandScreen',
 
   props: {
     lessons: {
