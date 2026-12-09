@@ -477,7 +477,7 @@ export default {
 
   .lesson-panel {
     width: calc(100% - 20px);
-    bottom: 25px;
+    bottom: 10px;
     padding: 10px 12px;
     column-gap: 8px;
   }
