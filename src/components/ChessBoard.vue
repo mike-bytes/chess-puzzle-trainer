@@ -1,6 +1,35 @@
 ﻿<template>
   <div class="board-container" :class="`board-${boardTheme}`">
-    <div ref="boardElement" class="chessboard" />
+    <div class="board-shell">
+      <div ref="boardElement" class="chessboard" />
+
+      <div v-if="pendingPromotion" class="promotion-overlay">
+        <div class="promotion-dialog">
+          <p>Promote your pawn</p>
+
+          <div class="promotion-choices">
+            <button
+              v-for="choice in promotionChoices"
+              :key="choice.value"
+              type="button"
+              class="promotion-choice"
+              @click="completePromotion(choice.value)"
+            >
+              <span class="promotion-piece">{{ choice.symbol }}</span>
+              <span>{{ choice.label }}</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="promotion-cancel"
+            @click="cancelPromotion"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -44,6 +73,13 @@ export default {
       revertFen: props.startingFen,
       revertTimeout: null,
       opponentTimeout: null,
+      pendingPromotion: null,
+      promotionChoices: [
+        { value: 'q', label: 'Queen', symbol: '♕' },
+        { value: 'r', label: 'Rook', symbol: '♖' },
+        { value: 'b', label: 'Bishop', symbol: '♗' },
+        { value: 'n', label: 'Knight', symbol: '♘' },
+      ],
     };
   },
   watch: {
@@ -103,6 +139,25 @@ export default {
           move: (orig, dest, capturedPiece) => {
             try {
               const beforeFen = this.chessGame.fen();
+              const piece = this.chessGame.get(orig);
+              const destinationRank = dest[1];
+
+              if (
+                piece?.type === 'p' &&
+                (destinationRank === '1' || destinationRank === '8')
+              ) {
+                this.revertFen = beforeFen;
+                this.pendingPromotion = {
+                  from: orig,
+                  to: dest,
+                  beforeFen,
+                };
+
+                // Keep the pawn visually on the promotion square.
+                // The overlay prevents further board interaction.
+                return;
+              }
+
               const move = this.chessGame.move({
                 from: orig,
                 to: dest,
@@ -157,6 +212,72 @@ export default {
     }
   },
   methods: {
+    completePromotion(promotion) {
+      if (!this.pendingPromotion) return;
+
+      const { from, to } = this.pendingPromotion;
+      this.pendingPromotion = null;
+
+      try {
+        const move = this.chessGame.move({
+          from,
+          to,
+          promotion,
+        });
+
+        if (!move) {
+          this.chessGame.load(this.revertFen);
+          this.chessgroundInstance.set({ fen: this.revertFen });
+          this.updateDestinations();
+          return;
+        }
+
+        this.previousFen = this.chessGame.fen();
+
+        const color = this.chessGame.turn() === 'w' ? 'white' : 'black';
+
+        this.chessgroundInstance.set({
+          fen: this.chessGame.fen(),
+          turnColor: color,
+          movable: { color },
+        });
+
+        this.$emit('fen-changed', this.chessGame.fen());
+        this.$emit('move-made', {
+          from: move.from,
+          to: move.to,
+          promotion: move.promotion,
+          uci: move.lan,
+          san: move.san,
+          fen: this.chessGame.fen(),
+        });
+
+        setTimeout(() => this.updateDestinations(), 0);
+      } catch {
+        this.chessGame.load(this.revertFen);
+        this.chessgroundInstance.set({ fen: this.revertFen });
+        this.updateDestinations();
+      }
+    },
+
+    cancelPromotion() {
+      if (!this.pendingPromotion) return;
+
+      this.pendingPromotion = null;
+      this.chessGame.load(this.revertFen);
+      this.previousFen = this.revertFen;
+
+      const color = this.chessGame.turn() === 'w' ? 'white' : 'black';
+
+      this.chessgroundInstance.set({
+        fen: this.revertFen,
+        turnColor: color,
+        movable: { color },
+      });
+
+      this.updateDestinations();
+    },
+
     updateDestinations() {
       if (!this.chessgroundInstance || !this.chessGame) return;
 
@@ -367,5 +488,91 @@ export default {
   height: 1.4em;
   bottom: 0;
   left: 0;
+}
+
+.board-shell {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.promotion-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(35, 28, 48, 0.55);
+  border-radius: 4px;
+}
+
+.promotion-dialog {
+  width: min(90%, 320px);
+  padding: 20px 16px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.promotion-dialog p {
+  margin: 0 0 16px;
+  color: #494256;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.promotion-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.promotion-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 4px;
+  border: 2px solid #e5def0;
+  border-radius: 10px;
+  background: #f8f5fc;
+  color: #494256;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.promotion-choice:hover {
+  background: #eee7f8;
+  border-color: #a899c8;
+}
+
+.promotion-piece {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.promotion-cancel {
+  margin-top: 14px;
+  padding: 7px 18px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #74658e;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.promotion-cancel:hover {
+  background: #f3eff8;
 }
 </style>
