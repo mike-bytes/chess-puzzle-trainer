@@ -17,7 +17,7 @@
       <DragonlandMap
         v-if="currentScreen === 'dragonland'"
         :lessons="lessonNavigationItems"
-        :current-lesson-id="currentLesson?.id"
+        :current-lesson-id="nextAvailableLessonId"
         @select-lesson="handleLessonSelection"
       />
 
@@ -164,6 +164,14 @@ export default {
       if (!this.currentLesson) return null;
 
       return this.lessonProgress.getLessonProgress(this.currentLesson.id);
+    },
+
+    nextAvailableLessonId() {
+      const nextLesson = this.lessonNavigationItems.find(
+        (lesson) => lesson.unlocked && !lesson.completed
+      );
+
+      return nextLesson?.id ?? this.currentLesson?.id ?? null;
     },
 
     themeRatings() {

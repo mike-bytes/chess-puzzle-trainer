@@ -158,7 +158,7 @@ export default {
 }
 
 .dragon-image {
-  width: 300px;
+  width: 360px;
   height: auto;
   display: block;
   filter: drop-shadow(0 4px 8px rgb(65 46 85 / 15%));
@@ -288,13 +288,9 @@ export default {
     gap: 14px;
   }
 
-  .dragon-image-wrapper {
-    width: 140px;
-    height: 140px;
-  }
-
   .dragon-image {
-    width: 115px;
+    width: 240px;
+    max-width: 100%;
   }
 
   .introduction-title {

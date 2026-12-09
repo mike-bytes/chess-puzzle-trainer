@@ -7,40 +7,6 @@
         :companion-state="companionState"
         @open-profile="$emit('open-dragon-profile')"
       />
-
-      <button
-        v-if="lesson"
-        type="button"
-        class="lesson-card lesson-card-button"
-        @click="$emit('return-to-tutorial')"
-        aria-label="Return to lesson tutorial"
-      >
-        <div class="lesson-heading">
-          <div>
-            <p class="section-label">TODAY'S LESSON</p>
-            <h2>{{ lesson.title }} ✨</h2>
-          </div>
-
-          <span v-if="completedCount >= puzzlesToComplete" class="lesson-badge">
-            Completed
-          </span>
-        </div>
-
-        <p class="lesson-description">
-          {{ lesson.description }}
-        </p>
-
-        <div class="session-progress-label">
-          IN PROGRESS — {{ completedCount }} / {{ puzzlesToComplete }}
-        </div>
-
-        <div class="progress-track">
-          <div
-            class="progress-fill"
-            :style="{ width: `${(completedCount / puzzlesToComplete) * 100}%` }"
-          ></div>
-        </div>
-      </button>
     </div>
 
     <section v-if="loading" class="message-card loading">
@@ -55,50 +21,95 @@
       </button>
     </section>
 
-    <section v-else-if="puzzle" class="puzzle-card">
-      <p class="section-label">FIND THE BEST MOVE</p>
+    <template v-else-if="puzzle">
+      <button
+        v-if="lesson"
+        type="button"
+        class="theme-card"
+        @click="$emit('return-to-tutorial')"
+        aria-label="Return to lesson tutorial"
+      >
+        <div class="lesson-heading">
+          <div class="lesson-title-group">
+            <h2>{{ lesson.title }} ✨</h2>
+            <p class="lesson-description">
+              {{ lesson.description }}
+            </p>
+          </div>
 
-      <div class="puzzle-status-row">
-        <div
-          class="status-message"
-          :class="
-            moveFeedback ? `feedback-${moveFeedback.type}` : 'turn-instruction'
-          "
-        >
-          {{ moveFeedback?.message || turnInstruction }}
+          <div class="lesson-meta">
+            <span
+              v-if="completedCount >= puzzlesToComplete"
+              class="lesson-badge"
+            >
+              Completed
+            </span>
+
+            <span class="puzzle-count">
+              {{ completedCount }} / {{ puzzlesToComplete }}
+            </span>
+          </div>
         </div>
-      </div>
 
-      <div class="board-container">
-        <ChessBoard
-          ref="chessBoardRef"
-          :starting-fen="boardFen"
-          :orientation="orientation"
-          @fen-changed="$emit('fen-changed', $event)"
-          @move-made="$emit('move-made', $event)"
-          @opponent-move-failed="$emit('opponent-move-failed')"
-          @opponent-move-complete="$emit('opponent-move-complete')"
-        />
-      </div>
+        <div class="lesson-progress-track">
+          <div
+            class="lesson-progress-fill"
+            :style="{
+              width: `${(completedCount / puzzlesToComplete) * 100}%`,
+            }"
+          ></div>
+        </div>
+      </button>
 
-      <div class="puzzle-footer">
-        <button
-          v-if="puzzleCompleted && completedCount < puzzlesToComplete"
-          class="button button-primary"
-          @click="$emit('next-puzzle')"
-        >
-          Next puzzle →
-        </button>
+      <section class="puzzle-card">
+        <div class="puzzle-instruction">
+          <p class="section-label">FIND THE BEST MOVE</p>
 
-        <template v-if="completedCount >= puzzlesToComplete">
-          <p class="lesson-complete">Lesson completed! Great work! 🎉</p>
+          <div class="puzzle-status-row">
+            <div
+              class="status-message"
+              :class="
+                moveFeedback
+                  ? `feedback-${moveFeedback.type}`
+                  : 'turn-instruction'
+              "
+            >
+              {{ moveFeedback?.message || turnInstruction }}
+            </div>
+          </div>
+        </div>
 
-          <button class="button button-primary" @click="$emit('back')">
-            ← Back to Dragonland
+        <div class="board-container">
+          <ChessBoard
+            ref="chessBoardRef"
+            :starting-fen="boardFen"
+            :orientation="orientation"
+            @fen-changed="$emit('fen-changed', $event)"
+            @move-made="$emit('move-made', $event)"
+            @opponent-move-failed="$emit('opponent-move-failed')"
+            @opponent-move-complete="$emit('opponent-move-complete')"
+          />
+        </div>
+
+        <div class="puzzle-footer">
+          <button
+            v-if="puzzleCompleted && completedCount < puzzlesToComplete"
+            class="button button-primary"
+            @click="$emit('next-puzzle')"
+          >
+            Next puzzle →
           </button>
-        </template>
-      </div>
-    </section>
+
+          <template v-if="completedCount >= puzzlesToComplete">
+            <p class="lesson-complete">Lesson completed! Great work! 🎉</p>
+
+            <button class="button button-primary" @click="$emit('back')">
+              ← Back to Dragonland
+            </button>
+          </template>
+        </div>
+      </section>
+    </template>
 
     <section v-else class="message-card">
       <p>No puzzle loaded.</p>
@@ -107,8 +118,6 @@
         Load puzzle
       </button>
     </section>
-
-    <p class="encouragement">You got this! ♡</p>
   </div>
 </template>
 
@@ -226,13 +235,13 @@ export default {
 
 .top-cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   gap: 10px;
   min-width: 0;
 }
 
-.lesson-card,
+.theme-card,
 .puzzle-card,
 .message-card {
   min-width: 0;
@@ -244,48 +253,73 @@ export default {
   box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
 }
 
-.lesson-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.lesson-card-button {
+.theme-card {
+  display: block;
   width: 100%;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  box-shadow: none;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
-.lesson-card-button:hover h2 {
+.theme-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.theme-card:hover h2 {
   color: #806b9c;
 }
 
-.lesson-card-button:focus-visible {
+.theme-card:focus-visible {
   outline: 3px solid #9383b5;
   outline-offset: 4px;
 }
 
-.section-label {
-  margin: 0 0 2px;
-  color: #998bad;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+.puzzle-card {
+  padding: 10px;
+}
+
+.lesson-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lesson-title-group {
+  flex: 1;
+  min-width: 0;
 }
 
 .lesson-heading h2 {
   margin: 0;
+  color: #604b7e;
   font-size: 1rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
+.lesson-description {
+  margin: 5px 0 0;
+  color: #81788b;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.lesson-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 5px;
+}
+
 .lesson-badge {
   display: inline-block;
-  flex-shrink: 0;
   padding: 4px 8px;
   border-radius: 20px;
   background: #edf4e9;
@@ -295,41 +329,38 @@ export default {
   white-space: nowrap;
 }
 
-.lesson-description {
-  margin: 6px 0;
-  color: #81788b;
-  font-size: 0.75rem;
-  line-height: 1.35;
-}
-
-.session-progress-label {
-  margin-top: 6px;
+.puzzle-count {
   color: #958aa1;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
-.progress-track {
+.lesson-progress-track {
   height: 5px;
-  margin-top: 6px;
+  margin-top: 9px;
   background: #eee8f2;
   border-radius: 10px;
   overflow: hidden;
 }
 
-.progress-fill {
+.lesson-progress-fill {
   height: 100%;
   background: #a99bc9;
   border-radius: 10px;
   transition: width 0.3s ease;
 }
 
-.puzzle-card {
-  padding: 10px;
+.puzzle-instruction {
+  margin-top: 4px;
 }
 
-.puzzle-card > .section-label {
+.section-label {
+  margin: 0 0 2px;
+  color: #998bad;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-align: center;
 }
 
@@ -389,15 +420,6 @@ export default {
   font-weight: 800;
 }
 
-.encouragement {
-  margin: 2px 0;
-  text-align: center;
-  color: #a99bc9;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-}
-
 .button {
   padding: 8px 16px;
   border: none;
@@ -448,11 +470,11 @@ export default {
 
 @media (max-width: 650px) {
   .top-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
-  .lesson-card {
+  .theme-card,
+  .puzzle-card {
     padding: 9px;
   }
 
@@ -461,17 +483,11 @@ export default {
   }
 
   .lesson-description {
-    margin: 4px 0;
     font-size: 0.68rem;
-    line-height: 1.3;
   }
 
-  .session-progress-label {
-    font-size: 0.56rem;
-  }
-
-  .puzzle-card {
-    padding: 8px;
+  .puzzle-instruction {
+    margin-top: 3px;
   }
 
   .board-container {
@@ -488,7 +504,8 @@ export default {
     gap: 6px;
   }
 
-  .lesson-card {
+  .theme-card,
+  .puzzle-card {
     padding: 7px;
     border-radius: 11px;
   }
@@ -501,13 +518,8 @@ export default {
     font-size: 0.64rem;
   }
 
-  .session-progress-label {
-    font-size: 0.52rem;
-  }
-
-  .puzzle-card {
-    padding: 6px;
-    border-radius: 11px;
+  .puzzle-instruction {
+    margin-top: 2px;
   }
 
   .status-message {

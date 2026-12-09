@@ -6,10 +6,6 @@
     @click="$emit('open-profile')"
   >
     <div class="dragon-content">
-      <h2 class="dragon-name">
-        {{ profile.name || 'Your Little Dragon' }}
-      </h2>
-
       <div class="dragon-identity-column">
         <div class="dragon-avatar-wrapper" :class="`dragon-${companionState}`">
           <img
@@ -19,10 +15,12 @@
           />
         </div>
 
-        <p class="dragon-level">{{ currentStage.name }}</p>
+        <h2 class="dragon-name">
+          {{ profile.name || 'Your Little Dragon' }}
+        </h2>
       </div>
 
-      <div class="dragon-details-column">
+      <div class="dragon-message-column">
         <p
           class="companion-message"
           :class="`message-${companionState}`"
@@ -30,31 +28,24 @@
         >
           {{ companionMessage }}
         </p>
+      </div>
 
-        <div class="snack-balance">
-          <span class="snack-icon">🍪</span>
-          <span>{{ profile.snacks }} Snacks</span>
-        </div>
-
-        <div class="progress-section">
-          <div
-            class="progress-track"
-            role="progressbar"
-            :aria-valuenow="profile.progressPercent"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            :aria-label="
-              profile.nextLevel
-                ? 'Progress toward next level'
-                : 'Maximum level reached'
-            "
-          >
-            <div
-              class="progress-fill"
-              :style="{ width: `${profile.progressPercent}%` }"
-            ></div>
+      <div class="dragon-details-column">
+        <div
+          class="snack-progress-ring"
+          role="progressbar"
+          :aria-valuenow="profile.progressPercent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="`${profile.progressPercent}% progress toward next dragon level`"
+          :style="{ '--progress': `${profile.progressPercent}%` }"
+        >
+          <div class="snack-progress-center">
+            <span class="snack-icon">🍪</span>
+            <span class="snack-count">{{ profile.snacks }}</span>
           </div>
         </div>
+        <span class="snack-label">Snacks</span>
       </div>
     </div>
   </button>
@@ -152,15 +143,13 @@ export default {
   display: flex;
   align-items: center;
   width: 100%;
-  max-width: 300px;
   box-sizing: border-box;
   margin: 0 auto;
   border: 1px solid #e8dff0;
-  padding: 10px 15px;
+  padding: 12px 16px;
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
-  min-width: 0;
   color: inherit;
   font-family: inherit;
   text-align: left;
@@ -186,24 +175,14 @@ export default {
 }
 
 .dragon-content {
-  width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.5fr)
+    minmax(0, 0.8fr);
   align-items: center;
-  gap: 6px;
-}
-
-.dragon-name {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: #998bad;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1.25;
-  text-align: center;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
+  width: 100%;
+  gap: 12px;
 }
 
 .dragon-identity-column {
@@ -211,12 +190,14 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  justify-content: center;
+  gap: 2px;
 }
 
 .dragon-avatar-wrapper {
-  width: 68px;
-  height: 68px;
+  width: 100px;
+  height: 100px;
+  max-width: 100%;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -225,12 +206,11 @@ export default {
   border: none;
   border-radius: 0;
   background: transparent;
-  transition: none;
 }
 
 .dragon-avatar {
-  width: 68px;
-  height: 68px;
+  width: 100%;
+  height: 100%;
   display: block;
   object-fit: contain;
   filter: drop-shadow(0 3px 5px rgb(65 46 85 / 12%));
@@ -255,39 +235,46 @@ export default {
   transform: rotate(-5deg);
 }
 
-.dragon-level {
-  margin: 3px 0 0;
-  color: #9383b5;
-  font-size: 0.7rem;
-  font-weight: 700;
+.dragon-name {
+  width: 100%;
+  margin: 0;
+  color: #604b7e;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-.dragon-details-column {
+.dragon-message-column {
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 4px;
+  align-items: center;
+  justify-content: flex-start;
+  margin-left: -6px;
 }
 
 .companion-message {
   position: relative;
-  margin: 0 0 2px;
-  padding: 6px 8px;
-  border-radius: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
   background: #f3eef9;
   color: #74618d;
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .companion-message::before {
   content: '';
   position: absolute;
   left: -5px;
-  bottom: 10px;
+  bottom: 12px;
   width: 10px;
   height: 10px;
   background: inherit;
@@ -311,92 +298,141 @@ export default {
   color: #80669e;
 }
 
-.snack-balance {
-  display: inline-flex;
-  align-self: flex-start;
+.dragon-details-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border-radius: 16px;
-  background: #fbf3e6;
+  gap: 4px;
+}
+
+.snack-progress-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: conic-gradient(#e6b94f var(--progress), #f8edcf var(--progress));
+}
+
+.snack-progress-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: #fff9ed;
   color: #896a43;
-  font-size: 0.7rem;
-  font-weight: 800;
 }
 
 .snack-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.snack-count {
   font-size: 0.9rem;
+  font-weight: 800;
 }
 
-.progress-section {
-  width: 100%;
-}
-
-.progress-track {
-  width: 100%;
-  height: 7px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #f8edcf;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: #e6b94f;
-  transition: width 0.3s ease;
-}
-
-.progress-hint {
-  margin: 3px 0 0;
-  color: #998bad;
-  font-size: 0.63rem;
-  line-height: 1.3;
+.snack-label {
+  color: #9383b5;
+  font-size: 0.68rem;
+  font-weight: 700;
 }
 
 @media (max-width: 480px) {
   .dragon-progress {
-    padding: 7px 10px;
+    padding: 9px 10px;
     border-radius: 12px;
   }
 
-  .dragon-name {
-    font-size: 0.6rem;
+  .dragon-content {
+    grid-template-columns:
+      minmax(0, 0.9fr)
+      minmax(0, 1.5fr)
+      minmax(0, 0.75fr);
+    gap: 7px;
   }
 
   .dragon-avatar-wrapper {
-    width: 54px;
-    height: 54px;
+    width: 68px;
+    height: 68px;
   }
 
-  .dragon-avatar {
-    width: 54px;
-    height: 54px;
+  .dragon-name {
+    font-size: 0.75rem;
   }
 
-  .dragon-level {
-    font-size: 0.65rem;
+  .dragon-message-column {
+    margin-left: -6px;
   }
 
   .companion-message {
-    font-size: 0.65rem;
-    padding: 5px 7px;
+    padding: 7px 6px;
+    font-size: 0.7rem;
   }
 
-  .snack-balance {
-    padding: 3px 7px;
-    font-size: 0.65rem;
+  .snack-progress-ring {
+    width: 68px;
   }
 
-  .progress-hint {
-    font-size: 0.6rem;
+  .snack-icon {
+    font-size: 1.1rem;
+  }
+
+  .snack-count {
+    font-size: 0.8rem;
+  }
+
+  .snack-label {
+    display: none;
   }
 }
 
 @media (max-width: 380px) {
+  .dragon-content {
+    grid-template-columns:
+      minmax(0, 0.85fr)
+      minmax(0, 1.5fr)
+      minmax(0, 0.7fr);
+    gap: 5px;
+  }
+
+  .dragon-avatar-wrapper {
+    width: 58px;
+    height: 58px;
+  }
+
   .dragon-name {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
+  }
+
+  .dragon-message-column {
+    margin-left: -6px;
+  }
+
+  .companion-message {
+    padding: 6px 4px;
+    font-size: 0.65rem;
+  }
+
+  .snack-progress-ring {
+    width: 60px;
+  }
+
+  .snack-icon {
+    font-size: 1rem;
+  }
+
+  .snack-count {
+    font-size: 0.75rem;
   }
 }
 </style>
