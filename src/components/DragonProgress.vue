@@ -117,76 +117,84 @@ export default {
     },
 
     currentStage() {
-      return (
-        this.evolutionStages[this.profile.levelIndex] ?? this.evolutionStages[0]
-      );
+      const selectedIndex =
+        this.profile.selectedStageIndex ?? this.profile.levelIndex;
+
+      return this.evolutionStages[selectedIndex] ?? this.evolutionStages[0];
     },
 
     companionMessage() {
       const messages = [
         // Hatchling
         {
-          curious: "Ooh! What's that little piece doing? 🤔",
-          thinking: 'Umm... brain loading! 🥚',
-          happy: 'Yay! I did a good move! ✨',
-          confused: 'Uh-oh! Did my paw slip? 🐾',
-          celebrating: 'We did it! Tiny dragon dance! 🎉',
-          'level-up': 'Look! I grew a brain cell! 🌟',
+          curious: "Ooh! What's happening? I want to know! 🥚",
+          thinking: 'Umm... my brain is still hatching! 🥚',
+          happy: 'I did a move! Was it a good move? ✨',
+          confused: 'Oops! I think my paw moved before my brain! 🐾',
+          celebrating: 'Yay! Can we celebrate with a snack? 🍪',
+          'level-up': 'Look! I grew another brain cell! 🌟',
         },
 
         // Curious
         {
-          curious: 'Can that knight really jump? Show me! 🐴',
+          curious: "Ooh! A new puzzle! What's the secret? 🤔",
           thinking: 'Wait... let me think with my whole head! 💭',
-          happy: 'Ooh! That was a paw-some move! 🐾',
-          confused: "Hmm... that doesn't look quite right! 💜",
-          celebrating: 'Hooray! I wonder if we earned a snack! 🍪',
-          'level-up': 'My brain got a little bigger! 🧠',
+          happy: 'That move was paw-some! 🐾',
+          confused: "Hmm... things aren't going quite as planned! 🤔",
+          celebrating: "Hooray! I wonder if there's a victory snack! 🍪",
+          'level-up':
+            'My brain got a little bigger! Does that mean bigger snacks? 🧠',
         },
 
         // Quick Learner
         {
           curious: 'Ready for a pawn-derful puzzle? ♟️',
-          thinking: 'I think I see something... maybe! 👀',
+          thinking: 'I have a plan! ...I think. 👀',
           happy: 'Hey! I knew that move! Mostly! ✨',
-          confused: 'Oops! My brain did a little tumble! 💫',
+          confused: 'Oopsie! My brain did a little tumble! 💫',
           celebrating: 'We rook! High five! 🎉',
-          'level-up': "I'm getting cleverer every day! 🌟",
+          'level-up': "I'm getting cleverer! It's almost suspicious! 😏",
         },
 
         // Clever Thinker
         {
-          curious: 'Ooh! A new puzzle to poke at! 🐉',
-          thinking: "Let's see... what is this board hiding? 💭",
-          happy: 'Check! That was pretty clever, huh? ✨',
-          confused: 'My clever plan needs a tiny rethink! 💜',
-          celebrating: 'We found the sneaky move! Hee-hee! 🎉',
-          'level-up': 'A bigger brain means bigger ideas! 🧠',
+          curious: 'Ooh! A puzzle! I shall inspect it with my nose! 🐉',
+          thinking: "Let's see... what is this puzzle hiding? 🔍",
+          happy: 'Check! That was pretty clever, if I do say so myself! ✨',
+          confused: 'My brilliant plan has encountered a tiny bump! 💜',
+          celebrating: 'We found the sneaky solution! Hee-hee! 🎉',
+          'level-up':
+            'A bigger brain means bigger ideas! And probably a bigger appetite! 🧠',
         },
 
         // Rising Star
         {
-          curious: "Ooh! Let's make this board sparkle! ⭐",
+          curious: "Ooh! Let's make this puzzle sparkle! ⭐",
           thinking: 'I have a tiny, brilliant suspicion... 💭',
           happy: 'That move was fire! Did you see that? 🔥',
-          confused: 'Whoopsie! Even stars have wobbly moments! 💜',
-          celebrating: 'Ta-da! A star-worthy victory! 🎉',
-          'level-up': "I'm shining brighter than ever! 🌟",
+          confused: 'Whoopsie! Even stars have wobbly moments! 💫',
+          celebrating:
+            'Ta-da! A star-worthy victory! Please hold your applause! 🎉',
+          'level-up':
+            "I'm shining brighter! Somebody get me tiny sunglasses! 😎",
         },
 
         // Chess Champion
         {
-          curious: 'Another puzzle? I was born ready! Mostly. ♟️',
-          thinking: 'Shhh... my royal brain is thinking. 👑',
-          happy: 'Aha! A check-mate-ical move! ✨',
+          curious: 'Another puzzle? I was born ready! Mostly. 👑',
+          thinking: 'Shhh... my royal brain is thinking. 🧠',
+          happy: 'Aha! That was a check-mate-ical move! ✨',
           confused: 'Oh! My royal brain had a tiny hiccup! 💜',
-          celebrating: 'Checkmate! I did a happy wiggle! 🎉',
-          'level-up': "I'm a grand... little dragon! Also, snacks please! 🍪",
+          celebrating: 'Victory! I demand a tiny parade! 🎉',
+          'level-up':
+            "I'm a grand... little dragon! Now, where are my royal snacks? 🍪",
         },
       ];
 
-      const stageMessages = messages[this.profile.levelIndex] ?? messages[0];
+      const selectedIndex =
+        this.profile.selectedStageIndex ?? this.profile.levelIndex;
 
+      const stageMessages = messages[selectedIndex] ?? messages[0];
       return stageMessages[this.companionState] ?? stageMessages.curious;
     },
   },

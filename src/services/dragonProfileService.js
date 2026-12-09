@@ -22,6 +22,7 @@ export class DragonProfileService {
       name: null,
       hatched: false,
       snacks: 0,
+      selectedStageIndex: 0,
     };
   }
 
@@ -90,6 +91,7 @@ export class DragonProfileService {
           ...parsed,
           version: PROFILE_VERSION,
           snacks: 0,
+          selectedStageIndex: 0,
         };
 
         return this.save();
@@ -100,6 +102,17 @@ export class DragonProfileService {
       }
 
       this.profile = parsed;
+
+      const currentLevelIndex = this.getProgress().levelIndex;
+      const selectedStageIndex = parsed.selectedStageIndex;
+
+      this.profile.selectedStageIndex =
+        Number.isInteger(selectedStageIndex) &&
+        selectedStageIndex >= 0 &&
+        selectedStageIndex <= currentLevelIndex
+          ? selectedStageIndex
+          : currentLevelIndex;
+
       return this.state;
     } catch {
       return this.state;
@@ -125,7 +138,11 @@ export class DragonProfileService {
       (profile.name === null || typeof profile.name === 'string') &&
       typeof profile.hatched === 'boolean' &&
       Number.isInteger(profile.snacks) &&
-      profile.snacks >= 0
+      profile.snacks >= 0 &&
+      (profile.selectedStageIndex === undefined ||
+        (Number.isInteger(profile.selectedStageIndex) &&
+          profile.selectedStageIndex >= 0 &&
+          profile.selectedStageIndex < INTELLIGENCE_LEVELS.length))
     );
   }
 
@@ -136,6 +153,19 @@ export class DragonProfileService {
 
   setHatched(hatched) {
     this.profile.hatched = !!hatched;
+    return this.save();
+  }
+
+  setSelectedStage(index) {
+    if (
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index > this.getProgress().levelIndex
+    ) {
+      throw new Error('Dragon stage has not been unlocked');
+    }
+
+    this.profile.selectedStageIndex = index;
     return this.save();
   }
 

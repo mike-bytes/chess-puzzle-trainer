@@ -4,8 +4,8 @@
       <div class="dragon-avatar-wrapper">
         <img
           class="dragon-avatar"
-          :src="currentStage.image"
-          :alt="`${currentStage.name} dragon`"
+          :src="selectedStage.image"
+          :alt="`${selectedStage.name} dragon`"
         />
       </div>
 
@@ -14,7 +14,7 @@
           <h2 @click="startEditing">
             {{ profile.name || 'Your Little Dragon' }}
           </h2>
-          <button class="text-button">Rename</button>
+          <button class="text-button" @click="startEditing">Rename</button>
         </template>
 
         <form v-else class="rename-form" @submit.prevent="saveName">
@@ -42,7 +42,7 @@
 
     <section class="profile-card">
       <h2>Dragon Intelligence</h2>
-      <p class="intelligence-level">{{ currentStage.name }}</p>
+      <p class="intelligence-level">{{ progressionStage.name }}</p>
 
       <div
         class="progress-track"
@@ -78,9 +78,10 @@
     </section>
 
     <section class="profile-card evolution-card">
-      <h2>Evolution History</h2>
+      <h2>Dragon Appearances</h2>
       <p class="section-description">
-        Follow your dragon's journey through each intelligence milestone.
+        Unlock new appearances as your dragon grows. You can switch between any
+        appearance you've unlocked!
       </p>
 
       <div class="evolution-list">
@@ -90,6 +91,7 @@
           class="evolution-row"
           :class="{
             'stage-current': stage.current,
+            'stage-selected': stage.selected,
             'stage-locked': !stage.reached,
           }"
         >
@@ -112,19 +114,35 @@
           <div class="stage-details">
             <div class="stage-title-row">
               <h3>{{ stage.name }}</h3>
-              <span v-if="stage.current" class="stage-status current-status">
-                Current
+
+              <span v-if="stage.selected" class="stage-status selected-status">
+                Selected
               </span>
-              <span
-                v-else-if="stage.reached"
-                class="stage-status reached-status"
-              >
-                <span aria-hidden="true">✓</span> Reached
+
+              <span v-if="!stage.reached" class="stage-status locked-status">
+                Locked
               </span>
-              <span v-else class="stage-status locked-status"> Locked </span>
             </div>
 
             <p>{{ stage.snacks.toLocaleString() }} Dragon Snacks</p>
+
+            <button
+              v-if="stage.reached && !stage.selected"
+              class="stage-select-button"
+              type="button"
+              @click="$emit('select-stage', stage.index)"
+            >
+              Select appearance
+            </button>
+
+            <span v-else-if="stage.selected" class="stage-selected-label">
+              Current appearance
+            </span>
+
+            <p v-else class="stage-unlock-hint">
+              Earn {{ (stage.snacks - profile.snacks).toLocaleString() }}
+              more snacks to unlock
+            </p>
           </div>
         </div>
       </div>
@@ -188,7 +206,7 @@ export default {
     },
   },
 
-  emits: ['back', 'rename'],
+  emits: ['back', 'rename', 'select-stage'],
 
   data() {
     return {
@@ -234,12 +252,34 @@ export default {
 
       return stages.map((stage, index) => ({
         ...stage,
+        index,
         reached: this.profile.snacks >= stage.snacks,
         current: this.profile.levelIndex === index,
+        selected: this.selectedStageIndex === index,
       }));
     },
 
-    currentStage() {
+    selectedStageIndex() {
+      const index = this.profile.selectedStageIndex;
+
+      if (
+        Number.isInteger(index) &&
+        index >= 0 &&
+        index <= this.profile.levelIndex
+      ) {
+        return index;
+      }
+
+      return this.profile.levelIndex ?? 0;
+    },
+
+    selectedStage() {
+      return (
+        this.evolutionStages[this.selectedStageIndex] ?? this.evolutionStages[0]
+      );
+    },
+
+    progressionStage() {
       return (
         this.evolutionStages[this.profile.levelIndex] ?? this.evolutionStages[0]
       );
@@ -533,7 +573,7 @@ export default {
   color: #70538f;
 }
 
-.reached-status {
+.selected-status {
   background: #edf5e9;
   color: #66845c;
 }
@@ -553,6 +593,40 @@ export default {
   padding-left: 8px;
   border-radius: 10px;
   background: #f8f3fc;
+}
+
+.stage-selected {
+  border-left: 3px solid #9383b5;
+  padding-left: 9px;
+}
+
+.stage-select-button {
+  margin-top: 8px;
+  padding: 6px 11px;
+  border: 1px solid #d9cce7;
+  border-radius: 16px;
+  background: #f5f0fa;
+  color: #70538f;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.stage-select-button:hover {
+  background: #eee6f7;
+}
+
+.stage-selected-label {
+  display: inline-block;
+  margin-top: 8px;
+  color: #66845c;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.stage-unlock-hint {
+  color: #99919e !important;
 }
 
 .theme-list {

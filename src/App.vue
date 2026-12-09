@@ -35,6 +35,7 @@
         :theme-ratings="themeRatings"
         @back="handleDragonProfileBack"
         @rename="handleDragonRename"
+        @select-stage="handleDragonStageSelection"
       />
 
       <PuzzleScreen
@@ -140,6 +141,7 @@ export default {
         nextLevel: 'Learning',
         progressPercent: 0,
         snacksToNextLevel: 75,
+        selectedStageIndex: 0,
       },
     };
   },
@@ -381,6 +383,15 @@ export default {
     handleDragonRename(name) {
       this.dragonProfile.setName(name);
       this.syncDragonProfile();
+    },
+
+    handleDragonStageSelection(index) {
+      try {
+        this.dragonProfile.setSelectedStage(index);
+        this.syncDragonProfile();
+      } catch (error) {
+        console.error('Failed to change dragon appearance:', error);
+      }
     },
 
     saveActivePuzzle() {

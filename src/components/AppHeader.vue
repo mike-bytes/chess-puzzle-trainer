@@ -85,7 +85,10 @@ export default {
         },
       ];
 
-      return stages[this.profile?.levelIndex] ?? stages[0];
+      const selectedIndex =
+        this.profile?.selectedStageIndex ?? this.profile?.levelIndex ?? 0;
+
+      return stages[selectedIndex] ?? stages[0];
     },
   },
 };
@@ -93,7 +96,7 @@ export default {
 
 <style scoped>
 .app-header {
-  height: 45px;
+  height: 50px;
   display: flex;
   align-items: center;
   background: #8275a9;
