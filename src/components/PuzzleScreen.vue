@@ -15,6 +15,45 @@
     </section>
 
     <template v-else-if="puzzle">
+      <button
+        v-if="lesson"
+        type="button"
+        class="theme-card"
+        aria-label="Return to lesson tutorial"
+        @click="$emit('return-to-tutorial')"
+      >
+        <div class="lesson-heading">
+          <div class="lesson-title-group">
+            <h2>{{ lesson.title }} ✨</h2>
+            <p class="lesson-description">
+              {{ lesson.description }}
+            </p>
+          </div>
+
+          <div class="lesson-meta">
+            <span
+              v-if="completedCount >= puzzlesToComplete"
+              class="lesson-badge"
+            >
+              Completed
+            </span>
+
+            <span class="puzzle-count">
+              {{ completedCount }} / {{ puzzlesToComplete }}
+            </span>
+          </div>
+        </div>
+
+        <div class="lesson-progress-track">
+          <div
+            class="lesson-progress-fill"
+            :style="{
+              width: `${(completedCount / puzzlesToComplete) * 100}%`,
+            }"
+          />
+        </div>
+      </button>
+
       <div class="top-cards">
         <DragonProgress
           v-if="dragonProfile"
@@ -73,41 +112,6 @@
         </div>
       </section>
     </template>
-    <button
-      v-if="lesson"
-      type="button"
-      class="theme-card"
-      aria-label="Return to lesson tutorial"
-      @click="$emit('return-to-tutorial')"
-    >
-      <div class="lesson-heading">
-        <div class="lesson-title-group">
-          <h2>{{ lesson.title }} ✨</h2>
-          <p class="lesson-description">
-            {{ lesson.description }}
-          </p>
-        </div>
-
-        <div class="lesson-meta">
-          <span v-if="completedCount >= puzzlesToComplete" class="lesson-badge">
-            Completed
-          </span>
-
-          <span class="puzzle-count">
-            {{ completedCount }} / {{ puzzlesToComplete }}
-          </span>
-        </div>
-      </div>
-
-      <div class="lesson-progress-track">
-        <div
-          class="lesson-progress-fill"
-          :style="{
-            width: `${(completedCount / puzzlesToComplete) * 100}%`,
-          }"
-        />
-      </div>
-    </button>
 
     <section v-else class="message-card">
       <p>No puzzle loaded.</p>
