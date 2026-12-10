@@ -46,7 +46,7 @@
             @click="$emit('christmas-theme-change', !isChristmasMap)"
           >
             <span>{{ isChristmasMap ? '☀️' : '❄️' }}</span>
-            {{ isChristmasMap ? 'Original' : 'Christmas' }}
+            {{ isChristmasMap ? 'Original' : 'Christmas time!' }}
           </button>
 
           <div class="marker-layer">

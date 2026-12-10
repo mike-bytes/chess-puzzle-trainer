@@ -37,29 +37,38 @@
       <slot name="footer-action" />
     </div>
 
-    <div
-      v-if="isComplete"
-      class="move-explanation conclusion"
-    >
-      <h4>Well done!</h4>
-      <p>{{ example.conclusion }}</p>
-    </div>
+    <!-- Chess teacher and instructions -->
+    <div class="teacher-area">
+      <div class="teacher-character">
+        <img
+          class="teacher-avatar"
+          src="/images/dragons/quick-learner.png"
+          alt="Professor Cinder, your chess teacher"
+        >
+        <span class="teacher-name">Professor Cinder</span>
+      </div>
 
-    <div
-      v-else-if="currentMove"
-      class="move-explanation"
-    >
-      <span class="move-number">
-        {{ currentMoveIndex }}. {{ currentMove.san }}
-      </span>
-      <p>{{ currentMove.explanation }}</p>
-    </div>
+      <div
+        class="teacher-speech"
+        :class="{ 'teacher-speech-conclusion': isComplete }"
+      >
+        <template v-if="isComplete">
+          <h4>Well done!</h4>
+          <p>{{ example.conclusion }}</p>
+        </template>
 
-    <div
-      v-else
-      class="move-explanation"
-    >
-      <p>Study the position and identify the tactical idea.</p>
+        <template v-else-if="currentMove">
+          <span class="move-number">
+            {{ currentMoveIndex }}. {{ currentMove.san }}
+          </span>
+          <p>{{ currentMove.explanation }}</p>
+        </template>
+
+        <p v-else>
+          Study the position and identify the tactical idea. Let’s see what you
+          can discover!
+        </p>
+      </div>
     </div>
   </section>
 </template>
@@ -211,32 +220,6 @@ export default {
   color: #927eaa;
 }
 
-.move-explanation {
-  min-height: 80px;
-  padding: 13px;
-  border-radius: 12px;
-  background: #f4effa;
-  line-height: 1.5;
-}
-
-.move-explanation p {
-  margin: 6px 0 0;
-}
-
-.move-number {
-  font-weight: 700;
-  color: #8063a6;
-}
-
-.conclusion {
-  background: #edf4e9;
-}
-
-.conclusion h4 {
-  margin: 0;
-  color: #58764f;
-}
-
 .example-footer {
   display: flex;
   align-items: center;
@@ -275,6 +258,87 @@ export default {
   cursor: not-allowed;
 }
 
+/* Teacher and speech bubble */
+.teacher-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 14px auto 0;
+}
+
+.teacher-character {
+  flex: 0 0 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.teacher-avatar {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.teacher-name {
+  color: #8063a6;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.teacher-speech {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #f3eef9;
+  color: #74618d;
+  text-align: left;
+  line-height: 1.5;
+}
+
+/* Speech bubble points toward the dragon */
+.teacher-speech::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  background: #f3eef9;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.teacher-speech p {
+  margin: 5px 0 0;
+  font-size: 0.85rem;
+}
+
+.teacher-speech h4 {
+  margin: 0;
+  color: #58764f;
+}
+
+.teacher-speech-conclusion {
+  background: #edf4e9;
+  color: #58764f;
+}
+
+.teacher-speech-conclusion::before {
+  background: #edf4e9;
+}
+
+.move-number {
+  font-weight: 700;
+  color: #8063a6;
+}
+
 @media (max-width: 480px) {
   .guided-example {
     padding: 12px;
@@ -283,6 +347,31 @@ export default {
   .example-controls button,
   :slotted(.button) {
     padding: 9px 14px;
+  }
+
+  .teacher-area {
+    gap: 8px;
+  }
+
+  .teacher-character {
+    flex-basis: 85px;
+  }
+
+  .teacher-avatar {
+    width: 85px;
+    height: 85px;
+  }
+
+  .teacher-name {
+    font-size: 0.72rem;
+  }
+
+  .teacher-speech {
+    padding: 9px 11px;
+  }
+
+  .teacher-speech p {
+    font-size: 0.78rem;
   }
 }
 </style>

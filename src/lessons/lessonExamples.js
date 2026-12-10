@@ -8,11 +8,11 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'a1a8',
         explanation:
-          'Ra8# — the rook delivers checkmate. Black’s own pawns block the king’s escape squares.',
+          'Ra8# — checkmate! Black’s own pawns have trapped the king.',
       },
     ],
     conclusion:
-      'The back-rank weakness makes this simple rook checkmate possible.',
+      'The back rank is vulnerable because the king has no escape squares. Look for this weakness in your own games.',
     source: 'Wangyi',
     sourceUrl:
       'https://chess.hksapientia.org/en/problems/basic-exercise-back-rank-mate/',
@@ -30,11 +30,11 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'd2d5',
         explanation:
-          'Qxd5 — White captures the undefended rook with the queen. Black has no piece that can recapture it.',
+          'Qxd5! Our queen captures the undefended rook. Black cannot take our queen in return.',
       },
     ],
     conclusion:
-      'A hanging piece is an enemy piece that is not adequately defended. Look for pieces you can capture safely.',
+      'A hanging piece is not adequately defended. Always check whether you can capture it safely.',
   },
 
   forks: {
@@ -46,11 +46,11 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'a5c4',
         explanation:
-          'Nc4 — The knight attacks the rook on d6 and bishop on b2 simultaneously. Black cannot save both pieces with one move.',
+          'Nc4! Our knight attacks the rook and bishop at the same time. Black cannot save both!',
       },
     ],
     conclusion:
-      'A fork happens when one piece attacks two or more enemy pieces at the same time.',
+      'A fork attacks two or more enemy pieces at once. Knights are especially good at this tactic.',
   },
 
   pins: {
@@ -65,11 +65,11 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'g3e3',
         explanation:
-          'The rook moves from g3 to e3, pinning the black queen on e4 against the king on e6. The queen cannot escape the e-file. If it captures the rook, the pawn on f2 recaptures it and wins the queen.',
+          'Our rook moves to e3, pinning the queen against its king. If the queen captures our rook, our pawn recaptures it.',
       },
     ],
     conclusion:
-      'A pinned piece can sometimes capture the piece creating the pin, but check whether another piece protects that attacker. Here, the protected rook sacrifice wins the enemy queen.',
+      'A pinned piece cannot safely move if it exposes something more valuable. Check whether your attacking piece is protected.',
   },
 
   skewers: {
@@ -82,20 +82,20 @@ export const LESSON_EXAMPLES = {
     moves: [
       {
         uci: 'd7h7',
-        explanation: 'The rook moves to h7 and checks the black king on h5.',
+        explanation: 'Our rook moves to h7 and checks the king.',
       },
       {
         uci: 'h5g5',
-        explanation:
-          'The king moves out of check, exposing the black rook on h2.',
+        explanation: 'The king moves away, exposing the rook behind it on h2.',
       },
       {
         uci: 'h7h2',
-        explanation: 'White captures the exposed rook on h2.',
+        explanation:
+          'Our rook captures the exposed rook on h2. The skewer wins material!',
       },
     ],
     conclusion:
-      'A skewer attacks a valuable piece first. When that piece moves out of danger, the piece behind it becomes vulnerable.',
+      'A skewer attacks a valuable piece first. When it moves, the piece behind it becomes vulnerable.',
   },
 
   'mate-in-2': {
@@ -108,20 +108,20 @@ export const LESSON_EXAMPLES = {
     moves: [
       {
         uci: 'a7h7',
-        explanation:
-          'The queen moves to h7 and checks the black king along the h-file.',
+        explanation: 'Our queen moves to h7 and gives check.',
       },
       {
         uci: 'h5g5',
-        explanation: 'The king moves to g5 to escape the check.',
+        explanation:
+          'The king escapes to g5. Now we need one more move to finish the attack.',
       },
       {
         uci: 'h7h4',
-        explanation: 'The queen moves to h4 and delivers checkmate.',
+        explanation: 'Qh4# — checkmate! Our queen finds the final square.',
       },
     ],
     conclusion:
-      'A mate in two requires a first move, an opponent response, and a second move that delivers checkmate. Consider the opponent’s possible defences.',
+      'A mate in two means planning your move, anticipating the reply, and finding checkmate on the next move. Always consider your opponent’s response.',
   },
 
   'discovered-attacks': {
@@ -135,21 +135,21 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'd5f6',
         explanation:
-          'The knight captures on f6 and gives check. By leaving d5, it also reveals the rook on d1 attacking the black rook on d7.',
+          'Our knight captures on f6 and gives check. Moving it also reveals our rook’s attack on the black rook on d7.',
       },
       {
         uci: 'g7f6',
         explanation:
-          'Black captures the checking knight. However, the rook on d7 is still exposed to the white rook.',
+          'Black captures our checking knight, but the rook on d7 is still exposed.',
       },
       {
         uci: 'd1d7',
         explanation:
-          'White captures the exposed rook with Rxd7, winning material.',
+          'Rxd7! Our rook captures the exposed rook and wins material.',
       },
     ],
     conclusion:
-      'A discovered attack happens when one piece moves out of the way and reveals an attack from another piece. Combining it with check can make the tactic especially powerful.',
+      'A discovered attack happens when one piece moves and reveals an attack from another. It is especially powerful when the moving piece gives check.',
   },
 
   'removing-the-defender': {
@@ -163,21 +163,20 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'd7d5',
         explanation:
-          'Black captures White’s queen on d5. This forces the white pawn on c4 to recapture.',
+          'Black captures our queen on d5, forcing the pawn on c4 to recapture.',
       },
       {
         uci: 'c4d5',
         explanation:
-          'White recaptures the queen, but the queen was also defending the bishop on c5. That protection is now gone.',
+          'Our pawn takes the queen, but the bishop on c5 has now lost its defender.',
       },
       {
         uci: 'e6c5',
-        explanation:
-          'Black’s knight captures the undefended bishop on c5, winning material.',
+        explanation: 'Black’s knight captures the undefended bishop on c5.',
       },
     ],
     conclusion:
-      'Removing the defender means eliminating a piece that protects another target. Once the defender is gone, the target can be captured.',
+      'Removing the defender means taking away the piece protecting another target. Once the defender is gone, the target can be captured.',
   },
 
   deflection: {
@@ -191,20 +190,20 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'e6h3',
         explanation:
-          'Black moves the bishop to h3 and gives check. White must respond to the attack on the king.',
+          'Black moves the bishop to h3 with check. White must respond.',
       },
       {
         uci: 'f1g1',
         explanation:
-          'White moves the king to g1, leaving the rook on e1 without its king’s protection.',
+          'White moves the king to g1, leaving the rook on e1 unprotected.',
       },
       {
         uci: 'e8e1',
-        explanation: 'Black captures the rook with Rxe1, delivering checkmate.',
+        explanation: 'Black captures the rook with Rxe1# — checkmate!',
       },
     ],
     conclusion:
-      'Deflection forces an enemy piece away from an important defensive responsibility. Here, the bishop’s check draws the king away and allows the rook to deliver checkmate.',
+      'Deflection forces an enemy piece away from an important defensive job. Here, the bishop’s check draws the king away and allows the rook to deliver checkmate.',
   },
 
   'trapped-pieces': {
@@ -218,16 +217,16 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'f6g7',
         explanation:
-          'White moves the king to g7, controlling important escape squares around the black knight on h8.',
+          'Our king moves to g7, taking away important escape squares from the knight.',
       },
       {
         uci: 'g5g4',
         explanation:
-          'Black advances the pawn, but the knight remains trapped in the corner.',
+          'Black advances the pawn, but the knight is still trapped in the corner.',
       },
       {
         uci: 'g7h8',
-        explanation: 'White captures the trapped knight with Kxh8.',
+        explanation: 'Kxh8! Our king captures the trapped knight.',
       },
     ],
     conclusion:
@@ -245,27 +244,28 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'e4e8',
         explanation:
-          'The queen moves to e8 and gives check, forcing Black to block the attack.',
+          'Our queen moves to e8 with check, forcing Black to block.',
       },
       {
         uci: 'g6f8',
-        explanation: 'Black moves the knight to f8 to block the check.',
+        explanation: 'Black blocks the check with the knight on f8.',
       },
       {
         uci: 'e8f8',
-        explanation: 'White captures the knight with check.',
+        explanation: 'Our queen captures the knight with check.',
       },
       {
         uci: 'g8f8',
-        explanation: 'Black’s king captures the queen.',
+        explanation:
+          'Black’s king captures our queen. That is part of the plan!',
       },
       {
         uci: 'e1e8',
-        explanation: 'White delivers checkmate with the rook on e8.',
+        explanation: 'Re8# — our rook delivers checkmate!',
       },
     ],
     conclusion:
-      'A mate in three requires calculating three of your moves while accounting for the opponent’s responses. Look for forcing checks and sacrifices that restrict the king.',
+      'A mate in three means calculating your moves while anticipating the opponent’s replies. Look for forcing checks and sacrifices that leave the king with fewer choices.',
   },
 
   attraction: {
@@ -279,19 +279,19 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'd1f1',
         explanation:
-          'Black sacrifices the rook on f1 with check. White can capture it, but doing so draws the king away from its original square.',
+          'Black sacrifices the rook on f1 with check. The king is being lured onto a dangerous square.',
       },
       {
         uci: 'g1f1',
-        explanation: 'White’s king captures the rook and is lured onto f1.',
+        explanation: 'White’s king captures the rook and steps onto f1.',
       },
       {
         uci: 'd7d1',
-        explanation: 'Black moves the queen to d1 and delivers checkmate.',
+        explanation: 'Black’s queen moves to d1 and delivers checkmate!',
       },
     ],
     conclusion:
-      'Attraction, also called a decoy, lures an enemy piece onto a vulnerable square. Here, the rook sacrifice draws the king into a mating position.',
+      'Attraction, or a decoy, lures an enemy piece onto a vulnerable square. Always check whether a tempting capture is actually a trap.',
   },
 
   clearance: {
@@ -306,20 +306,21 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'e4f6',
         explanation:
-          'The knight captures on f6 with check. By leaving e4, it clears the diagonal between the queen on d3 and h7.',
+          'Our knight captures on f6 with check. Moving away clears the diagonal for our queen.',
       },
       {
         uci: 'g7f6',
-        explanation: 'Black captures the checking knight with the pawn.',
+        explanation:
+          'Black captures our checking knight, but the diagonal remains open.',
       },
       {
         uci: 'd3h7',
         explanation:
-          'White’s queen uses the newly cleared diagonal to deliver checkmate on h7.',
+          'Qh7# — our queen uses the open diagonal to deliver checkmate!',
       },
     ],
     conclusion:
-      'Clearance means moving a piece out of the way so another piece can use the square, file, rank, or diagonal it was blocking.',
+      'Clearance means moving a piece out of the way so another piece can use the line it was blocking.',
   },
 
   interference: {
@@ -334,20 +335,20 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'e5e7',
         explanation:
-          'White moves the rook to e7. It gets between the black queen on f7 and the bishop on d7, interrupting the queen’s defense.',
+          'Our rook moves to e7, between the black queen and bishop. The queen can no longer protect the bishop.',
       },
       {
         uci: 'f7g6',
         explanation:
-          'Black moves the queen away, but the bishop on d7 is no longer protected by it.',
+          'Black moves the queen away, leaving the bishop undefended.',
       },
       {
         uci: 'e7d7',
-        explanation: 'White captures the undefended bishop with Rxd7.',
+        explanation: 'Rxd7! Our rook captures the undefended bishop.',
       },
     ],
     conclusion:
-      'Interference breaks an enemy defensive connection by placing a piece between the defender and its target.',
+      'Interference breaks a defensive connection by placing a piece between the defender and its target.',
   },
 
   'mixed-tactics': {
@@ -361,27 +362,29 @@ export const LESSON_EXAMPLES = {
       {
         uci: 'e7f7',
         explanation:
-          'White’s rook captures the black rook on f7. This also clears the e-file for the other white rook.',
+          'Our rook captures the black rook on f7, clearing the e-file for our other rook.',
       },
       {
         uci: 'f8f7',
-        explanation: 'Black’s remaining rook captures the white rook.',
+        explanation:
+          'Black’s remaining rook captures our rook. The e-file is now open.',
       },
       {
         uci: 'e1e8',
-        explanation: 'White uses the cleared e-file to give check.',
+        explanation: 'Our rook uses the open e-file to give check.',
       },
       {
         uci: 'f7f8',
-        explanation: 'Black moves the rook to f8 to block the check.',
+        explanation: 'Black blocks the check by moving the rook to f8.',
       },
       {
         uci: 'h6f8',
-        explanation: 'White’s queen captures the rook and delivers checkmate.',
+        explanation:
+          'Qxf8# — our queen captures the rook and delivers checkmate!',
       },
     ],
     conclusion:
-      'This combination uses clearance to open an attacking line, followed by forcing checks and a final queen capture to deliver checkmate.',
+      'This combination uses clearance to open an attacking line, followed by a forcing check and a final queen capture. Each move prepares the next.',
   },
 };
 
