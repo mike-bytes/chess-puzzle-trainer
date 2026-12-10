@@ -40,14 +40,14 @@
         :theme-ratings="
           puzzleRatingState
             ? Object.entries(puzzleRatingState.themes).map(
-              ([theme, rating]) => ({
-                theme,
-                rating: rating.rating,
-                highestRating: rating.highestRating,
-                highestPuzzleRatingSolved: rating.highestPuzzleRatingSolved,
-                puzzlesPlayed: rating.puzzlesPlayed,
-              })
-            )
+                ([theme, rating]) => ({
+                  theme,
+                  rating: rating.rating,
+                  highestRating: rating.highestRating,
+                  highestPuzzleRatingSolved: rating.highestPuzzleRatingSolved,
+                  puzzlesPlayed: rating.puzzlesPlayed,
+                })
+              )
             : []
         "
         @back="handleDragonProfileBack"
@@ -291,7 +291,12 @@ export default {
   methods: {
     getMusicTracks() {
       return this.isChristmasTheme
-        ? ['holiday-dragons1.mp3', 'holiday-dragons2.mp3']
+        ? [
+            'holiday-dragons1.mp3',
+            'decorating-dragons1.mp3',
+            'holiday-dragons2.mp3',
+            'decorating-dragons2.mp3',
+          ]
         : ['little-dragons1.mp3', 'little-dragons2.mp3'];
     },
 
