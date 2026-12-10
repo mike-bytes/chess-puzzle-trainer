@@ -1,8 +1,6 @@
 <template>
   <main class="dragonland">
-    <p class="encouragement">
-      Every great dragon starts somewhere! ♡
-    </p>
+    <p class="encouragement">Every great dragon starts somewhere! ♡</p>
 
     <div class="map-container">
       <div
@@ -59,10 +57,7 @@
         </section>
       </div>
 
-      <section
-        v-if="selectedLesson"
-        class="lesson-panel"
-      >
+      <section v-if="selectedLesson" class="lesson-panel">
         <div class="lesson-panel-content">
           <span class="panel-icon">
             {{ chessPieces[Math.floor(lessons.indexOf(selectedLesson) / 3)] }}
@@ -83,9 +78,7 @@
       </section>
     </div>
 
-    <p class="encouragement scroll-hint">
-      ← Explore the map →
-    </p>
+    <p class="encouragement scroll-hint">← Explore the map →</p>
   </main>
 </template>
 
@@ -116,7 +109,7 @@ export default {
       chessPieces: ['♟', '♞', '♝', '♜', '♛'],
       markerPositions: [
         { left: '13%', top: '73%' },
-        { left: '12%', top: '60%' },
+        { left: '10%', top: '54%' },
         { left: '21%', top: '53%' },
         { left: '30%', top: '49%' },
         { left: '39%', top: '44%' },
@@ -124,12 +117,12 @@ export default {
         { left: '62%', top: '37%' },
         { left: '74%', top: '40%' },
         { left: '85%', top: '38%' },
-        { left: '95%', top: '48%' },
+        { left: '94%', top: '48%' },
         { left: '90%', top: '61%' },
         { left: '77%', top: '70%' },
         { left: '65%', top: '73%' },
         { left: '52%', top: '70%' },
-        { left: '38%', top: '74%' },
+        { left: '38%', top: '72%' },
       ],
     };
   },
@@ -496,8 +489,8 @@ export default {
 @media (max-width: 650px) {
   .map-scroll {
     width: 100%;
-    height: calc(100dvh - 180px);
-    min-height: 300px;
+    height: calc(100dvh - 130px);
+    /* min-height: 300px; */
     overflow-x: auto;
     overflow-y: hidden;
     border-radius: 15px;
@@ -506,14 +499,15 @@ export default {
   }
 
   .map {
-    width: auto;
-    min-width: 0;
-    height: 100%;
-    aspect-ratio: 3 / 2;
+    position: relative;
+    width: 825px;
+    min-width: 825px;
+    height: 550px;
+    aspect-ratio: auto;
     border-radius: 15px;
-    background-size: contain;
+    background-size: 100% 100%;
     background-repeat: no-repeat;
-    background-position: left center;
+    background-position: center;
   }
 
   .marker-title {
