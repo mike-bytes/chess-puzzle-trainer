@@ -19,6 +19,26 @@
         >
           <div class="map-overlay" />
 
+          <div
+            v-if="isChristmasMap"
+            class="snowfall"
+            aria-hidden="true"
+          >
+            <span
+              v-for="flake in snowflakes"
+              :key="flake.id"
+              class="snowflake"
+              :style="{
+                left: flake.left,
+                animationDuration: flake.duration,
+                animationDelay: flake.delay,
+                fontSize: flake.size,
+                opacity: flake.opacity,
+                '--drift': flake.drift,
+              }"
+            >❄</span>
+          </div>
+
           <button
             type="button"
             class="map-theme-toggle"
@@ -68,37 +88,34 @@
         </section>
       </div>
 
-      <section
+      <LessonPanel
         v-if="selectedLesson"
-        class="lesson-panel"
-      >
-        <div class="lesson-panel-content">
-          <span class="panel-icon">
-            {{
-              chessPieces[lessons.indexOf(selectedLesson) % chessPieces.length]
-            }}
-          </span>
-
-          <div class="panel-details">
-            <h2>{{ selectedLesson.title }}</h2>
-            <p>{{ selectedLesson.description }}</p>
-          </div>
-        </div>
-
-        <button
-          class="start-button"
-          @click="$emit('select-lesson', selectedLesson.id)"
-        >
-          Start →
-        </button>
-      </section>
+        :lesson="selectedLesson"
+        :chess-piece="
+          chessPieces[lessons.indexOf(selectedLesson) % chessPieces.length]
+        "
+        @start="$emit('select-lesson', $event)"
+      />
     </div>
   </main>
 </template>
 
 <script>
+import {
+  DRAGONLAND_CHESS_PIECES,
+  DRAGONLAND_MARKER_POSITIONS,
+  DRAGONLAND_SNOWFLAKES,
+  DRAGONLAND_MAP_IMAGES,
+  DRAGONLAND_SCROLL_DURATION,
+} from '@/constants/dragonland';
+
+import LessonPanel from './LessonPanel.vue';
+
 export default {
   name: 'DragonlandScreen',
+  components: {
+    LessonPanel,
+  },
 
   props: {
     lessons: {
@@ -124,32 +141,17 @@ export default {
       dragStartX: 0,
       scrollStartLeft: 0,
       scrollAnimationFrame: null,
-      chessPieces: ['♟', '♞', '♝', '♜', '♛'],
-      markerPositions: [
-        { left: '13%', top: '67%' },
-        { left: '10%', top: '40%' },
-        { left: '25%', top: '53%' },
-        { left: '33%', top: '49%' },
-        { left: '40%', top: '44%' },
-        { left: '51%', top: '30%' },
-        { left: '64%', top: '33%' },
-        { left: '74%', top: '40%' },
-        { left: '85%', top: '38%' },
-        { left: '89%', top: '58%' },
-        { left: '84%', top: '69%' },
-        { left: '74%', top: '70%' },
-        { left: '63%', top: '70%' },
-        { left: '52%', top: '69%' },
-        { left: '37%', top: '69%' },
-      ],
+      chessPieces: DRAGONLAND_CHESS_PIECES,
+      markerPositions: DRAGONLAND_MARKER_POSITIONS,
+      snowflakes: DRAGONLAND_SNOWFLAKES,
     };
   },
 
   computed: {
     mapImageUrl() {
       const imageName = this.isChristmasMap
-        ? 'dragonland-christmas.png'
-        : 'dragonland-map.png';
+        ? DRAGONLAND_MAP_IMAGES.christmas
+        : DRAGONLAND_MAP_IMAGES.original;
 
       return `${import.meta.env.BASE_URL}images/${imageName}`;
     },
@@ -165,8 +167,20 @@ export default {
     currentLessonId(lessonId) {
       if (lessonId) {
         this.selectedId = lessonId;
+
+        this.$nextTick(() => {
+          this.scrollToLesson(lessonId);
+        });
       }
     },
+  },
+
+  mounted() {
+    this.$nextTick(() => {
+      if (this.selectedId) {
+        this.scrollToLesson(this.selectedId);
+      }
+    });
   },
 
   beforeUnmount() {
@@ -176,13 +190,26 @@ export default {
   },
 
   methods: {
-    selectLesson(lessonId, event) {
+    selectLesson(lessonId) {
       this.selectedId = lessonId;
 
-      const scrollContainer = this.$refs.mapScroll;
-      const marker = event.currentTarget;
+      this.$nextTick(() => {
+        this.scrollToLesson(lessonId);
+      });
+    },
 
-      if (!scrollContainer || !marker) return;
+    scrollToLesson(lessonId) {
+      const scrollContainer = this.$refs.mapScroll;
+      const lessonIndex = this.lessons.findIndex(
+        (lesson) => lesson.id === lessonId
+      );
+
+      if (!scrollContainer || lessonIndex === -1) return;
+
+      const marker =
+        scrollContainer.querySelectorAll('.lesson-marker')[lessonIndex];
+
+      if (!marker) return;
 
       const containerRect = scrollContainer.getBoundingClientRect();
       const markerRect = marker.getBoundingClientRect();
@@ -209,7 +236,7 @@ export default {
 
       const startPosition = scrollContainer.scrollLeft;
       const distance = destination - startPosition;
-      const duration = 900;
+      const duration = DRAGONLAND_SCROLL_DURATION;
       let startTime = null;
 
       const animateScroll = (timestamp) => {
@@ -549,92 +576,6 @@ export default {
   color: #81768c;
 }
 
-.lesson-panel {
-  position: fixed;
-  z-index: 10;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  width: calc(100% - 48px);
-  max-width: 400px;
-  min-height: 75px;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 14px;
-  padding: 12px 16px;
-  border: 1px solid rgb(238 224 240 / 90%);
-  border-radius: 18px;
-  background: rgb(255 255 255 / 94%);
-  box-shadow: 0 3px 12px rgb(65 46 85 / 20%);
-  backdrop-filter: blur(5px);
-}
-
-.lesson-panel-content {
-  grid-column: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.panel-icon {
-  flex-shrink: 0;
-  font-size: 2rem;
-}
-
-.panel-details {
-  min-width: 0;
-  height: 48px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.panel-details h2 {
-  margin: 0 0 3px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 1.05rem;
-}
-
-.panel-details p {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  color: #81788b;
-  font-size: 0.8rem;
-  line-height: 1.25;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.start-button {
-  grid-column: 2;
-  flex-shrink: 0;
-  padding: 12px 17px;
-  border: 0;
-  border-radius: 22px;
-  background: #9383b5;
-  color: white;
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.start-button:hover {
-  background: #7f6fa2;
-}
-
-.start-button:focus-visible {
-  outline: 3px solid #70538f;
-  outline-offset: 3px;
-}
-
 @media (max-width: 650px) {
   .map-scroll {
     width: 100%;
@@ -680,36 +621,82 @@ export default {
     padding: 3px 5px;
     font-size: 0.58rem;
   }
+}
 
-  .lesson-panel {
-    width: calc(100% - 20px);
-    margin-top: 10px;
-    padding: 10px 12px;
-    column-gap: 8px;
+.snowfall {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.snowflake {
+  position: absolute;
+  top: -20px;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgb(255 255 255 / 95%);
+  pointer-events: none;
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes snow-fall {
+  0% {
+    top: -20px;
+    transform: translateX(0) rotate(0deg);
   }
 
-  .start-button {
-    padding: 10px 12px;
-    font-size: 0.78rem;
+  100% {
+    top: 100%;
+    transform: translateX(var(--drift)) rotate(360deg);
   }
 }
 
-@media (max-width: 380px) {
-  .lesson-panel {
-    padding: 9px 10px;
+/* Mobile landscape — full-screen map, preserving aspect ratio */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dragonland {
+    width: 100%;
+    height: 100dvh;
+    gap: 0;
   }
 
-  .panel-details h2 {
-    font-size: 0.95rem;
+  .map-container {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
   }
 
-  .panel-details p {
-    font-size: 0.72rem;
+  .map-scroll {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0;
+    touch-action: auto;
   }
 
-  .start-button {
-    padding: 9px 10px;
-    font-size: 0.72rem;
+  .map {
+    flex: 0 0 auto;
+    width: min(100vw, calc(100dvh * 1535 / 1024));
+    height: auto;
+    min-width: 0;
+    aspect-ratio: 1535 / 1024;
+    box-sizing: border-box;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .map-theme-toggle {
+    top: 8px;
+    right: 8px;
+    padding: 7px 10px;
+    font-size: 0.7rem;
   }
 }
 </style>
