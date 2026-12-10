@@ -153,7 +153,7 @@ export default {
         ? DRAGONLAND_MAP_IMAGES.christmas
         : DRAGONLAND_MAP_IMAGES.original;
 
-      return `${import.meta.env.BASE_URL}images/${imageName}`;
+      return `${import.meta.env.BASE_URL}images/maps/${imageName}`;
     },
 
     selectedLesson() {
