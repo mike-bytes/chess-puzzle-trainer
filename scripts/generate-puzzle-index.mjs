@@ -14,9 +14,9 @@ const OUTPUT_DIR = path.join(PROJECT_ROOT, 'public', 'data', 'puzzles');
 const MAX_RATING = 10000;
 
 const QUALITY_FILTERS = [
-  { maxRating: 999, popularity: 60, ratingDeviation: 150, plays: 25 },
-  { maxRating: 1399, popularity: 70, ratingDeviation: 125, plays: 50 },
-  { maxRating: Infinity, popularity: 80, ratingDeviation: 100, plays: 100 },
+  { maxRating: 999, popularity: 60, ratingDeviation: 150, plays: 100 },
+  { maxRating: 1399, popularity: 70, ratingDeviation: 125, plays: 150 },
+  { maxRating: Infinity, popularity: 80, ratingDeviation: 100, plays: 150 },
 ];
 
 const REQUIRED_COLUMNS = [
