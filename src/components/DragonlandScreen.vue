@@ -68,10 +68,15 @@
         </section>
       </div>
 
-      <section v-if="selectedLesson" class="lesson-panel">
+      <section
+        v-if="selectedLesson"
+        class="lesson-panel"
+      >
         <div class="lesson-panel-content">
           <span class="panel-icon">
-            {{ chessPieces[Math.floor(lessons.indexOf(selectedLesson) / 3)] }}
+            {{
+              chessPieces[lessons.indexOf(selectedLesson) % chessPieces.length]
+            }}
           </span>
 
           <div class="panel-details">
@@ -455,14 +460,28 @@ export default {
 .lesson-marker.current .marker-icon {
   width: 44px;
   height: 37px;
-  border-color: rgb(255 255 255 / 30%);
-  background: #493858;
-  color: #fff8e8;
+  border-color: rgb(255 255 255 / 60%);
+  background: #48a99b;
+  color: #ffffff;
   font-size: 1.5rem;
-  box-shadow:
-    0 7px 0 #30243b,
-    0 9px 10px rgb(65 46 85 / 25%),
-    0 0 0 4px rgb(73 56 88 / 25%);
+  animation: current-marker-glow 1.8s ease-in-out infinite;
+}
+
+@keyframes current-marker-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 7px 0 #28776e,
+      0 0 0 4px rgb(72 169 155 / 30%),
+      0 0 12px 6px rgb(72 169 155 / 45%);
+  }
+
+  50% {
+    box-shadow:
+      0 7px 0 #28776e,
+      0 0 0 6px rgb(100 210 190 / 45%),
+      0 0 20px 10px rgb(72 169 155 / 65%);
+  }
 }
 
 .lesson-marker.locked .marker-icon {
@@ -514,11 +533,11 @@ export default {
 
 .lesson-marker.next .marker-icon {
   border-color: rgb(255 255 255 / 35%);
-  background: #655477;
-  color: #fff8e8;
+  background: #79aaa2;
+  color: #ffffff;
   box-shadow:
-    0 6px 0 #c5addf,
-    0 8px 9px rgb(65 46 85 / 25%);
+    0 6px 0 #527f79,
+    0 8px 9px rgb(45 75 70 / 20%);
 }
 
 .lesson-marker.locked .marker-title {
