@@ -56,21 +56,20 @@ export const LESSON_EXAMPLES = {
   pins: {
     id: 'pins-example',
     title: 'The Absolute Pin',
-    description: 'Use a bishop to pin a knight against the king.',
-    source: 'Wangyi',
-    sourceUrl:
-      'https://chess.hksapientia.org/en/problems/bishop-pin-intermediate-1/',
-    startingFen:
-      'r1bqk2r/pppp1ppp/2n2n2/4p3/4P3/3B1N2/PPP2PPP/RNBQKBNR w KQkq - 0 1',
+    description:
+      'Pin an enemy queen against its king and win it with a protected sacrifice.',
+    source: 'Lichess puzzle database (via Paper Generals)',
+    sourceUrl: 'https://lichess.org/training/gBgCl',
+    startingFen: '8/8/4k3/8/4q3/6RP/5P2/6K1 w - - 0 1',
     moves: [
       {
-        uci: 'd3b5',
+        uci: 'g3e3',
         explanation:
-          'The bishop moves to b5, pinning the knight on c6 against the black king on e8.',
+          'The rook moves from g3 to e3, pinning the black queen on e4 against the king on e6. The queen cannot escape the e-file. If it captures the rook, the pawn on f2 recaptures it and wins the queen.',
       },
     ],
     conclusion:
-      'An absolute pin prevents a piece from legally moving because doing so would expose its own king to check.',
+      'A pinned piece can sometimes capture the piece creating the pin, but check whether another piece protects that attacker. Here, the protected rook sacrifice wins the enemy queen.',
   },
 
   skewers: {

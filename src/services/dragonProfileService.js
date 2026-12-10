@@ -174,7 +174,16 @@ export class DragonProfileService {
       throw new Error('Snack amount must be a positive integer');
     }
 
+    const previousLevelIndex = this.getProgress().levelIndex;
+
     this.profile.snacks += amount;
+
+    const newLevelIndex = this.getProgress().levelIndex;
+
+    if (newLevelIndex > previousLevelIndex) {
+      this.profile.selectedStageIndex = newLevelIndex;
+    }
+
     return this.save();
   }
 }
