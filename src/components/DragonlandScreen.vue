@@ -1,6 +1,8 @@
 <template>
   <main class="dragonland">
-    <p class="encouragement">Every great dragon starts somewhere! ♡</p>
+    <p class="encouragement">
+      Every great dragon starts somewhere! ♡
+    </p>
 
     <div class="map-container">
       <div
@@ -41,7 +43,7 @@
                     ? 'locked'
                     : 'available'
               }`"
-              @click="selectedId = lesson.id"
+              @click="selectLesson(lesson.id, $event)"
             >
               <span class="marker-icon">
                 <template v-if="lesson.completed">✓</template>
@@ -57,7 +59,10 @@
         </section>
       </div>
 
-      <section v-if="selectedLesson" class="lesson-panel">
+      <section
+        v-if="selectedLesson"
+        class="lesson-panel"
+      >
         <div class="lesson-panel-content">
           <span class="panel-icon">
             {{ chessPieces[Math.floor(lessons.indexOf(selectedLesson) / 3)] }}
@@ -78,7 +83,9 @@
       </section>
     </div>
 
-    <p class="encouragement scroll-hint">← Explore the map →</p>
+    <p class="encouragement scroll-hint">
+      ← Explore the map →
+    </p>
   </main>
 </template>
 
@@ -108,7 +115,7 @@ export default {
       scrollStartLeft: 0,
       chessPieces: ['♟', '♞', '♝', '♜', '♛'],
       markerPositions: [
-        { left: '13%', top: '73%' },
+        { left: '11%', top: '70%' },
         { left: '10%', top: '54%' },
         { left: '21%', top: '53%' },
         { left: '30%', top: '49%' },
@@ -120,9 +127,9 @@ export default {
         { left: '94%', top: '48%' },
         { left: '90%', top: '61%' },
         { left: '77%', top: '70%' },
-        { left: '65%', top: '73%' },
-        { left: '52%', top: '70%' },
-        { left: '38%', top: '72%' },
+        { left: '65%', top: '70%' },
+        { left: '52%', top: '68%' },
+        { left: '38%', top: '70%' },
       ],
     };
   },
@@ -144,6 +151,34 @@ export default {
   },
 
   methods: {
+    selectLesson(lessonId, event) {
+      this.selectedId = lessonId;
+
+      const scrollContainer = this.$refs.mapScroll;
+      const marker = event.currentTarget;
+
+      if (!scrollContainer || !marker) return;
+
+      const containerRect = scrollContainer.getBoundingClientRect();
+      const markerRect = marker.getBoundingClientRect();
+
+      const markerCenter =
+        markerRect.left -
+        containerRect.left +
+        scrollContainer.scrollLeft +
+        markerRect.width / 2;
+
+      const targetScrollLeft = markerCenter - scrollContainer.clientWidth / 2;
+
+      const maxScrollLeft =
+        scrollContainer.scrollWidth - scrollContainer.clientWidth;
+
+      scrollContainer.scrollTo({
+        left: Math.max(0, Math.min(targetScrollLeft, maxScrollLeft)),
+        behavior: 'smooth',
+      });
+    },
+
     startMapDrag(event) {
       if (event.button !== 0) return;
 
@@ -211,12 +246,13 @@ export default {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  width: 100%;
-  min-width: 0;
-  aspect-ratio: 3 / 2;
+  width: min(100%, calc((100dvh - 220px) * 1.499));
+  height: auto;
+  aspect-ratio: 1535 / 1024;
+  background-size: 100% 100%;
   border: 3px solid #d9c9e9;
   border-radius: 22px;
-  background-size: contain;
+  margin: 0 auto;
   background-repeat: no-repeat;
   background-position: center;
   touch-action: pan-x;
@@ -490,7 +526,7 @@ export default {
   .map-scroll {
     width: 100%;
     height: calc(100dvh - 130px);
-    /* min-height: 300px; */
+    min-height: 300px;
     overflow-x: auto;
     overflow-y: hidden;
     border-radius: 15px;
@@ -500,9 +536,9 @@ export default {
 
   .map {
     position: relative;
-    width: 825px;
-    min-width: 825px;
-    height: 550px;
+    width: 850px;
+    min-width: 850px;
+    height: 567px;
     aspect-ratio: auto;
     border-radius: 15px;
     background-size: 100% 100%;
