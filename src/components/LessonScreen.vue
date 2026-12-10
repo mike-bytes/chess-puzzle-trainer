@@ -8,14 +8,17 @@
     </section>
 
     <!-- Professor Puff's first-lesson introduction -->
-    <section v-if="showTeacherIntro" class="teacher-introduction">
+    <section
+      v-if="showTeacherIntro"
+      class="teacher-introduction"
+    >
       <div class="teacher-area">
         <div class="teacher-character">
           <img
             class="teacher-avatar"
             src="/images/dragons/quick-learner.png"
             alt="Professor Puff"
-          />
+          >
           <span class="teacher-name">Professor Puff</span>
         </div>
 
@@ -35,22 +38,37 @@
       </div>
 
       <div class="introduction-footer">
-        <button class="button button-primary" @click="beginLesson">
+        <button
+          class="button button-primary"
+          @click="beginLesson"
+        >
           Let's begin! →
         </button>
       </div>
     </section>
 
-    <GuidedExample v-else-if="example" :example="example">
+    <GuidedExample
+      v-else-if="example"
+      :example="example"
+    >
       <template #footer-action>
-        <button class="button button-primary" @click="$emit('start')">
+        <button
+          class="button button-primary"
+          @click="$emit('start')"
+        >
           Puzzles →
         </button>
       </template>
     </GuidedExample>
 
-    <section v-else class="lesson-footer">
-      <button class="button button-primary" @click="$emit('start')">
+    <section
+      v-else
+      class="lesson-footer"
+    >
+      <button
+        class="button button-primary"
+        @click="$emit('start')"
+      >
         Puzzles →
       </button>
     </section>
@@ -92,14 +110,14 @@ export default {
     };
   },
 
-  mounted() {
-    this.checkTeacherIntroduction();
-  },
-
   watch: {
     lesson() {
       this.checkTeacherIntroduction();
     },
+  },
+
+  mounted() {
+    this.checkTeacherIntroduction();
   },
 
   methods: {

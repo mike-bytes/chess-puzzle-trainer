@@ -1,91 +1,115 @@
 <template>
   <main class="dragonland">
     <div class="map-container">
-      <div
-        ref="mapScroll"
-        class="map-scroll"
-        :class="{ dragging: isDragging }"
-        @mousedown="startMapDrag"
-        @mousemove="dragMap"
-        @mouseup="stopMapDrag"
-        @mouseleave="stopMapDrag"
-        @wheel="stopAutoScroll"
-        @touchstart="stopAutoScroll"
-        @pointerdown="stopAutoScroll"
-      >
-        <section
-          class="map"
-          :style="{ backgroundImage: `url(${mapImageUrl})` }"
+      <div class="map-viewport">
+        <div
+          ref="mapScroll"
+          class="map-scroll"
+          :class="{ dragging: isDragging }"
+          @mousedown="startMapDrag"
+          @mousemove="dragMap"
+          @mouseup="stopMapDrag"
+          @mouseleave="stopMapDrag"
+          @wheel="stopAutoScroll"
+          @touchstart="stopAutoScroll"
+          @pointerdown="stopAutoScroll"
+          @scroll="updateScrollArrows"
         >
-          <div class="map-overlay" />
-
-          <div
-            v-if="isChristmasMap"
-            class="snowfall"
-            aria-hidden="true"
+          <section
+            class="map"
+            :style="{ backgroundImage: `url(${mapImageUrl})` }"
           >
-            <span
-              v-for="flake in snowflakes"
-              :key="flake.id"
-              class="snowflake"
-              :style="{
-                left: flake.left,
-                animationDuration: flake.duration,
-                animationDelay: flake.delay,
-                fontSize: flake.size,
-                opacity: flake.opacity,
-                '--drift': flake.drift,
-              }"
-            >❄</span>
-          </div>
+            <div class="map-overlay" />
 
-          <button
-            type="button"
-            class="map-theme-toggle"
-            :aria-pressed="isChristmasMap"
-            @click="$emit('christmas-theme-change', !isChristmasMap)"
-          >
-            <span>{{ isChristmasMap ? '☀️' : '❄️' }}</span>
-            {{ isChristmasMap ? 'Original' : 'Christmas time!' }}
-          </button>
-
-          <div class="marker-layer">
-            <button
-              v-for="(lesson, index) in lessons"
-              :key="lesson.id"
-              class="lesson-marker"
-              :class="{
-                completed: lesson.completed,
-                current: lesson.id === selectedId,
-                next:
-                  lesson.unlocked &&
-                  !lesson.completed &&
-                  lesson.id !== selectedId,
-                locked: !lesson.unlocked,
-              }"
-              :style="markerPositions[index]"
-              :disabled="!lesson.unlocked"
-              :aria-label="`${lesson.title}, ${
-                lesson.completed
-                  ? 'completed'
-                  : !lesson.unlocked
-                    ? 'locked'
-                    : 'available'
-              }`"
-              @click="selectLesson(lesson.id, $event)"
+            <div
+              v-if="isChristmasMap"
+              class="snowfall"
+              aria-hidden="true"
             >
-              <span class="marker-icon">
-                <template v-if="lesson.completed">✓</template>
-                <template v-else-if="!lesson.unlocked">🔒</template>
-                <template v-else>{{
-                  chessPieces[index % chessPieces.length]
-                }}</template>
-              </span>
+              <span
+                v-for="flake in snowflakes"
+                :key="flake.id"
+                class="snowflake"
+                :style="{
+                  left: flake.left,
+                  animationDuration: flake.duration,
+                  animationDelay: flake.delay,
+                  fontSize: flake.size,
+                  opacity: flake.opacity,
+                  '--drift': flake.drift,
+                }"
+              >❄</span>
+            </div>
 
-              <span class="marker-title">{{ lesson.title }}</span>
+            <button
+              type="button"
+              class="map-theme-toggle"
+              :aria-pressed="isChristmasMap"
+              @click="$emit('christmas-theme-change', !isChristmasMap)"
+            >
+              <span>{{ isChristmasMap ? '☀️' : '❄️' }}</span>
+              {{ isChristmasMap ? 'Original' : 'Christmas time!' }}
             </button>
-          </div>
-        </section>
+
+            <div class="marker-layer">
+              <button
+                v-for="(lesson, index) in lessons"
+                :key="lesson.id"
+                class="lesson-marker"
+                :class="{
+                  completed: lesson.completed,
+                  current: lesson.id === selectedId,
+                  next:
+                    lesson.unlocked &&
+                    !lesson.completed &&
+                    lesson.id !== selectedId,
+                  locked: !lesson.unlocked,
+                }"
+                :style="markerPositions[index]"
+                :disabled="!lesson.unlocked"
+                :aria-label="`${lesson.title}, ${
+                  lesson.completed
+                    ? 'completed'
+                    : !lesson.unlocked
+                      ? 'locked'
+                      : 'available'
+                }`"
+                @click="selectLesson(lesson.id, $event)"
+              >
+                <span class="marker-icon">
+                  <template v-if="lesson.completed">✓</template>
+                  <template v-else-if="!lesson.unlocked">🔒</template>
+                  <template v-else>{{
+                    chessPieces[index % chessPieces.length]
+                  }}</template>
+                </span>
+
+                <span class="marker-title">{{ lesson.title }}</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Horizontal map navigation arrows -->
+        <button
+          v-if="canScrollLeft"
+          type="button"
+          class="map-scroll-arrow map-scroll-arrow-left"
+          aria-label="Scroll map left"
+          @click="scrollMap(-1)"
+        >
+          ‹
+        </button>
+
+        <button
+          v-if="canScrollRight"
+          type="button"
+          class="map-scroll-arrow map-scroll-arrow-right"
+          aria-label="Scroll map right"
+          @click="scrollMap(1)"
+        >
+          ›
+        </button>
       </div>
 
       <LessonPanel
@@ -113,6 +137,7 @@ import LessonPanel from './LessonPanel.vue';
 
 export default {
   name: 'DragonlandScreen',
+
   components: {
     LessonPanel,
   },
@@ -141,6 +166,8 @@ export default {
       dragStartX: 0,
       scrollStartLeft: 0,
       scrollAnimationFrame: null,
+      canScrollLeft: false,
+      canScrollRight: false,
       chessPieces: DRAGONLAND_CHESS_PIECES,
       markerPositions: DRAGONLAND_MARKER_POSITIONS,
       snowflakes: DRAGONLAND_SNOWFLAKES,
@@ -176,7 +203,11 @@ export default {
   },
 
   mounted() {
+    window.addEventListener('resize', this.updateScrollArrows);
+
     this.$nextTick(() => {
+      this.updateScrollArrows();
+
       if (this.selectedId) {
         this.scrollToLesson(this.selectedId);
       }
@@ -184,12 +215,36 @@ export default {
   },
 
   beforeUnmount() {
+    window.removeEventListener('resize', this.updateScrollArrows);
+
     if (this.scrollAnimationFrame !== null) {
       cancelAnimationFrame(this.scrollAnimationFrame);
     }
   },
 
   methods: {
+    updateScrollArrows() {
+      const container = this.$refs.mapScroll;
+      if (!container) return;
+
+      const maxScrollLeft = container.scrollWidth - container.clientWidth;
+
+      this.canScrollLeft = container.scrollLeft > 2;
+      this.canScrollRight = container.scrollLeft < maxScrollLeft - 2;
+    },
+
+    scrollMap(direction) {
+      const container = this.$refs.mapScroll;
+      if (!container) return;
+
+      this.stopAutoScroll();
+
+      container.scrollBy({
+        left: direction * container.clientWidth * 0.7,
+        behavior: 'smooth',
+      });
+    },
+
     selectLesson(lessonId) {
       this.selectedId = lessonId;
 
@@ -325,6 +380,13 @@ export default {
   min-width: 0;
 }
 
+/* Wrapper keeps arrows positioned relative to the visible map viewport. */
+.map-viewport {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
 .map-scroll {
   width: 100%;
   overflow-x: auto;
@@ -338,6 +400,50 @@ export default {
 
 .map-scroll.dragging {
   cursor: grabbing;
+}
+
+/* Horizontal map navigation arrows */
+.map-scroll-arrow {
+  position: absolute;
+  z-index: 10;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(213 196 229 / 90%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 94%);
+  color: #70538f;
+  font-family: inherit;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgb(65 46 85 / 20%);
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.map-scroll-arrow:hover {
+  background: #eee6f7;
+  transform: scale(1.1);
+}
+
+.map-scroll-arrow:focus-visible {
+  outline: 3px solid #70538f;
+  outline-offset: 3px;
+}
+
+.map-scroll-arrow-left {
+  left: 16px;
+}
+
+.map-scroll-arrow-right {
+  right: 16px;
 }
 
 .map {
@@ -611,6 +717,21 @@ export default {
     font-size: 0.76rem;
   }
 
+  .map-scroll-arrow {
+    bottom: 12px;
+    width: 38px;
+    height: 38px;
+    font-size: 1.7rem;
+  }
+
+  .map-scroll-arrow-left {
+    left: 10px;
+  }
+
+  .map-scroll-arrow-right {
+    right: 10px;
+  }
+
   .marker-title {
     display: block;
   }
@@ -670,6 +791,12 @@ export default {
     min-height: 0;
   }
 
+  .map-viewport {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
   .map-scroll {
     width: 100%;
     height: 100%;
@@ -697,6 +824,10 @@ export default {
     right: 8px;
     padding: 7px 10px;
     font-size: 0.7rem;
+  }
+
+  .map-scroll-arrow {
+    display: none;
   }
 }
 </style>
