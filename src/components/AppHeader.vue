@@ -33,7 +33,7 @@
         </button>
 
         <button
-          v-if="currentScreen === 'dragonland' && profile"
+          v-if="profile"
           class="dragon-profile-button"
           aria-label="Open dragon profile"
           @click="$emit('open-profile')"

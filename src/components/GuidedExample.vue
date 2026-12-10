@@ -43,9 +43,9 @@
         <img
           class="teacher-avatar"
           src="/images/dragons/quick-learner.png"
-          alt="Professor Cinder, your chess teacher"
+          alt="Your chess teacher"
         >
-        <span class="teacher-name">Professor Cinder</span>
+        <span class="teacher-name">Professor Puff</span>
       </div>
 
       <div

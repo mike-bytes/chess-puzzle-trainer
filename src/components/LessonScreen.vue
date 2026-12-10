@@ -7,28 +7,50 @@
       </p>
     </section>
 
-    <GuidedExample
-      v-if="example"
-      :example="example"
-    >
+    <!-- Professor Puff's first-lesson introduction -->
+    <section v-if="showTeacherIntro" class="teacher-introduction">
+      <div class="teacher-area">
+        <div class="teacher-character">
+          <img
+            class="teacher-avatar"
+            src="/images/dragons/quick-learner.png"
+            alt="Professor Puff"
+          />
+          <span class="teacher-name">Professor Puff</span>
+        </div>
+
+        <div class="teacher-speech">
+          <p>
+            Well, hello there, young chess adventurer! I'm Professor Puff, your
+            chess teacher.
+          </p>
+
+          <p>
+            I'll help you discover clever moves, solve tricky puzzles, and learn
+            the secrets of chess.
+          </p>
+
+          <p>Are you ready to begin? Let's make some magic!</p>
+        </div>
+      </div>
+
+      <div class="introduction-footer">
+        <button class="button button-primary" @click="beginLesson">
+          Let's begin! →
+        </button>
+      </div>
+    </section>
+
+    <GuidedExample v-else-if="example" :example="example">
       <template #footer-action>
-        <button
-          class="button button-primary"
-          @click="$emit('start')"
-        >
+        <button class="button button-primary" @click="$emit('start')">
           Puzzles →
         </button>
       </template>
     </GuidedExample>
 
-    <section
-      v-else
-      class="lesson-footer"
-    >
-      <button
-        class="button button-primary"
-        @click="$emit('start')"
-      >
+    <section v-else class="lesson-footer">
+      <button class="button button-primary" @click="$emit('start')">
         Puzzles →
       </button>
     </section>
@@ -37,6 +59,8 @@
 
 <script>
 import GuidedExample from './GuidedExample.vue';
+
+const TEACHER_INTRO_KEY = 'professor-puff-introduction-seen';
 
 export default {
   name: 'LessonScreen',
@@ -61,6 +85,41 @@ export default {
   },
 
   emits: ['start'],
+
+  data() {
+    return {
+      showTeacherIntro: false,
+    };
+  },
+
+  mounted() {
+    this.checkTeacherIntroduction();
+  },
+
+  watch: {
+    lesson() {
+      this.checkTeacherIntroduction();
+    },
+  },
+
+  methods: {
+    checkTeacherIntroduction() {
+      const isFirstLesson = this.lesson.id === 'mate-in-1';
+
+      if (!isFirstLesson) {
+        this.showTeacherIntro = false;
+        return;
+      }
+
+      this.showTeacherIntro =
+        localStorage.getItem(TEACHER_INTRO_KEY) !== 'true';
+    },
+
+    beginLesson() {
+      localStorage.setItem(TEACHER_INTRO_KEY, 'true');
+      this.showTeacherIntro = false;
+    },
+  },
 };
 </script>
 
@@ -93,6 +152,87 @@ export default {
   color: #81788b;
   font-size: 0.85rem;
   line-height: 1.45;
+}
+
+/* Professor Puff introduction */
+.teacher-introduction {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: #fffafc;
+  color: #51465f;
+}
+
+.teacher-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.teacher-character {
+  flex: 0 0 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.teacher-avatar {
+  display: block;
+  width: 360px;
+  height: 360px;
+  object-fit: contain;
+}
+
+.teacher-name {
+  color: #8063a6;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.teacher-speech {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #f3eef9;
+  color: #74618d;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.teacher-speech::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  background: #f3eef9;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.teacher-speech p {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+}
+
+.teacher-speech p:last-child {
+  margin-bottom: 0;
+}
+
+.introduction-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
 }
 
 .lesson-footer {
@@ -134,6 +274,43 @@ export default {
   .lesson-card {
     padding: 10px 11px;
     border-radius: 14px;
+  }
+
+  .teacher-introduction {
+    padding: 12px;
+  }
+
+  .teacher-area {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .teacher-character {
+    flex: 0 0 auto;
+  }
+
+  .teacher-avatar {
+    width: 240px;
+    height: 240px;
+  }
+
+  .teacher-name {
+    font-size: 0.85rem;
+  }
+
+  .teacher-speech {
+    width: 100%;
+    padding: 9px 11px;
+  }
+
+  .teacher-speech::before {
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .teacher-speech p {
+    font-size: 0.78rem;
   }
 
   .button {
