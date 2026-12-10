@@ -1,7 +1,7 @@
 export const DRAGONLAND_CHESS_PIECES = ['♟', '♞', '♝', '♜', '♛'];
 
 export const DRAGONLAND_MARKER_POSITIONS = [
-  { left: '8%', top: '60%' },
+  { left: '8%', top: '29%' },
   { left: '15%', top: '40%' },
   { left: '25%', top: '45%' },
   { left: '33%', top: '49%' },
