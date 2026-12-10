@@ -19,6 +19,16 @@
         >
           <div class="map-overlay" />
 
+          <button
+            type="button"
+            class="map-theme-toggle"
+            :aria-pressed="isChristmasMap"
+            @click="isChristmasMap = !isChristmasMap"
+          >
+            <span>{{ isChristmasMap ? '☀️' : '❄️' }}</span>
+            {{ isChristmasMap ? 'Original' : 'Christmas' }}
+          </button>
+
           <div class="marker-layer">
             <button
               v-for="(lesson, index) in lessons"
@@ -58,10 +68,7 @@
         </section>
       </div>
 
-      <section
-        v-if="selectedLesson"
-        class="lesson-panel"
-      >
+      <section v-if="selectedLesson" class="lesson-panel">
         <div class="lesson-panel-content">
           <span class="panel-icon">
             {{ chessPieces[Math.floor(lessons.indexOf(selectedLesson) / 3)] }}
@@ -103,7 +110,7 @@ export default {
 
   data() {
     return {
-      mapImageUrl: `${import.meta.env.BASE_URL}images/dragonland-map.png`,
+      isChristmasMap: false,
       selectedId: this.currentLessonId,
       isDragging: false,
       dragStartX: 0,
@@ -111,26 +118,34 @@ export default {
       scrollAnimationFrame: null,
       chessPieces: ['♟', '♞', '♝', '♜', '♛'],
       markerPositions: [
-        { left: '11%', top: '70%' },
-        { left: '10%', top: '54%' },
-        { left: '21%', top: '53%' },
-        { left: '30%', top: '49%' },
-        { left: '39%', top: '44%' },
-        { left: '49%', top: '40%' },
-        { left: '62%', top: '37%' },
+        { left: '13%', top: '67%' },
+        { left: '10%', top: '40%' },
+        { left: '25%', top: '53%' },
+        { left: '33%', top: '49%' },
+        { left: '40%', top: '44%' },
+        { left: '51%', top: '30%' },
+        { left: '64%', top: '33%' },
         { left: '74%', top: '40%' },
         { left: '85%', top: '38%' },
-        { left: '94%', top: '48%' },
-        { left: '90%', top: '61%' },
-        { left: '77%', top: '70%' },
-        { left: '65%', top: '70%' },
-        { left: '52%', top: '68%' },
-        { left: '38%', top: '70%' },
+        { left: '89%', top: '58%' },
+        { left: '84%', top: '69%' },
+        { left: '74%', top: '70%' },
+        { left: '63%', top: '70%' },
+        { left: '52%', top: '69%' },
+        { left: '37%', top: '69%' },
       ],
     };
   },
 
   computed: {
+    mapImageUrl() {
+      const imageName = this.isChristmasMap
+        ? 'dragonland-christmas.png'
+        : 'dragonland-map.png';
+
+      return `${import.meta.env.BASE_URL}images/${imageName}`;
+    },
+
     selectedLesson() {
       return (
         this.lessons.find((lesson) => lesson.id === this.selectedId) ?? null
@@ -218,8 +233,13 @@ export default {
     startMapDrag(event) {
       if (event.button !== 0) return;
 
-      // Allow lesson markers to receive normal clicks.
-      if (event.target.closest('.lesson-marker')) return;
+      // Allow lesson markers and the theme toggle to receive normal clicks.
+      if (
+        event.target.closest('.lesson-marker') ||
+        event.target.closest('.map-theme-toggle')
+      ) {
+        return;
+      }
 
       const scrollContainer = this.$refs.mapScroll;
       if (!scrollContainer) return;
@@ -309,6 +329,46 @@ export default {
   pointer-events: none;
 }
 
+.map-theme-toggle {
+  position: absolute;
+  z-index: 5;
+  right: 16px;
+  top: 16px;
+  bottom: auto;
+  left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: 1px solid rgb(213 196 229 / 90%);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 94%);
+  color: #57496c;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgb(65 46 85 / 20%);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+  user-select: none;
+}
+
+.map-theme-toggle:hover {
+  transform: translateY(-2px);
+  background: #fff;
+}
+
+.map-theme-toggle:active {
+  transform: translateY(0);
+}
+
+.map-theme-toggle:focus-visible {
+  outline: 3px solid #70538f;
+  outline-offset: 3px;
+}
+
 .marker-layer {
   position: absolute;
   inset: 0;
@@ -395,23 +455,23 @@ export default {
 .lesson-marker.current .marker-icon {
   width: 44px;
   height: 37px;
-  border-color: rgb(112 75 155 / 22%);
-  background: #e5d2f7;
-  color: #704b9d;
+  border-color: rgb(255 255 255 / 30%);
+  background: #493858;
+  color: #fff8e8;
   font-size: 1.5rem;
   box-shadow:
-    0 7px 0 #8965b2,
+    0 7px 0 #30243b,
     0 9px 10px rgb(65 46 85 / 25%),
-    0 0 0 4px rgb(150 117 195 / 20%);
+    0 0 0 4px rgb(73 56 88 / 25%);
 }
 
 .lesson-marker.locked .marker-icon {
-  border-color: rgb(100 85 115 / 18%);
-  background: #ded7e5;
-  color: #82758e;
+  border-color: rgb(65 58 75 / 30%);
+  background: #77717f;
+  color: #ffffff;
   box-shadow:
-    0 6px 0 #aaa0b5,
-    0 8px 9px rgb(65 46 85 / 18%);
+    0 6px 0 #514b59,
+    0 8px 9px rgb(45 38 55 / 25%);
 }
 
 .lesson-marker:active:not(:disabled) .marker-icon {
@@ -453,12 +513,12 @@ export default {
 }
 
 .lesson-marker.next .marker-icon {
-  border-color: rgb(65 135 119 / 25%);
-  background: #bfe5dc;
-  color: #397d6d;
+  border-color: rgb(255 255 255 / 35%);
+  background: #655477;
+  color: #fff8e8;
   box-shadow:
-    0 6px 0 #79ad9e,
-    0 8px 9px rgb(65 85 75 / 20%);
+    0 6px 0 #c5addf,
+    0 8px 9px rgb(65 46 85 / 25%);
 }
 
 .lesson-marker.locked .marker-title {
@@ -575,6 +635,17 @@ export default {
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-position: center;
+  }
+
+  .map-theme-toggle {
+    position: absolute;
+    z-index: 5;
+    right: 12px;
+    top: 12px;
+    bottom: auto;
+    left: auto;
+    padding: 9px 12px;
+    font-size: 0.76rem;
   }
 
   .marker-title {

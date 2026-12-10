@@ -679,7 +679,7 @@ export default {
 
 .main-content {
   width: 100%;
-  max-width: 932px;
+  max-width: 1400px;
   box-sizing: border-box;
   margin: 0 auto;
   padding: 16px 16px 24px;
