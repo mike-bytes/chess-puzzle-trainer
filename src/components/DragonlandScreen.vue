@@ -1,9 +1,5 @@
 <template>
   <main class="dragonland">
-    <p class="encouragement">
-      Every great dragon starts somewhere! ♡
-    </p>
-
     <div class="map-container">
       <div
         ref="mapScroll"
@@ -13,6 +9,9 @@
         @mousemove="dragMap"
         @mouseup="stopMapDrag"
         @mouseleave="stopMapDrag"
+        @wheel="stopAutoScroll"
+        @touchstart="stopAutoScroll"
+        @pointerdown="stopAutoScroll"
       >
         <section
           class="map"
@@ -82,10 +81,6 @@
         </button>
       </section>
     </div>
-
-    <p class="encouragement scroll-hint">
-      ← Explore the map →
-    </p>
   </main>
 </template>
 
@@ -113,6 +108,7 @@ export default {
       isDragging: false,
       dragStartX: 0,
       scrollStartLeft: 0,
+      scrollAnimationFrame: null,
       chessPieces: ['♟', '♞', '♝', '♜', '♛'],
       markerPositions: [
         { left: '11%', top: '70%' },
@@ -150,6 +146,12 @@ export default {
     },
   },
 
+  beforeUnmount() {
+    if (this.scrollAnimationFrame !== null) {
+      cancelAnimationFrame(this.scrollAnimationFrame);
+    }
+  },
+
   methods: {
     selectLesson(lessonId, event) {
       this.selectedId = lessonId;
@@ -173,10 +175,44 @@ export default {
       const maxScrollLeft =
         scrollContainer.scrollWidth - scrollContainer.clientWidth;
 
-      scrollContainer.scrollTo({
-        left: Math.max(0, Math.min(targetScrollLeft, maxScrollLeft)),
-        behavior: 'smooth',
-      });
+      const destination = Math.max(
+        0,
+        Math.min(targetScrollLeft, maxScrollLeft)
+      );
+
+      if (this.scrollAnimationFrame !== null) {
+        cancelAnimationFrame(this.scrollAnimationFrame);
+      }
+
+      const startPosition = scrollContainer.scrollLeft;
+      const distance = destination - startPosition;
+      const duration = 900;
+      let startTime = null;
+
+      const animateScroll = (timestamp) => {
+        if (startTime === null) {
+          startTime = timestamp;
+        }
+
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Ease-in-out for a gradual start and finish.
+        const easedProgress =
+          progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+        scrollContainer.scrollLeft = startPosition + distance * easedProgress;
+
+        if (progress < 1) {
+          this.scrollAnimationFrame = requestAnimationFrame(animateScroll);
+        } else {
+          this.scrollAnimationFrame = null;
+        }
+      };
+
+      this.scrollAnimationFrame = requestAnimationFrame(animateScroll);
     },
 
     startMapDrag(event) {
@@ -207,6 +243,13 @@ export default {
 
     stopMapDrag() {
       this.isDragging = false;
+    },
+
+    stopAutoScroll() {
+      if (this.scrollAnimationFrame !== null) {
+        cancelAnimationFrame(this.scrollAnimationFrame);
+        this.scrollAnimationFrame = null;
+      }
     },
   },
 };
@@ -425,14 +468,14 @@ export default {
 }
 
 .lesson-panel {
-  position: absolute;
-  z-index: 5;
+  position: fixed;
+  z-index: 10;
   left: 50%;
-  bottom: 10px;
+  bottom: 20px;
   transform: translateX(-50%);
-  width: calc(100% - 32px);
-  max-width: 520px;
-  height: 75px;
+  width: calc(100% - 48px);
+  max-width: 400px;
+  min-height: 75px;
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -510,18 +553,6 @@ export default {
   outline-offset: 3px;
 }
 
-.encouragement {
-  margin: 0;
-  text-align: center;
-  color: #a99bc9;
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.scroll-hint {
-  display: none;
-}
-
 @media (max-width: 650px) {
   .map-scroll {
     width: 100%;
@@ -559,7 +590,7 @@ export default {
 
   .lesson-panel {
     width: calc(100% - 20px);
-    bottom: 10px;
+    margin-top: 10px;
     padding: 10px 12px;
     column-gap: 8px;
   }
@@ -567,10 +598,6 @@ export default {
   .start-button {
     padding: 10px 12px;
     font-size: 0.78rem;
-  }
-
-  .scroll-hint {
-    display: block;
   }
 }
 
