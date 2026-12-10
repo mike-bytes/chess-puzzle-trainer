@@ -1,15 +1,24 @@
 <template>
   <div class="puzzle-screen">
-    <section v-if="loading" class="message-card loading">
+    <section
+      v-if="loading"
+      class="message-card loading"
+    >
       <p>Finding your next puzzle... ♡</p>
     </section>
 
-    <section v-else-if="error" class="message-card error">
+    <section
+      v-else-if="error"
+      class="message-card error"
+    >
       <p class="error-message">
         {{ error }}
       </p>
 
-      <button class="button button-primary" @click="$emit('retry')">
+      <button
+        class="button button-primary"
+        @click="$emit('retry')"
+      >
         Try again
       </button>
     </section>
@@ -65,7 +74,9 @@
 
       <section class="puzzle-card">
         <div class="puzzle-instruction">
-          <p class="section-label">FIND THE BEST MOVE</p>
+          <p class="section-label">
+            FIND THE BEST MOVE
+          </p>
 
           <div class="puzzle-status-row">
             <div
@@ -105,7 +116,10 @@
           <template v-if="completedCount >= puzzlesToComplete">
             <!-- <p class="lesson-complete">Lesson completed! Great work! 🎉</p> -->
 
-            <button class="button button-primary" @click="$emit('back')">
+            <button
+              class="button button-primary"
+              @click="$emit('back')"
+            >
               ← Back to Dragonland
             </button>
           </template>
@@ -113,10 +127,16 @@
       </section>
     </template>
 
-    <section v-else class="message-card">
+    <section
+      v-else
+      class="message-card"
+    >
       <p>No puzzle loaded.</p>
 
-      <button class="button button-primary" @click="$emit('retry')">
+      <button
+        class="button button-primary"
+        @click="$emit('retry')"
+      >
         Load puzzle
       </button>
     </section>
@@ -230,7 +250,7 @@ export default {
 .puzzle-screen {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
   width: 100%;
   max-width: 560px;
@@ -241,7 +261,7 @@ export default {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  gap: 10px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -253,7 +273,7 @@ export default {
   background: #fff;
   border: 1px solid #eee7f3;
   border-radius: 14px;
-  padding: 12px;
+  padding: 8px 10px;
   box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
 }
 
@@ -284,7 +304,7 @@ export default {
 }
 
 .puzzle-card {
-  padding: 10px;
+  padding: 7px;
 }
 
 .lesson-heading {
@@ -308,10 +328,10 @@ export default {
 }
 
 .lesson-description {
-  margin: 5px 0 0;
+  margin: 3px 0 0;
   color: #81788b;
   font-size: 0.75rem;
-  line-height: 1.4;
+  line-height: 1.25;
 }
 
 .lesson-meta {
@@ -341,8 +361,8 @@ export default {
 }
 
 .lesson-progress-track {
-  height: 5px;
-  margin-top: 9px;
+  height: 4px;
+  margin-top: 6px;
   background: #eee8f2;
   border-radius: 10px;
   overflow: hidden;
@@ -356,11 +376,11 @@ export default {
 }
 
 .puzzle-instruction {
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 .section-label {
-  margin: 0 0 2px;
+  margin: 0 0 1px;
   color: #998bad;
   font-size: 0.6rem;
   font-weight: 800;
@@ -372,19 +392,19 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 5px;
+  margin-bottom: 2px;
 }
 
 .status-message {
   flex: 1;
   min-width: 0;
-  min-height: 22px;
+  min-height: 18px;
   margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -413,7 +433,7 @@ export default {
 }
 
 .puzzle-footer {
-  margin-top: 6px;
+  margin-top: 3px;
   text-align: center;
 }
 
@@ -474,12 +494,12 @@ export default {
 
 @media (max-width: 650px) {
   .top-cards {
-    gap: 8px;
+    gap: 5px;
   }
 
   .theme-card,
   .puzzle-card {
-    padding: 9px;
+    padding: 7px;
   }
 
   .lesson-heading h2 {
@@ -490,8 +510,12 @@ export default {
     font-size: 0.68rem;
   }
 
+  .lesson-progress-track {
+    margin-top: 5px;
+  }
+
   .puzzle-instruction {
-    margin-top: 3px;
+    margin-top: 0;
   }
 
   .board-container {
@@ -501,16 +525,16 @@ export default {
 
 @media (max-width: 380px) {
   .puzzle-screen {
-    gap: 5px;
+    gap: 4px;
   }
 
   .top-cards {
-    gap: 6px;
+    gap: 4px;
   }
 
   .theme-card,
   .puzzle-card {
-    padding: 7px;
+    padding: 6px;
     border-radius: 11px;
   }
 
@@ -523,7 +547,7 @@ export default {
   }
 
   .puzzle-instruction {
-    margin-top: 2px;
+    margin-top: 0;
   }
 
   .status-message {
