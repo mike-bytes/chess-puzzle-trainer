@@ -23,7 +23,7 @@
             type="button"
             class="map-theme-toggle"
             :aria-pressed="isChristmasMap"
-            @click="isChristmasMap = !isChristmasMap"
+            @click="$emit('christmas-theme-change', !isChristmasMap)"
           >
             <span>{{ isChristmasMap ? '☀️' : '❄️' }}</span>
             {{ isChristmasMap ? 'Original' : 'Christmas' }}
@@ -109,13 +109,16 @@ export default {
       type: String,
       default: null,
     },
+    isChristmasMap: {
+      type: Boolean,
+      default: false,
+    },
   },
 
-  emits: ['select-lesson'],
+  emits: ['select-lesson', 'christmas-theme-change'],
 
   data() {
     return {
-      isChristmasMap: false,
       selectedId: this.currentLessonId,
       isDragging: false,
       dragStartX: 0,

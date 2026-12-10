@@ -4,6 +4,8 @@
       v-if="currentScreen !== 'dragon-introduction'"
       :current-screen="currentScreen"
       :profile="dragonProfileState"
+      :music-enabled="musicEnabled"
+      @toggle-music="toggleMusic"
       @back="handleBack"
       @open-profile="openDragonProfile"
     />
@@ -18,6 +20,8 @@
         v-if="currentScreen === 'dragonland'"
         :lessons="lessonNavigationItems"
         :current-lesson-id="nextAvailableLessonId"
+        :is-christmas-map="isChristmasTheme"
+        @christmas-theme-change="handleChristmasThemeChange"
         @select-lesson="handleLessonSelection"
       />
 
@@ -139,6 +143,10 @@ export default {
       progressVersion: 0,
       puzzleRatingState: null,
       companionState: 'curious',
+      musicEnabled: false,
+      isChristmasTheme: false,
+      musicTrackIndex: 0,
+      musicAudio: null,
       dragonProfileState: {
         name: null,
         hatched: false,
@@ -219,6 +227,9 @@ export default {
   },
 
   created() {
+    this.musicAudio = markRaw(new Audio());
+    this.musicAudio.addEventListener('ended', this.handleMusicEnded);
+
     this.session = markRaw(new PuzzleSessionService());
     this.lessonProgress = markRaw(new LessonProgressService());
     this.dragonProfile = markRaw(new DragonProfileService());
@@ -270,9 +281,66 @@ export default {
 
   beforeUnmount() {
     this.companion.destroy();
+
+    if (this.musicAudio) {
+      this.musicAudio.pause();
+      this.musicAudio.removeEventListener('ended', this.handleMusicEnded);
+    }
   },
 
   methods: {
+    getMusicTracks() {
+      return this.isChristmasTheme
+        ? ['holiday-dragons1.mp3', 'holiday-dragons2.mp3']
+        : ['little-dragons1.mp3', 'little-dragons2.mp3'];
+    },
+
+    setMusicTrack(index, shouldPlay = true) {
+      const tracks = this.getMusicTracks();
+
+      this.musicTrackIndex = index;
+      this.musicAudio.src = `${import.meta.env.BASE_URL}audio/${tracks[index]}`;
+      this.musicAudio.load();
+
+      if (shouldPlay) {
+        this.musicAudio.play().catch((error) => {
+          console.warn('Music playback failed:', error);
+          this.musicEnabled = false;
+        });
+      }
+    },
+
+    toggleMusic() {
+      if (this.musicEnabled) {
+        this.musicEnabled = false;
+        this.musicAudio.pause();
+        return;
+      }
+
+      this.musicEnabled = true;
+
+      if (!this.musicAudio.src) {
+        this.setMusicTrack(0);
+      } else {
+        this.musicAudio.play().catch((error) => {
+          console.warn('Music playback failed:', error);
+          this.musicEnabled = false;
+        });
+      }
+    },
+
+    handleMusicEnded() {
+      if (!this.musicEnabled) return;
+
+      const nextIndex = (this.musicTrackIndex + 1) % 2;
+      this.setMusicTrack(nextIndex);
+    },
+
+    handleChristmasThemeChange(isChristmas) {
+      this.isChristmasTheme = isChristmas;
+      this.setMusicTrack(0, this.musicEnabled);
+    },
+
     saveNavigationState() {
       this.navigation.save({
         currentScreen: this.currentScreen,

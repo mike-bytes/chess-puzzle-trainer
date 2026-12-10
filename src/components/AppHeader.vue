@@ -21,21 +21,30 @@
         </div>
       </div>
 
-      <button
-        v-if="currentScreen === 'dragonland' && profile"
-        class="dragon-profile-button"
-        aria-label="Open dragon profile"
-        @click="$emit('open-profile')"
-      >
-        <img
-          :src="currentStage.image"
-          :alt="`${currentStage.name} dragon`"
+      <div class="header-right">
+        <button
+          class="music-button"
+          :class="{ 'is-playing': musicEnabled }"
+          :aria-label="musicEnabled ? 'Turn music off' : 'Turn music on'"
+          :aria-pressed="musicEnabled"
+          @click="$emit('toggle-music')"
         >
-        <span class="dragon-profile-info">
-          <strong>{{ profile.name || 'My Little Dragon' }}</strong>
-          <small>{{ currentStage.name }} · 🍪 {{ profile.snacks }}</small>
-        </span>
-      </button>
+          ♫
+        </button>
+
+        <button
+          v-if="currentScreen === 'dragonland' && profile"
+          class="dragon-profile-button"
+          @click="$emit('open-profile')"
+          aria-label="Open dragon profile"
+        >
+          <img :src="currentStage.image" :alt="`${currentStage.name} dragon`" />
+          <span class="dragon-profile-info">
+            <strong>{{ profile.name || 'My Little Dragon' }}</strong>
+            <small>{{ currentStage.name }} · 🍪 {{ profile.snacks }}</small>
+          </span>
+        </button>
+      </div>
     </div>
   </header>
 </template>
@@ -55,9 +64,13 @@ export default {
       type: Object,
       default: null,
     },
+    musicEnabled: {
+      type: Boolean,
+      default: false,
+    },
   },
 
-  emits: ['back', 'open-profile'],
+  emits: ['back', 'open-profile', 'toggle-music'],
 
   computed: {
     currentStage() {
@@ -137,6 +150,13 @@ export default {
   line-height: 1.2;
 }
 
+.header-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .header-back-button {
   flex-shrink: 0;
   padding: 5px 13px;
@@ -153,6 +173,39 @@ export default {
 
 .header-back-button:hover {
   background: rgb(255 255 255 / 25%);
+}
+
+.music-button {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 15%);
+  color: white;
+  font-family: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.music-button:hover {
+  background: rgb(255 255 255 / 25%);
+}
+
+.music-button:not(.is-playing)::after {
+  content: '';
+  position: absolute;
+  width: 25px;
+  height: 2px;
+  background: white;
+  border-radius: 2px;
+  transform: rotate(-45deg);
 }
 
 .dragon-profile-button {
@@ -203,6 +256,7 @@ export default {
 }
 
 .header-back-button:focus-visible,
+.music-button:focus-visible,
 .dragon-profile-button:focus-visible {
   outline: 2px solid white;
   outline-offset: 3px;
@@ -225,6 +279,15 @@ export default {
   .header-back-button {
     padding: 5px 9px;
     font-size: 0.68rem;
+  }
+
+  .header-right {
+    gap: 6px;
+  }
+
+  .music-button {
+    width: 32px;
+    height: 32px;
   }
 
   .dragon-profile-button {
