@@ -1,24 +1,15 @@
 <template>
   <div class="puzzle-screen">
-    <section
-      v-if="loading"
-      class="message-card loading"
-    >
+    <section v-if="loading" class="message-card loading">
       <p>Finding your next puzzle... ♡</p>
     </section>
 
-    <section
-      v-else-if="error"
-      class="message-card error"
-    >
+    <section v-else-if="error" class="message-card error">
       <p class="error-message">
         {{ error }}
       </p>
 
-      <button
-        class="button button-primary"
-        @click="$emit('retry')"
-      >
+      <button class="button button-primary" @click="$emit('retry')">
         Try again
       </button>
     </section>
@@ -35,9 +26,7 @@
 
       <section class="puzzle-card">
         <div class="puzzle-instruction">
-          <p class="section-label">
-            FIND THE BEST MOVE
-          </p>
+          <p class="section-label">FIND THE BEST MOVE</p>
 
           <div class="puzzle-status-row">
             <div
@@ -77,10 +66,7 @@
           <template v-if="completedCount >= puzzlesToComplete">
             <!-- <p class="lesson-complete">Lesson completed! Great work! 🎉</p> -->
 
-            <button
-              class="button button-primary"
-              @click="$emit('back')"
-            >
+            <button class="button button-primary" @click="$emit('back')">
               ← Back to Dragonland
             </button>
           </template>
@@ -103,10 +89,7 @@
         </div>
 
         <div class="lesson-meta">
-          <span
-            v-if="completedCount >= puzzlesToComplete"
-            class="lesson-badge"
-          >
+          <span v-if="completedCount >= puzzlesToComplete" class="lesson-badge">
             Completed
           </span>
 
@@ -126,16 +109,10 @@
       </div>
     </button>
 
-    <section
-      v-else
-      class="message-card"
-    >
+    <section v-else class="message-card">
       <p>No puzzle loaded.</p>
 
-      <button
-        class="button button-primary"
-        @click="$emit('retry')"
-      >
+      <button class="button button-primary" @click="$emit('retry')">
         Load puzzle
       </button>
     </section>
@@ -252,6 +229,8 @@ export default {
   gap: 8px;
   min-width: 0;
   width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
 }
 
 .top-cards {
