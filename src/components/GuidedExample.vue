@@ -51,9 +51,9 @@
 
       <SpeechBubble
         class="teacher-speech"
-        :background="isComplete ? '#edf4e9' : '#f3eef9'"
-        :color="isComplete ? '#58764f' : '#74618d'"
-        outline="#8bc9c3"
+        background="#edf4e9"
+        color="#58764f"
+        outline="#8faf8b"
         placement="left"
         paragraph-gap="4px"
       >
@@ -290,7 +290,7 @@ export default {
 }
 
 .teacher-name {
-  color: #8063a6;
+  color: #58764f;
   font-size: 0.75rem;
   font-weight: 800;
   text-align: center;
@@ -312,7 +312,7 @@ export default {
 
 .teacher-speech :deep(.speech-bubble-content h4) {
   margin: 0;
-  color: #58764f;
+  color: #8063a6;
 }
 
 .move-number {

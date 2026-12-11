@@ -36,9 +36,9 @@
 
         <SpeechBubble
           class="teacher-speech"
-          background="#f3eef9"
+          background="#edf4e9"
           color="#74618d"
-          outline="#8bc9c3"
+          outline="#8faf8b"
           placement="left"
           paragraph-gap="12px"
         >
