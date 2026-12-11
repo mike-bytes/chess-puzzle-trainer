@@ -1,3 +1,4 @@
+
 <template>
   <section class="guided-example">
     <ChessBoard
@@ -48,9 +49,13 @@
         <span class="teacher-name">Professor Puff</span>
       </div>
 
-      <div
+      <SpeechBubble
         class="teacher-speech"
-        :class="{ 'teacher-speech-conclusion': isComplete }"
+        :background="isComplete ? '#edf4e9' : '#f3eef9'"
+        :color="isComplete ? '#58764f' : '#74618d'"
+        outline="#8bc9c3"
+        placement="left"
+        paragraph-gap="4px"
       >
         <template v-if="isComplete">
           <h4>Well done!</h4>
@@ -68,7 +73,7 @@
           Study the position and identify the tactical idea. Let’s see what you
           can discover!
         </p>
-      </div>
+      </SpeechBubble>
     </div>
   </section>
 </template>
@@ -76,12 +81,14 @@
 <script>
 import { Chess } from 'chess.js';
 import ChessBoard from './ChessBoard.vue';
+import SpeechBubble from './SpeechBubble.vue';
 
 export default {
   name: 'GuidedExample',
 
   components: {
     ChessBoard,
+    SpeechBubble,
   },
 
   props: {
@@ -291,47 +298,21 @@ export default {
 }
 
 .teacher-speech {
-  position: relative;
   flex: 1;
   min-width: 0;
-  box-sizing: border-box;
   padding: 8px 10px;
   border-radius: 12px;
-  background: #f3eef9;
-  color: #74618d;
-  text-align: left;
   line-height: 1.35;
 }
 
-/* Speech bubble points toward the dragon */
-.teacher-speech::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: -5px;
-  width: 10px;
-  height: 10px;
-  background: #f3eef9;
-  transform: translateY(-50%) rotate(45deg);
-}
-
-.teacher-speech p {
-  margin: 4px 0 0;
+.teacher-speech :deep(.speech-bubble-content p) {
+  margin-top: 4px;
   font-size: 1rem;
 }
 
-.teacher-speech h4 {
+.teacher-speech :deep(.speech-bubble-content h4) {
   margin: 0;
   color: #58764f;
-}
-
-.teacher-speech-conclusion {
-  background: #edf4e9;
-  color: #58764f;
-}
-
-.teacher-speech-conclusion::before {
-  background: #edf4e9;
 }
 
 .move-number {
@@ -385,7 +366,7 @@ export default {
     line-height: 1.3;
   }
 
-  .teacher-speech p {
+  .teacher-speech :deep(.speech-bubble-content p) {
     font-size: 0.9rem;
   }
 }
@@ -408,7 +389,7 @@ export default {
     padding: 6px 7px;
   }
 
-  .teacher-speech p {
+  .teacher-speech :deep(.speech-bubble-content p) {
     font-size: 0.8rem;
   }
 }

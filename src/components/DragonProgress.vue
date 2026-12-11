@@ -1,3 +1,4 @@
+
 <template>
   <button
     type="button"
@@ -24,13 +25,16 @@
       </div>
 
       <div class="dragon-message-column">
-        <p
+        <SpeechBubble
           class="companion-message"
-          :class="`message-${displayedCompanionState}`"
+          :background="messageBackground"
+          :color="messageColor"
+          outline="#d8cce5"
+          placement="left"
           aria-live="polite"
         >
           {{ companionMessage }}
-        </p>
+        </SpeechBubble>
       </div>
 
       <div class="dragon-details-column">
@@ -61,9 +65,14 @@ import {
   COMPANION_MESSAGES,
   COMPANION_MESSAGE_DURATION,
 } from '../constants/dragonProfile';
+import SpeechBubble from './SpeechBubble.vue';
 
 export default {
   name: 'DragonProgress',
+
+  components: {
+    SpeechBubble,
+  },
 
   props: {
     profile: {
@@ -108,6 +117,28 @@ export default {
       return (
         stageMessages[this.displayedCompanionState] ?? stageMessages.curious
       );
+    },
+
+    messageBackground() {
+      const backgrounds = {
+        happy: '#f0f6eb',
+        confused: '#fcf0f3',
+        celebrating: '#f5effb',
+        'level-up': '#f5effb',
+      };
+
+      return backgrounds[this.displayedCompanionState] ?? '#ffffff';
+    },
+
+    messageColor() {
+      const colors = {
+        happy: '#68845f',
+        confused: '#b45e75',
+        celebrating: '#80669e',
+        'level-up': '#80669e',
+      };
+
+      return colors[this.displayedCompanionState] ?? '#74618d';
     },
   },
 
@@ -159,11 +190,9 @@ export default {
   width: 100%;
   box-sizing: border-box;
   margin: 0 auto;
-  border: 1px solid #e8dff0;
-  padding: 12px 16px;
+  border: 0;
   border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
+  background: none;
   color: inherit;
   font-family: inherit;
   text-align: left;
@@ -269,47 +298,13 @@ export default {
 }
 
 .companion-message {
-  position: relative;
   width: 100%;
-  box-sizing: border-box;
-  margin: 0;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #f3eef9;
-  color: #74618d;
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.4;
-  text-align: left;
   overflow-wrap: anywhere;
-}
-
-.companion-message::before {
-  content: '';
-  position: absolute;
-  left: -5px;
-  bottom: 12px;
-  width: 10px;
-  height: 10px;
-  background: inherit;
-  transform: rotate(45deg);
-  border-radius: 2px;
-}
-
-.message-happy {
-  background: #f0f6eb;
-  color: #68845f;
-}
-
-.message-confused {
-  background: #fcf0f3;
-  color: #b45e75;
-}
-
-.message-celebrating,
-.message-level-up {
-  background: #f5effb;
-  color: #80669e;
 }
 
 .dragon-details-column {
@@ -363,7 +358,7 @@ export default {
 
 @media (max-width: 480px) {
   .dragon-progress {
-    padding: 9px 10px;
+    /* padding: 9px 10px; */
     border-radius: 12px;
   }
 

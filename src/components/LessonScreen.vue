@@ -1,3 +1,4 @@
+
 <template>
   <section class="lesson-screen">
     <LessonCard
@@ -33,7 +34,14 @@
           <span class="teacher-name">Professor Puff</span>
         </div>
 
-        <div class="teacher-speech">
+        <SpeechBubble
+          class="teacher-speech"
+          background="#f3eef9"
+          color="#74618d"
+          outline="#8bc9c3"
+          placement="left"
+          paragraph-gap="12px"
+        >
           <p>
             Well, hello there, young chess adventurer! I'm Professor Puff, your
             chess teacher.
@@ -45,7 +53,7 @@
           </p>
 
           <p>Are you ready to begin? Let's make some magic!</p>
-        </div>
+        </SpeechBubble>
       </div>
 
       <div class="introduction-footer">
@@ -89,6 +97,7 @@
 <script>
 import GuidedExample from './GuidedExample.vue';
 import LessonCard from './LessonCard.vue';
+import SpeechBubble from './SpeechBubble.vue';
 
 const TEACHER_INTRO_KEY = 'professor-puff-introduction-seen';
 
@@ -98,6 +107,7 @@ export default {
   components: {
     GuidedExample,
     LessonCard,
+    SpeechBubble,
   },
 
   props: {
@@ -161,7 +171,7 @@ export default {
   gap: 5px;
 }
 
-/* Restore the original lesson heading and card styling. */
+/* Lesson heading and card styling */
 .lesson-screen :deep(.lesson-card) {
   width: 100%;
   max-width: 560px;
@@ -227,36 +237,13 @@ export default {
 }
 
 .teacher-speech {
-  position: relative;
   flex: 1;
   min-width: 0;
-  box-sizing: border-box;
   padding: 12px 16px;
-  border-radius: 14px;
-  background: #f3eef9;
-  color: #74618d;
-  text-align: left;
-  line-height: 1.5;
 }
 
-.teacher-speech::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: -6px;
-  width: 12px;
-  height: 12px;
-  background: #f3eef9;
-  transform: translateY(-50%) rotate(45deg);
-}
-
-.teacher-speech p {
-  margin: 0 0 12px;
+.teacher-speech :deep(p) {
   font-size: 0.85rem;
-}
-
-.teacher-speech p:last-child {
-  margin-bottom: 0;
 }
 
 .introduction-footer {
@@ -337,13 +324,7 @@ export default {
     padding: 9px 11px;
   }
 
-  .teacher-speech::before {
-    top: -6px;
-    left: 50%;
-    transform: translateX(-50%) rotate(45deg);
-  }
-
-  .teacher-speech p {
+  .teacher-speech :deep(.speech-bubble-content p) {
     font-size: 0.78rem;
   }
 
