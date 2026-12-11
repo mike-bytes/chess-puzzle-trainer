@@ -1,3 +1,4 @@
+
 <template>
   <div class="puzzle-screen">
     <section
@@ -24,44 +25,62 @@
     </section>
 
     <template v-else-if="puzzle">
-      <button
+      <LessonCard
         v-if="lesson"
-        type="button"
-        class="theme-card"
-        aria-label="Return to lesson tutorial"
-        @click="$emit('return-to-tutorial')"
+        max-width="560px"
+        margin="0 auto"
+        padding="8px 10px"
+        border-radius="14px"
+        background="#fff"
+        border="1px solid #eee7f3"
+        shadow="none"
       >
-        <div class="lesson-heading">
-          <div class="lesson-title-group">
-            <h2>{{ lesson.title }} ✨</h2>
-            <p class="lesson-description">
-              {{ lesson.description }}
-            </p>
+        <div class="lesson-card-actions">
+          <!-- Lesson information: display only -->
+          <div class="theme-card">
+            <div class="lesson-heading">
+              <div class="lesson-title-group">
+                <h2>{{ lesson.title }} ✨</h2>
+              </div>
+
+              <div class="lesson-meta">
+                <span
+                  v-if="completedCount >= puzzlesToComplete"
+                  class="lesson-badge"
+                >
+                  Completed
+                </span>
+
+                <span class="puzzle-count">
+                  {{ completedCount }} / {{ puzzlesToComplete }}
+                </span>
+              </div>
+            </div>
+
+            <div class="lesson-progress-track">
+              <div
+                class="lesson-progress-fill"
+                :style="{
+                  width: `${puzzlesToComplete > 0
+                    ? (completedCount / puzzlesToComplete) * 100
+                    : 0}%`,
+                }"
+              />
+            </div>
           </div>
 
-          <div class="lesson-meta">
-            <span
-              v-if="completedCount >= puzzlesToComplete"
-              class="lesson-badge"
-            >
-              Completed
-            </span>
-
-            <span class="puzzle-count">
-              {{ completedCount }} / {{ puzzlesToComplete }}
-            </span>
-          </div>
+          <!-- Only this button navigates to the tutorial -->
+          <button
+            type="button"
+            class="lesson-info-button"
+            aria-label="Return to lesson tutorial"
+            title="Return to lesson tutorial"
+            @click="$emit('return-to-tutorial')"
+          >
+            <span aria-hidden="true">➜</span>
+          </button>
         </div>
-
-        <div class="lesson-progress-track">
-          <div
-            class="lesson-progress-fill"
-            :style="{
-              width: `${(completedCount / puzzlesToComplete) * 100}%`,
-            }"
-          />
-        </div>
-      </button>
+      </LessonCard>
 
       <div class="top-cards">
         <DragonProgress
@@ -114,8 +133,6 @@
           </button>
 
           <template v-if="completedCount >= puzzlesToComplete">
-            <!-- <p class="lesson-complete">Lesson completed! Great work! 🎉</p> -->
-
             <button
               class="button button-primary"
               @click="$emit('back')"
@@ -146,6 +163,7 @@
 <script>
 import ChessBoard from './ChessBoard.vue';
 import DragonProgress from './DragonProgress.vue';
+import LessonCard from './LessonCard.vue';
 
 export default {
   name: 'PuzzleScreen',
@@ -153,6 +171,7 @@ export default {
   components: {
     ChessBoard,
     DragonProgress,
+    LessonCard,
   },
 
   props: {
@@ -265,7 +284,56 @@ export default {
   min-width: 0;
 }
 
-.theme-card,
+/* Lesson card actions */
+.lesson-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.theme-card {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.lesson-info-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #f3eff8;
+  color: #806b9c;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.lesson-info-button:hover {
+  background: #e8e0f1;
+  transform: scale(1.05);
+}
+
+.lesson-info-button:focus-visible {
+  outline: 3px solid #9383b5;
+  outline-offset: 3px;
+}
+
 .puzzle-card,
 .message-card {
   min-width: 0;
@@ -275,32 +343,6 @@ export default {
   border-radius: 14px;
   padding: 8px 10px;
   box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
-}
-
-.theme-card {
-  display: block;
-  width: 100%;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: none;
-  transition:
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
-}
-
-.theme-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-}
-
-.theme-card:hover h2 {
-  color: #806b9c;
-}
-
-.theme-card:focus-visible {
-  outline: 3px solid #9383b5;
-  outline-offset: 4px;
 }
 
 .puzzle-card {
@@ -375,6 +417,7 @@ export default {
   transition: width 0.3s ease;
 }
 
+/* Puzzle area */
 .puzzle-instruction {
   margin-top: 0;
 }
@@ -444,6 +487,7 @@ export default {
   font-weight: 800;
 }
 
+/* Buttons */
 .button {
   padding: 8px 16px;
   border: none;
@@ -475,6 +519,7 @@ export default {
   outline-offset: 3px;
 }
 
+/* Message cards */
 .message-card {
   text-align: center;
   font-size: 0.9rem;
@@ -492,14 +537,10 @@ export default {
   margin: 0 0 10px;
 }
 
+/* Responsive */
 @media (max-width: 650px) {
   .top-cards {
     gap: 5px;
-  }
-
-  .theme-card,
-  .puzzle-card {
-    padding: 7px;
   }
 
   .lesson-heading h2 {
@@ -532,7 +573,6 @@ export default {
     gap: 4px;
   }
 
-  .theme-card,
   .puzzle-card {
     padding: 6px;
     border-radius: 11px;
@@ -544,6 +584,11 @@ export default {
 
   .lesson-description {
     font-size: 0.64rem;
+  }
+
+  .lesson-info-button {
+    width: 29px;
+    height: 29px;
   }
 
   .puzzle-instruction {

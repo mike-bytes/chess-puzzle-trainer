@@ -1,5 +1,5 @@
 <template>
-  <section class="dragon-profile">
+  <section class="dragon-screen">
     <header class="profile-header">
       <div class="dragon-avatar-wrapper">
         <img
@@ -406,7 +406,7 @@ export default {
 </script>
 
 <style scoped>
-.dragon-profile {
+.dragon-screen {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -860,7 +860,7 @@ input:focus-visible {
 }
 
 @media (max-width: 480px) {
-  .dragon-profile {
+  .dragon-screen {
     gap: 12px;
   }
 

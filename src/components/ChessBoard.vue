@@ -488,6 +488,8 @@ export default {
   height: 100%;
   right: 0;
   left: auto;
+  top: 0;
+  transform: translateY(-16px);
 }
 
 .board-container :deep(.cg-wrap coords.files) {

@@ -1,11 +1,22 @@
 <template>
-  <section class="lesson-overview">
-    <section class="lesson-card">
-      <h2>{{ lesson.title }} ✨</h2>
-      <p class="lesson-description">
-        {{ lesson.description }}
-      </p>
-    </section>
+  <section class="lesson-screen">
+    <LessonCard
+      width="100%"
+      max-width="560px"
+      margin="0 auto"
+      padding="12px 15px"
+      border-radius="16px"
+      background="#fff"
+      border="1px solid #eee7f3"
+      shadow="0 3px 12px rgb(91 72 117 / 6%)"
+    >
+      <template #default>
+        <h2>{{ lesson.title }} ✨</h2>
+        <p class="lesson-description">
+          {{ lesson.description }}
+        </p>
+      </template>
+    </LessonCard>
 
     <!-- Professor Puff's first-lesson introduction -->
     <section
@@ -77,6 +88,7 @@
 
 <script>
 import GuidedExample from './GuidedExample.vue';
+import LessonCard from './LessonCard.vue';
 
 const TEACHER_INTRO_KEY = 'professor-puff-introduction-seen';
 
@@ -85,6 +97,7 @@ export default {
 
   components: {
     GuidedExample,
+    LessonCard,
   },
 
   props: {
@@ -142,13 +155,14 @@ export default {
 </script>
 
 <style scoped>
-.lesson-overview {
+.lesson-screen {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.lesson-card {
+/* Restore the original lesson heading and card styling. */
+.lesson-screen :deep(.lesson-card) {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
@@ -159,17 +173,15 @@ export default {
   box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
 }
 
-.lesson-card h2 {
+.lesson-screen :deep(.lesson-card h2) {
   margin: 0;
   font-size: 1rem;
-  line-height: 1.3;
 }
 
 .lesson-description {
   margin: 4px 0 0;
   color: #81788b;
   font-size: 0.85rem;
-  line-height: 1.45;
 }
 
 /* Professor Puff introduction */
@@ -289,9 +301,13 @@ export default {
 }
 
 @media (max-width: 480px) {
-  .lesson-card {
+  .lesson-screen :deep(.lesson-card) {
     padding: 10px 11px;
     border-radius: 14px;
+  }
+
+  .lesson-description {
+    font-size: 0.72rem;
   }
 
   .teacher-introduction {
