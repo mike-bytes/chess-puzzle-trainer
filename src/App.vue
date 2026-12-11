@@ -145,7 +145,7 @@ export default {
       puzzleRatingState: null,
       companionState: 'curious',
       musicEnabled: false,
-      isChristmasTheme: false,
+      isChristmasTheme: localStorage.getItem('isChristmasTheme') === 'true',
       dragonProfileState: {
         name: null,
         hatched: false,
@@ -300,6 +300,7 @@ export default {
 
     handleChristmasThemeChange(isChristmas) {
       this.isChristmasTheme = isChristmas;
+      localStorage.setItem('isChristmasTheme', isChristmas);
       this.music.setTheme(isChristmas, this.musicEnabled);
     },
 

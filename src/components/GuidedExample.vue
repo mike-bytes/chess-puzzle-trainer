@@ -17,9 +17,21 @@
           ◀
         </button>
 
-        <button v-if="!isComplete" type="button" @click="nextMove">▶</button>
+        <button
+          v-if="!isComplete"
+          type="button"
+          @click="nextMove"
+        >
+          ▶
+        </button>
 
-        <button v-else type="button" @click="resetExample">Reset</button>
+        <button
+          v-else
+          type="button"
+          @click="resetExample"
+        >
+          Reset
+        </button>
       </div>
 
       <slot name="footer-action" />
@@ -32,7 +44,7 @@
           class="teacher-avatar"
           src="/images/dragons/quick-learner.png"
           alt="Your chess teacher"
-        />
+        >
         <span class="teacher-name">Professor Puff</span>
       </div>
 

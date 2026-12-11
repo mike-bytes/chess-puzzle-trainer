@@ -1,6 +1,49 @@
 <template>
   <main class="dragonland">
-    <div class="map-container">
+    <div
+      v-if="loading"
+      class="map-loading"
+    >
+      <div class="loading-overlay">
+        <div class="circular-progress">
+          <svg
+            class="progress-circle"
+            viewBox="0 0 100 100"
+          >
+            <circle
+              class="progress-circle-bg"
+              cx="50"
+              cy="50"
+              r="40"
+              stroke="#e2d1f3"
+              stroke-width="8"
+              fill="none"
+            />
+            <circle
+              class="progress-circle-fill"
+              cx="50"
+              cy="50"
+              r="40"
+              stroke="#70538f"
+              stroke-width="8"
+              fill="none"
+              :style="{ strokeDasharray: '251.2', strokeDashoffset: progressOffset }"
+            />
+          </svg>
+          <div class="progress-text">
+            {{ loadProgress }}%
+          </div>
+        </div>
+        <p class="loading-text">
+          {{ loadingText }}
+        </p>
+      </div>
+    </div>
+
+    <div
+      v-if="!loading"
+      class="map-container"
+    >
       <div class="map-viewport">
         <div
           ref="mapScroll"
@@ -45,7 +88,7 @@
               type="button"
               class="map-theme-toggle"
               :aria-pressed="isChristmasMap"
-              @click="$emit('christmas-theme-change', !isChristmasMap)"
+              @click="handleThemeToggle"
             >
               <span>{{ isChristmasMap ? '☀️' : '❄️' }}</span>
               {{ isChristmasMap ? 'Original' : 'Christmas time!' }}
@@ -171,6 +214,9 @@ export default {
       chessPieces: DRAGONLAND_CHESS_PIECES,
       markerPositions: DRAGONLAND_MARKER_POSITIONS,
       snowflakes: DRAGONLAND_SNOWFLAKES,
+      loading: true,
+      loadProgress: 0,
+      loadedImages: {},
     };
   },
 
@@ -181,6 +227,29 @@ export default {
         : DRAGONLAND_MAP_IMAGES.original;
 
       return `${import.meta.env.BASE_URL}images/maps/${imageName}`;
+    },
+
+    currentMapImageName() {
+      return this.isChristmasMap
+        ? DRAGONLAND_MAP_IMAGES.christmas
+        : DRAGONLAND_MAP_IMAGES.original;
+    },
+
+    otherMapImageName() {
+      return this.isChristmasMap
+        ? DRAGONLAND_MAP_IMAGES.original
+        : DRAGONLAND_MAP_IMAGES.christmas;
+    },
+
+    loadingText() {
+      return this.isChristmasMap
+        ? 'Loading Christmas map...'
+        : 'Loading Dragonland map...';
+    },
+
+    progressOffset() {
+      const circumference = 2 * Math.PI * 40;
+      return circumference - (this.loadProgress / 100) * circumference;
     },
 
     selectedLesson() {
@@ -200,10 +269,17 @@ export default {
         });
       }
     },
+
+    isChristmasMap(newValue) {
+      // When the theme changes via prop, preload the other map in the background.
+      this.preloadImage(this.otherMapImageName);
+    },
   },
 
   mounted() {
     window.addEventListener('resize', this.updateScrollArrows);
+
+    this.loadCurrentMap();
 
     this.$nextTick(() => {
       this.updateScrollArrows();
@@ -361,6 +437,60 @@ export default {
         this.scrollAnimationFrame = null;
       }
     },
+
+    loadCurrentMap() {
+      this.loading = true;
+      this.loadProgress = 0;
+
+      this.preloadImage(this.currentMapImageName).then(() => {
+        this.loading = false;
+        // Preload the other map in the background after the current one is ready.
+        this.preloadImage(this.otherMapImageName);
+      });
+    },
+
+    preloadImage(imageName) {
+      const url = `${import.meta.env.BASE_URL}images/maps/${imageName}`;
+
+      // If already loaded, resolve immediately.
+      if (this.loadedImages[imageName]) {
+        return Promise.resolve();
+      }
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          this.loadedImages[imageName] = true;
+          this.loadProgress = 100;
+          resolve();
+        };
+        img.onerror = () => {
+          this.loadedImages[imageName] = true;
+          this.loadProgress = 100;
+          resolve();
+        };
+        img.src = url;
+      });
+    },
+
+    async handleThemeToggle() {
+      const targetImageName = this.otherMapImageName;
+
+      // If the target map is already loaded, switch immediately.
+      if (this.loadedImages[targetImageName]) {
+        this.$emit('christmas-theme-change', !this.isChristmasMap);
+        return;
+      }
+
+      // Otherwise, show loading and wait for the target map to load.
+      this.loading = true;
+      this.loadProgress = 0;
+
+      await this.preloadImage(targetImageName);
+
+      this.loading = false;
+      this.$emit('christmas-theme-change', !this.isChristmasMap);
+    },
   },
 };
 </script>
@@ -438,82 +568,137 @@ export default {
   outline-offset: 3px;
 }
 
-.map-scroll-arrow-left {
-  left: 16px;
-}
+  .map-scroll-arrow-left {
+    left: 16px;
+  }
 
-.map-scroll-arrow-right {
-  right: 16px;
-}
+  .map-scroll-arrow-right {
+    right: 16px;
+  }
 
-.map {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  width: min(100%, calc((100dvh - 220px) * 1.499));
-  height: auto;
-  aspect-ratio: 1535 / 1024;
-  background-size: 100% 100%;
-  border: 3px solid #d9c9e9;
-  border-radius: 22px;
-  margin: 0 auto;
-  background-repeat: no-repeat;
-  background-position: center;
-  touch-action: pan-x;
-}
+  .map-loading {
+    position: relative;
+    width: 100%;
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #faf7fc;
+  }
 
-.map-overlay {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: rgb(250 247 252 / 8%);
-  pointer-events: none;
-}
+  .loading-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
 
-.map-theme-toggle {
-  position: absolute;
-  z-index: 5;
-  right: 16px;
-  top: 16px;
-  bottom: auto;
-  left: auto;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 15px;
-  border: 1px solid rgb(213 196 229 / 90%);
-  border-radius: 22px;
-  background: rgb(255 255 255 / 94%);
-  color: #57496c;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
-  box-shadow: 0 3px 10px rgb(65 46 85 / 20%);
-  cursor: pointer;
-  transition:
-    transform 0.2s ease,
-    background 0.2s ease;
-  user-select: none;
-}
+  .circular-progress {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
-.map-theme-toggle:hover {
-  transform: translateY(-2px);
-  background: #fff;
-}
+  .progress-circle {
+    transform: rotate(-90deg);
+  }
 
-.map-theme-toggle:active {
-  transform: translateY(0);
-}
+  .progress-circle-bg {
+    stroke: #e2d1f3;
+  }
 
-.map-theme-toggle:focus-visible {
-  outline: 3px solid #70538f;
-  outline-offset: 3px;
-}
+  .progress-circle-fill {
+    stroke: #70538f;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.3s ease;
+  }
 
-.marker-layer {
-  position: absolute;
-  inset: 0;
-}
+  .progress-text {
+    position: absolute;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #70538f;
+  }
+
+  .loading-text {
+    margin: 0;
+    color: #57496c;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .map {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: min(100%, calc((100dvh - 220px) * 1.499));
+    height: auto;
+    aspect-ratio: 1535 / 1024;
+    background-size: 100% 100%;
+    border: 3px solid #d9c9e9;
+    border-radius: 22px;
+    margin: 0 auto;
+    background-repeat: no-repeat;
+    background-position: center;
+    touch-action: pan-x;
+  }
+
+  .map-overlay {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: rgb(250 247 252 / 8%);
+    pointer-events: none;
+  }
+
+  .map-theme-toggle {
+    position: absolute;
+    z-index: 5;
+    right: 16px;
+    top: 16px;
+    bottom: auto;
+    left: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border: 1px solid rgb(213 196 229 / 90%);
+    border-radius: 22px;
+    background: rgb(255 255 255 / 94%);
+    color: #57496c;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgb(65 46 85 / 20%);
+    cursor: pointer;
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease;
+    user-select: none;
+  }
+
+  .map-theme-toggle:hover {
+    transform: translateY(-2px);
+    background: #fff;
+  }
+
+  .map-theme-toggle:active {
+    transform: translateY(0);
+  }
+
+  .map-theme-toggle:focus-visible {
+    outline: 3px solid #70538f;
+    outline-offset: 3px;
+  }
+
+  .marker-layer {
+    position: absolute;
+    inset: 0;
+  }
 
 .lesson-marker {
   position: absolute;
