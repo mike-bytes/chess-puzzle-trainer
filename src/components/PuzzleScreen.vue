@@ -15,7 +15,6 @@
       <p class="error-message">
         {{ error }}
       </p>
-
       <button
         class="button button-primary"
         @click="$emit('retry')"
@@ -25,63 +24,6 @@
     </section>
 
     <template v-else-if="puzzle">
-      <LessonCard
-        v-if="lesson"
-        max-width="560px"
-        margin="0 auto"
-        padding="8px 10px"
-        border-radius="14px"
-        background="#fff"
-        border="1px solid #eee7f3"
-        shadow="none"
-      >
-        <div class="lesson-card-actions">
-          <!-- Lesson information: display only -->
-          <div class="theme-card">
-            <div class="lesson-heading">
-              <div class="lesson-title-group">
-                <h2>{{ lesson.title }} ✨</h2>
-              </div>
-
-              <div class="lesson-meta">
-                <span
-                  v-if="completedCount >= puzzlesToComplete"
-                  class="lesson-badge"
-                >
-                  Completed
-                </span>
-
-                <span class="puzzle-count">
-                  {{ completedCount }} / {{ puzzlesToComplete }}
-                </span>
-              </div>
-            </div>
-
-            <div class="lesson-progress-track">
-              <div
-                class="lesson-progress-fill"
-                :style="{
-                  width: `${puzzlesToComplete > 0
-                    ? (completedCount / puzzlesToComplete) * 100
-                    : 0}%`,
-                }"
-              />
-            </div>
-          </div>
-
-          <!-- Only this button navigates to the tutorial -->
-          <button
-            type="button"
-            class="lesson-info-button"
-            aria-label="Return to lesson tutorial"
-            title="Return to lesson tutorial"
-            @click="$emit('return-to-tutorial')"
-          >
-            <span aria-hidden="true">➜</span>
-          </button>
-        </div>
-      </LessonCard>
-
       <div class="top-cards">
         <DragonProgress
           v-if="dragonProfile"
@@ -122,26 +64,76 @@
             @opponent-move-complete="$emit('opponent-move-complete')"
           />
         </div>
-
-        <div class="puzzle-footer">
-          <button
-            v-if="puzzleCompleted && completedCount < puzzlesToComplete"
-            class="button button-primary"
-            @click="$emit('next-puzzle')"
-          >
-            Next puzzle →
-          </button>
-
-          <template v-if="completedCount >= puzzlesToComplete">
-            <button
-              class="button button-primary"
-              @click="$emit('back')"
-            >
-              ← Back to Dragonland
-            </button>
-          </template>
-        </div>
       </section>
+
+      <!-- Lesson card or completion action -->
+      <div class="bottom-action">
+        <LessonCard
+          v-if="lesson && completedCount < puzzlesToComplete"
+          max-width="560px"
+          margin="0 auto"
+          padding="8px 10px"
+          border-radius="14px"
+          background="#fff"
+          border="1px solid #eee7f3"
+          shadow="none"
+        >
+          <div class="lesson-card-actions">
+            <div class="theme-card">
+              <div class="lesson-heading">
+                <div class="lesson-title-group">
+                  <h2>{{ lesson.title }} ✨</h2>
+                </div>
+
+                <div class="lesson-meta">
+                  <span class="puzzle-count">
+                    {{ completedCount }} / {{ puzzlesToComplete }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="lesson-progress-track">
+                <div
+                  class="lesson-progress-fill"
+                  :style="{
+                    width: `${puzzlesToComplete > 0
+                      ? (completedCount / puzzlesToComplete) * 100
+                      : 0}%`,
+                  }"
+                />
+              </div>
+            </div>
+
+            <button
+              v-if="puzzleCompleted"
+              type="button"
+              class="button button-primary next-puzzle-button"
+              @click="$emit('next-puzzle')"
+            >
+              Next puzzle →
+            </button>
+
+            <button
+              v-else
+              type="button"
+              class="lesson-info-button"
+              aria-label="Return to lesson tutorial"
+              title="Return to lesson tutorial"
+              @click="$emit('return-to-tutorial')"
+            >
+              <span aria-hidden="true">Lesson</span>
+            </button>
+          </div>
+        </LessonCard>
+
+        <button
+          v-else-if="completedCount >= puzzlesToComplete"
+          class="button button-primary dragonland-button"
+          @click="$emit('back')"
+        >
+          ← Back to Dragonland
+        </button>
+      </div>
     </template>
 
     <section
@@ -149,7 +141,6 @@
       class="message-card"
     >
       <p>No puzzle loaded.</p>
-
       <button
         class="button button-primary"
         @click="$emit('retry')"
@@ -284,7 +275,7 @@ export default {
   min-width: 0;
 }
 
-/* Lesson card actions */
+/* Lesson card */
 .lesson-card-actions {
   display: flex;
   align-items: center;
@@ -305,23 +296,34 @@ export default {
 }
 
 .lesson-info-button {
-  display: flex;
+  display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: #f3eff8;
-  color: #806b9c;
-  font-size: 1.1rem;
-  font-weight: 700;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid #ded4eb;
+  border-radius: 20px;
+  background: #f7f3fa;
+  color: #74618d;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
+  transition: all 0.2s ease;
+}
+
+.lesson-info-button:hover {
+  background: #eee7f5;
+  border-color: #cbbddd;
+  transform: translateY(-1px);
+}
+
+.lesson-info-button:focus-visible {
+  outline: 3px solid #9383b5;
+  outline-offset: 3px;
 }
 
 .lesson-info-button:hover {
@@ -332,21 +334,6 @@ export default {
 .lesson-info-button:focus-visible {
   outline: 3px solid #9383b5;
   outline-offset: 3px;
-}
-
-.puzzle-card,
-.message-card {
-  min-width: 0;
-  box-sizing: border-box;
-  background: #fff;
-  border: 1px solid #eee7f3;
-  border-radius: 14px;
-  padding: 8px 10px;
-  box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
-}
-
-.puzzle-card {
-  padding: 7px;
 }
 
 .lesson-heading {
@@ -369,30 +356,12 @@ export default {
   overflow-wrap: anywhere;
 }
 
-.lesson-description {
-  margin: 3px 0 0;
-  color: #81788b;
-  font-size: 0.75rem;
-  line-height: 1.25;
-}
-
 .lesson-meta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   flex-shrink: 0;
   gap: 5px;
-}
-
-.lesson-badge {
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 20px;
-  background: #edf4e9;
-  color: #68845f;
-  font-size: 0.65rem;
-  font-weight: 800;
-  white-space: nowrap;
 }
 
 .puzzle-count {
@@ -418,6 +387,22 @@ export default {
 }
 
 /* Puzzle area */
+.puzzle-card,
+.message-card {
+  min-width: 0;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #eee7f3;
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: 0 3px 12px rgb(91 72 117 / 6%);
+}
+
+.puzzle-card {
+  padding: 7px;
+}
+
+/* Puzzle instructions */
 .puzzle-instruction {
   margin-top: 0;
 }
@@ -475,16 +460,25 @@ export default {
   overflow: hidden;
 }
 
-.puzzle-footer {
-  margin-top: 3px;
-  text-align: center;
+/* Bottom lesson card / completion action */
+.bottom-action {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
 }
 
-.lesson-complete {
-  margin: 4px 0 8px;
-  color: #68845f;
-  font-size: 0.85rem;
-  font-weight: 800;
+.bottom-action :deep(.lesson-card) {
+  width: 100%;
+}
+
+.next-puzzle-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.dragonland-button {
+  margin: 0 auto;
 }
 
 /* Buttons */
@@ -547,10 +541,6 @@ export default {
     font-size: 0.88rem;
   }
 
-  .lesson-description {
-    font-size: 0.68rem;
-  }
-
   .lesson-progress-track {
     margin-top: 5px;
   }
@@ -580,10 +570,6 @@ export default {
 
   .lesson-heading h2 {
     font-size: 0.8rem;
-  }
-
-  .lesson-description {
-    font-size: 0.64rem;
   }
 
   .lesson-info-button {

@@ -31,7 +31,7 @@
           type="button"
           @click="resetExample"
         >
-          Reset
+          Replay
         </button>
       </div>
 
