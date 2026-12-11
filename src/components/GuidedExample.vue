@@ -17,21 +17,9 @@
           ◀
         </button>
 
-        <button
-          v-if="!isComplete"
-          type="button"
-          @click="nextMove"
-        >
-          ▶
-        </button>
+        <button v-if="!isComplete" type="button" @click="nextMove">▶</button>
 
-        <button
-          v-else
-          type="button"
-          @click="resetExample"
-        >
-          Reset
-        </button>
+        <button v-else type="button" @click="resetExample">Reset</button>
       </div>
 
       <slot name="footer-action" />
@@ -44,7 +32,7 @@
           class="teacher-avatar"
           src="/images/dragons/quick-learner.png"
           alt="Your chess teacher"
-        >
+        />
         <span class="teacher-name">Professor Puff</span>
       </div>
 
@@ -192,28 +180,28 @@ export default {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 5px;
   box-sizing: border-box;
-  border-radius: 16px;
+  border-radius: 14px;
   background: #fffafc;
   color: #51465f;
 }
 
 .example-header {
   text-align: center;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .example-header h3 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 
 .example-progress {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin: 14px 0 10px;
+  margin: 8px 0 6px;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -225,21 +213,21 @@ export default {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 4px;
-  margin-bottom: 4px;
+  gap: 6px;
+  margin-top: 2px;
+  margin-bottom: 2px;
 }
 
 .example-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  font-size: 0.85rem;
+  gap: 6px;
+  font-size: 0.82rem;
 }
 
 .example-controls button,
 :slotted(.button) {
-  padding: 10px 18px;
+  padding: 7px 13px;
   border: none;
   border-radius: 20px;
   background: #a58bc4;
@@ -262,9 +250,9 @@ export default {
 .teacher-area {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  margin: 14px auto 0;
+  margin: 6px auto 0;
 }
 
 .teacher-character {
@@ -284,7 +272,7 @@ export default {
 
 .teacher-name {
   color: #8063a6;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-weight: 800;
   text-align: center;
   white-space: nowrap;
@@ -295,12 +283,12 @@ export default {
   flex: 1;
   min-width: 0;
   box-sizing: border-box;
-  padding: 12px 16px;
-  border-radius: 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
   background: #f3eef9;
   color: #74618d;
   text-align: left;
-  line-height: 1.5;
+  line-height: 1.35;
 }
 
 /* Speech bubble points toward the dragon */
@@ -308,16 +296,16 @@ export default {
   content: '';
   position: absolute;
   top: 50%;
-  left: -6px;
-  width: 12px;
-  height: 12px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
   background: #f3eef9;
   transform: translateY(-50%) rotate(45deg);
 }
 
 .teacher-speech p {
-  margin: 5px 0 0;
-  font-size: 0.85rem;
+  margin: 4px 0 0;
+  font-size: 1rem;
 }
 
 .teacher-speech h4 {
@@ -341,16 +329,29 @@ export default {
 
 @media (max-width: 480px) {
   .guided-example {
-    padding: 12px;
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .example-footer {
+    gap: 5px;
+    margin-top: 1px;
+    margin-bottom: 1px;
+  }
+
+  .example-controls {
+    gap: 5px;
   }
 
   .example-controls button,
   :slotted(.button) {
-    padding: 9px 14px;
+    padding: 6px 11px;
+    font-size: 0.76rem;
   }
 
   .teacher-area {
-    gap: 8px;
+    gap: 6px;
+    margin-top: 4px;
   }
 
   .teacher-character {
@@ -363,15 +364,40 @@ export default {
   }
 
   .teacher-name {
-    font-size: 0.72rem;
+    font-size: 0.65rem;
   }
 
   .teacher-speech {
-    padding: 9px 11px;
+    padding: 7px 8px;
+    border-radius: 10px;
+    line-height: 1.3;
   }
 
   .teacher-speech p {
-    font-size: 0.78rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .teacher-character {
+    flex-basis: 62px;
+  }
+
+  .teacher-avatar {
+    width: 62px;
+    height: 62px;
+  }
+
+  .teacher-name {
+    font-size: 0.6rem;
+  }
+
+  .teacher-speech {
+    padding: 6px 7px;
+  }
+
+  .teacher-speech p {
+    font-size: 0.8rem;
   }
 }
 </style>
