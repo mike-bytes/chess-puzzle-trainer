@@ -33,7 +33,7 @@
         @start="startSelectedLesson"
       />
 
-      <DragonScreen
+      <ProfileScreen
         v-if="currentScreen === 'dragon-profile'"
         :profile="dragonProfileState"
         :overall-rating="puzzleRatingState?.overall"
@@ -93,7 +93,7 @@ import { markRaw } from 'vue';
 
 import AppHeader from './components/AppHeader.vue';
 import DragonIntroduction from './components/DragonIntroduction.vue';
-import DragonScreen from './components/DragonScreen.vue';
+import ProfileScreen from './components/ProfileScreen.vue';
 import LessonScreen from './components/LessonScreen.vue';
 import PuzzleScreen from './components/PuzzleScreen.vue';
 import DragonlandScreen from './components/DragonlandScreen.vue';
@@ -116,7 +116,7 @@ export default {
   components: {
     AppHeader,
     DragonIntroduction,
-    DragonScreen,
+    ProfileScreen,
     LessonScreen,
     PuzzleScreen,
     DragonlandScreen,

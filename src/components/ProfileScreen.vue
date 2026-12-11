@@ -1,5 +1,5 @@
 <template>
-  <section class="dragon-screen">
+  <section class="profile-screen">
     <header class="profile-header">
       <div class="dragon-avatar-wrapper">
         <img
@@ -269,7 +269,7 @@ import { THEME_TITLES } from '../constants/puzzleThemes.js';
 const baseUrl = import.meta.env.BASE_URL;
 
 export default {
-  name: 'DragonScreen',
+  name: 'ProfileScreen',
 
   props: {
     profile: {
@@ -406,7 +406,7 @@ export default {
 </script>
 
 <style scoped>
-.dragon-screen {
+.profile-screen {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -860,7 +860,7 @@ input:focus-visible {
 }
 
 @media (max-width: 480px) {
-  .dragon-screen {
+  .profile-screen {
     gap: 12px;
   }
 
