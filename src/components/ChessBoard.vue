@@ -1,4 +1,5 @@
-﻿<template>
+﻿
+<template>
   <div
     class="board-container"
     :class="`board-${boardTheme}`"
@@ -116,6 +117,7 @@ export default {
           },
         });
         this.updateDestinations();
+        this.updateCheckHighlight();
       }
     },
     orientation: function (newOrientation) {
@@ -162,8 +164,6 @@ export default {
                   beforeFen,
                 };
 
-                // Keep the pawn visually on the promotion square.
-                // The overlay prevents further board interaction.
                 return;
               }
 
@@ -179,6 +179,8 @@ export default {
 
                 const color = this.chessGame.turn() === 'w' ? 'white' : 'black';
                 this.chessgroundInstance.set({ movable: { color } });
+
+                this.updateCheckHighlight();
 
                 this.$emit('fen-changed', this.chessGame.fen());
                 this.$emit('move-made', {
@@ -202,6 +204,7 @@ export default {
       });
 
       this.updateDestinations();
+      this.updateCheckHighlight();
     }
   },
   beforeUnmount: function () {
@@ -221,6 +224,32 @@ export default {
     }
   },
   methods: {
+    updateCheckHighlight() {
+      if (!this.chessGame || !this.chessgroundInstance) return;
+
+      let checkSquare = null;
+
+      if (this.chessGame.isCheck()) {
+        const kingColor = this.chessGame.turn();
+        const board = this.chessGame.board();
+
+        for (let rank = 0; rank < 8; rank += 1) {
+          for (let file = 0; file < 8; file += 1) {
+            const piece = board[rank][file];
+
+            if (piece?.type === 'k' && piece.color === kingColor) {
+              checkSquare = `${'abcdefgh'[file]}${8 - rank}`;
+              break;
+            }
+          }
+
+          if (checkSquare) break;
+        }
+      }
+
+      this.chessgroundInstance.set({ check: checkSquare });
+    },
+
     completePromotion(promotion) {
       if (!this.pendingPromotion) return;
 
@@ -238,6 +267,7 @@ export default {
           this.chessGame.load(this.revertFen);
           this.chessgroundInstance.set({ fen: this.revertFen });
           this.updateDestinations();
+          this.updateCheckHighlight();
           return;
         }
 
@@ -250,6 +280,8 @@ export default {
           turnColor: color,
           movable: { color },
         });
+
+        this.updateCheckHighlight();
 
         this.$emit('fen-changed', this.chessGame.fen());
         this.$emit('move-made', {
@@ -266,6 +298,7 @@ export default {
         this.chessGame.load(this.revertFen);
         this.chessgroundInstance.set({ fen: this.revertFen });
         this.updateDestinations();
+        this.updateCheckHighlight();
       }
     },
 
@@ -285,6 +318,7 @@ export default {
       });
 
       this.updateDestinations();
+      this.updateCheckHighlight();
     },
 
     updateDestinations() {
@@ -307,6 +341,7 @@ export default {
 
       this.chessgroundInstance.set({ movable: { dests } });
     },
+
     resetPosition(fen) {
       this.chessGame.load(fen);
       this.previousFen = this.chessGame.fen();
@@ -323,8 +358,10 @@ export default {
         });
 
         this.updateDestinations();
+        this.updateCheckHighlight();
       }
     },
+
     rejectIncorrectMove() {
       if (!this.chessgroundInstance || !this.chessGame) return;
 
@@ -364,13 +401,16 @@ export default {
         });
 
         this.updateDestinations();
+        this.updateCheckHighlight();
         this.$emit('fen-changed', revertFen);
       }, 400 + duration);
     },
+
     lockInput() {
       if (!this.chessgroundInstance) return;
       this.chessgroundInstance.set({ movable: { color: undefined } });
     },
+
     playOpponentMove(uci, restoreInput = true) {
       if (!this.chessgroundInstance || !this.chessGame) {
         this.$emit('opponent-move-failed', uci);
@@ -410,6 +450,8 @@ export default {
         fen: this.chessGame.fen(),
         turnColor: playerColor,
       });
+
+      this.updateCheckHighlight();
 
       this.$emit('fen-changed', this.chessGame.fen());
 
