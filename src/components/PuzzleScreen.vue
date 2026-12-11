@@ -121,7 +121,7 @@
               title="Return to lesson tutorial"
               @click="$emit('return-to-tutorial')"
             >
-              <span aria-hidden="true">Lesson</span>
+              <span aria-hidden="true">Lesson  <span class="lesson-arrow">→</span></span>
             </button>
           </div>
         </LessonCard>
@@ -318,22 +318,10 @@ export default {
 .lesson-info-button:hover {
   background: #eee7f5;
   border-color: #cbbddd;
-  transform: translateY(-1px);
 }
 
-.lesson-info-button:focus-visible {
-  outline: 3px solid #9383b5;
-  outline-offset: 3px;
-}
-
-.lesson-info-button:hover {
-  background: #e8e0f1;
-  transform: scale(1.05);
-}
-
-.lesson-info-button:focus-visible {
-  outline: 3px solid #9383b5;
-  outline-offset: 3px;
+.lesson-arrow {
+  font-size: 1rem;
 }
 
 .lesson-heading {
@@ -541,6 +529,12 @@ export default {
     font-size: 0.88rem;
   }
 
+  .lesson-info-button {
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 0.75rem;
+  }
+
   .lesson-progress-track {
     margin-top: 5px;
   }
@@ -573,8 +567,15 @@ export default {
   }
 
   .lesson-info-button {
-    width: 29px;
-    height: 29px;
+    min-height: 30px;
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 0.72rem;
+    border-radius: 16px;
+  }
+
+  .lesson-arrow {
+    font-size: 0.9rem;
   }
 
   .puzzle-instruction {
