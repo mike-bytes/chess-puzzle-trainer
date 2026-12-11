@@ -18,10 +18,6 @@
             :alt="`${currentStage.name} dragon`"
           >
         </div>
-
-        <h2 class="dragon-name">
-          {{ profile.name || 'Your Little Dragon' }}
-        </h2>
       </div>
 
       <div class="dragon-message-column">
@@ -320,7 +316,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 88px;
+  width: 75px;
   aspect-ratio: 1;
   flex-shrink: 0;
   border-radius: 50%;
@@ -415,8 +411,8 @@ export default {
   }
 
   .dragon-avatar-wrapper {
-    width: 85px;
-    height: 85px;
+    width: 80px;
+    height: 80px;
   }
 
   .dragon-name {
@@ -429,7 +425,7 @@ export default {
 
   .companion-message {
     padding: 6px 6px;
-    font-size: 1rem;
+    font-size: 0.9rem;
   }
 
   .snack-progress-ring {
