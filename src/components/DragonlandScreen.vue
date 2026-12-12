@@ -1,7 +1,7 @@
 
 <template>
   <main class="dragonland-screen">
-    <MapLoading
+    <ImageLoading
       v-if="loading"
       :message="loadingText"
     />
@@ -69,7 +69,7 @@ import {
 
 import DragonlandMap from './DragonlandMap.vue';
 import LessonCard from './LessonCard.vue';
-import MapLoading from './MapLoading.vue';
+import ImageLoading from './ImageLoading.vue';
 
 export default {
   name: 'DragonlandScreen',
@@ -77,7 +77,7 @@ export default {
   components: {
     DragonlandMap,
     LessonCard,
-    MapLoading,
+    ImageLoading,
   },
 
   props: {

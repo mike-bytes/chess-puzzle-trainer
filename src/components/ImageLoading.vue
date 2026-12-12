@@ -1,6 +1,6 @@
 
 <template>
-  <div class="map-loading">
+  <div class="image-loading">
     <div class="loading-overlay">
       <div
         class="loading-spinner"
@@ -19,7 +19,7 @@
 
 <script>
 export default {
-  name: 'MapLoading',
+  name: 'ImageLoading',
 
   props: {
     message: {
@@ -31,7 +31,7 @@ export default {
 </script>
 
 <style scoped>
-.map-loading {
+.image-loading {
   position: relative;
   width: 100%;
   min-height: 400px;

@@ -265,8 +265,7 @@
 
 <script>
 import { THEME_TITLES } from '../constants/puzzleThemes.js';
-
-const baseUrl = import.meta.env.BASE_URL;
+import { DRAGON_EVOLUTION_STAGES } from '../constants/dragonProfile.js';
 
 export default {
   name: 'ProfileScreen',
@@ -309,40 +308,7 @@ export default {
     },
 
     evolutionStages() {
-      const stages = [
-        {
-          name: 'Hatchling',
-          snacks: 0,
-          image: `${baseUrl}images/dragons/hatchling.png`,
-        },
-        {
-          name: 'Curious',
-          snacks: 75,
-          image: `${baseUrl}images/dragons/curious.png`,
-        },
-        {
-          name: 'Quick Learner',
-          snacks: 200,
-          image: `${baseUrl}images/dragons/quick-learner.png`,
-        },
-        {
-          name: 'Clever Thinker',
-          snacks: 400,
-          image: `${baseUrl}images/dragons/clever-thinker.png`,
-        },
-        {
-          name: 'Rising Star',
-          snacks: 700,
-          image: `${baseUrl}images/dragons/rising-star.png`,
-        },
-        {
-          name: 'Chess Champion',
-          snacks: 1000,
-          image: `${baseUrl}images/dragons/chess-champion.png`,
-        },
-      ];
-
-      return stages.map((stage, index) => ({
+      return DRAGON_EVOLUTION_STAGES.map((stage, index) => ({
         ...stage,
         index,
         reached: this.profile.snacks >= stage.snacks,
@@ -367,13 +333,15 @@ export default {
 
     selectedStage() {
       return (
-        this.evolutionStages[this.selectedStageIndex] ?? this.evolutionStages[0]
+        DRAGON_EVOLUTION_STAGES[this.selectedStageIndex] ??
+        DRAGON_EVOLUTION_STAGES[0]
       );
     },
 
     progressionStage() {
       return (
-        this.evolutionStages[this.profile.levelIndex] ?? this.evolutionStages[0]
+        DRAGON_EVOLUTION_STAGES[this.profile.levelIndex] ??
+        DRAGON_EVOLUTION_STAGES[0]
       );
     },
   },

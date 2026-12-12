@@ -19,16 +19,20 @@
       </template>
     </LessonCard>
 
-    <!-- Professor Puff's first-lesson introduction -->
+    <ImageLoading
+      v-if="loadingTeacherIntro"
+      message="Professor Puff is getting ready..."
+    />
+
     <section
-      v-if="showTeacherIntro"
+      v-else-if="showTeacherIntro"
       class="teacher-introduction"
     >
       <div class="teacher-area">
         <div class="teacher-character">
           <img
             class="teacher-avatar"
-            src="/images/dragons/quick-learner.png"
+            :src="TEACHER_IMAGE"
             alt="Professor Puff"
           >
           <span class="teacher-name">Professor Puff</span>
@@ -97,9 +101,10 @@
 <script>
 import GuidedExample from './GuidedExample.vue';
 import LessonCard from './LessonCard.vue';
+import ImageLoading from './ImageLoading.vue';
 import SpeechBubble from './SpeechBubble.vue';
 
-const TEACHER_INTRO_KEY = 'professor-puff-introduction-seen';
+import {TEACHER_INTRO_KEY, TEACHER_IMAGE} from '@/constants/teacher.js';
 
 export default {
   name: 'LessonScreen',
@@ -107,6 +112,7 @@ export default {
   components: {
     GuidedExample,
     LessonCard,
+    ImageLoading,
     SpeechBubble,
   },
 
@@ -130,6 +136,9 @@ export default {
   data() {
     return {
       showTeacherIntro: false,
+      loadingTeacherIntro: false,
+      teacherIntroLoadId: 0,
+      TEACHER_IMAGE,
     };
   },
 
@@ -143,17 +152,55 @@ export default {
     this.checkTeacherIntroduction();
   },
 
+  beforeUnmount() {
+    // Invalidate any image-loading callback still pending.
+    this.teacherIntroLoadId += 1;
+  },
+
   methods: {
     checkTeacherIntroduction() {
+      // Invalidate any previous image-loading attempt.
+      this.teacherIntroLoadId += 1;
+      const loadId = this.teacherIntroLoadId;
+
+      this.loadingTeacherIntro = false;
+      this.showTeacherIntro = false;
+
       const isFirstLesson = this.lesson.id === 'mate-in-1';
 
       if (!isFirstLesson) {
-        this.showTeacherIntro = false;
         return;
       }
 
-      this.showTeacherIntro =
-        localStorage.getItem(TEACHER_INTRO_KEY) !== 'true';
+      const hasSeenIntroduction =
+        localStorage.getItem(TEACHER_INTRO_KEY) === 'true';
+
+      if (hasSeenIntroduction) {
+        return;
+      }
+
+      this.loadingTeacherIntro = true;
+
+      const image = new Image();
+
+      const finishLoading = () => {
+        // Ignore callbacks from an outdated lesson or component.
+        if (loadId !== this.teacherIntroLoadId) {
+          return;
+        }
+
+        this.loadingTeacherIntro = false;
+        this.showTeacherIntro = true;
+      };
+
+      image.onload = finishLoading;
+      image.onerror = finishLoading;
+      image.src = TEACHER_IMAGE;
+
+      // Handle images already available in the browser cache.
+      if (image.complete) {
+        finishLoading();
+      }
     },
 
     beginLesson() {
@@ -171,7 +218,6 @@ export default {
   gap: 5px;
 }
 
-/* Lesson heading and card styling */
 .lesson-screen :deep(.lesson-card) {
   width: 100%;
   max-width: 560px;
@@ -194,7 +240,11 @@ export default {
   font-size: 0.85rem;
 }
 
-/* Professor Puff introduction */
+.lesson-screen :deep(.image-loading) {
+  min-height: 300px;
+  border-radius: 16px;
+}
+
 .teacher-introduction {
   width: 100%;
   max-width: 560px;
@@ -295,6 +345,10 @@ export default {
 
   .lesson-description {
     font-size: 0.72rem;
+  }
+
+  .lesson-screen :deep(.image-loading) {
+    min-height: 250px;
   }
 
   .teacher-introduction {

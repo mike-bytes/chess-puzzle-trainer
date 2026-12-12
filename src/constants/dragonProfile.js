@@ -13,32 +13,32 @@ export const DRAGON_EVOLUTION_STAGES = [
   {
     name: 'Hatchling',
     snacks: 0,
-    image: `${baseUrl}images/dragons/hatchling.png`,
+    image: `${baseUrl}images/dragons/hatchling.webp`,
   },
   {
     name: 'Curious',
     snacks: 75,
-    image: `${baseUrl}images/dragons/curious.png`,
+    image: `${baseUrl}images/dragons/curious.webp`,
   },
   {
     name: 'Quick Learner',
     snacks: 200,
-    image: `${baseUrl}images/dragons/quick-learner.png`,
+    image: `${baseUrl}images/dragons/quick-learner.webp`,
   },
   {
     name: 'Clever Thinker',
     snacks: 400,
-    image: `${baseUrl}images/dragons/clever-thinker.png`,
+    image: `${baseUrl}images/dragons/clever-thinker.webp`,
   },
   {
     name: 'Rising Star',
     snacks: 700,
-    image: `${baseUrl}images/dragons/rising-star.png`,
+    image: `${baseUrl}images/dragons/rising-star.webp`,
   },
   {
     name: 'Chess Champion',
     snacks: 1000,
-    image: `${baseUrl}images/dragons/chess-champion.png`,
+    image: `${baseUrl}images/dragons/chess-champion.webp`,
   },
 ];
 

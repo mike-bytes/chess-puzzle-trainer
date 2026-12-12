@@ -43,7 +43,7 @@
       <div class="teacher-character">
         <img
           class="teacher-avatar"
-          src="/images/dragons/quick-learner.png"
+          :src="TEACHER_IMAGE"
           alt="Your chess teacher"
         >
         <span class="teacher-name">Professor Puff</span>
@@ -82,6 +82,7 @@
 import { Chess } from 'chess.js';
 import ChessBoard from './ChessBoard.vue';
 import SpeechBubble from './SpeechBubble.vue';
+import { TEACHER_IMAGE } from '@/constants/teacher.js';
 
 export default {
   name: 'GuidedExample',
@@ -103,6 +104,7 @@ export default {
       currentMoveIndex: 0,
       positions: [],
       movesWithSan: [],
+      TEACHER_IMAGE,
     };
   },
 

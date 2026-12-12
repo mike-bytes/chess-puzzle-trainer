@@ -29,8 +29,8 @@ export const DRAGONLAND_SNOWFLAKES = Array.from({ length: 32 }, (_, index) => ({
 }));
 
 export const DRAGONLAND_MAP_IMAGES = {
-  original: 'dragonland-map.png',
-  christmas: 'dragonland-christmas.png',
+  original: 'dragonland-map.webp',
+  christmas: 'dragonland-christmas.webp',
 };
 
 export const DRAGONLAND_SCROLL_DURATION = 900;

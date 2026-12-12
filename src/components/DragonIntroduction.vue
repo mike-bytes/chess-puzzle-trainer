@@ -1,85 +1,90 @@
+
 <template>
   <section class="dragon-introduction">
     <div class="introduction-card">
-      <div class="introduction-header">
-        <div class="dragon-image-wrapper">
-          <img
-            class="dragon-image"
-            :src="dragonImage"
-            :alt="dragonAltText"
-            :class="{ hatching: stage === 'hatching' }"
-          >
-        </div>
+      <ImageLoading
+        v-if="stage === 'hatching'"
+        message="Your little dragon is hatching..."
+      />
 
-        <h2 class="introduction-title">
-          <span v-if="stage === 'naming'">A New Friend Has Arrived! 🥚</span>
-          <span v-else-if="stage === 'hatching'">Hatching... 🥚</span>
-          <span v-else>Welcome, {{ dragonName }}! ✨</span>
-        </h2>
+      <div
+        v-else
+        class="introduction-card"
+      >
+        <div class="introduction-header">
+          <div class="dragon-image-wrapper">
+            <img
+              class="dragon-image"
+              :src="dragonImage"
+              :alt="dragonAltText"
+              :class="{ hatching: stage === 'hatching' }"
+            >
+          </div>
 
-        <p
-          v-if="stage === 'naming'"
-          class="introduction-message"
-        >
-          Before we explore Dragonland together, your baby dragon needs a name.
-          What would you like to call them?
-        </p>
-        <p
-          v-else-if="stage === 'hatching'"
-          class="hatching-message"
-        >
-          {{ dragonName }} is hatching, please wait...
-        </p>
-        <p
-          v-else
-          class="welcome-message"
-        >
-          {{ dragonName }} is ready for adventure! Every great dragon starts
-          somewhere ♡
-        </p>
+          <h2 class="introduction-title">
+            <span v-if="stage === 'naming'">A New Friend Has Arrived! 🥚</span>
+            <span v-else-if="stage === 'hatching'">Hatching... 🥚</span>
+            <span v-else>Welcome, {{ dragonName }}! ✨</span>
+          </h2>
 
-        <form
-          v-if="stage === 'naming'"
-          class="name-form"
-          @submit.prevent="handleNameSubmit"
-        >
-          <label
-            for="dragon-name-input"
-            class="name-label"
-          >Dragon's name</label>
-          <input
-            id="dragon-name-input"
-            v-model="draftName"
-            class="name-input"
-            type="text"
-            maxlength="24"
-            placeholder="e.g. Ember"
-          >
           <p
-            v-if="nameError"
-            class="name-error"
+            v-if="stage === 'naming'"
+            class="introduction-message"
           >
-            {{ nameError }}
+            Before we explore Dragonland together, your baby dragon needs a name.
+            What would you like to call them?
           </p>
-          <button
-            type="submit"
-            class="button button-primary"
-            :disabled="!draftName.trim()"
+          <p
+            v-else
+            class="welcome-message"
           >
-            Name My Little Dragon →
-          </button>
-        </form>
+            {{ dragonName }} is ready for adventure! Every great dragon starts
+            somewhere ♡
+          </p>
 
-        <div
-          v-else
-          class="continue-wrapper"
-        >
-          <button
-            class="button button-primary"
-            @click="$emit('continue')"
+          <form
+            v-if="stage === 'naming'"
+            class="name-form"
+            @submit.prevent="handleNameSubmit"
           >
-            Continue to Dragonland →
-          </button>
+            <label
+              for="dragon-name-input"
+              class="name-label"
+            >Dragon's name</label>
+            <input
+              id="dragon-name-input"
+              v-model="draftName"
+              class="name-input"
+              type="text"
+              maxlength="24"
+              placeholder="e.g. Ember"
+            >
+            <p
+              v-if="nameError"
+              class="name-error"
+            >
+              {{ nameError }}
+            </p>
+            <button
+              type="submit"
+              class="button button-primary"
+              :disabled="!draftName.trim()"
+            >
+              Name My Little Dragon →
+            </button>
+          </form>
+
+          <div
+            v-else
+            class="continue-wrapper"
+          >
+            <button
+              class="button button-primary"
+              @click="$emit('continue')"
+            >
+              Continue to Dragonland →
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -88,30 +93,55 @@
 
 <script>
 import { DragonProfileService } from '../services/dragonProfileService.js';
+import ImageLoading from './ImageLoading.vue';
 
 export default {
   name: 'DragonIntroduction',
+
+  components: {
+    ImageLoading,
+  },
+
   emits: ['continue'],
+
   data() {
     return {
       stage: 'naming',
       draftName: '',
       nameError: null,
       profileService: null,
-      dragonImage: `${import.meta.env.BASE_URL}images/dragons/hatchling.png`,
+      dragonImage: `${import.meta.env.BASE_URL}images/dragons/hatchling.webp`,
       dragonAltText: 'A cute baby dragon hatchling',
     };
   },
+
   computed: {
     dragonName() {
       return this.profileService.state.name ?? 'little dragon';
     },
   },
+
   created() {
     this.profileService = new DragonProfileService();
     this.profileService.load();
   },
+
   methods: {
+    preloadDragonImage() {
+      return new Promise((resolve) => {
+        const image = new Image();
+
+        image.onload = resolve;
+        image.onerror = resolve;
+        image.src = this.dragonImage;
+
+        // Handle images already available in the browser cache.
+        if (image.complete) {
+          resolve();
+        }
+      });
+    },
+
     async handleNameSubmit() {
       const name = this.draftName.trim();
 
@@ -129,7 +159,7 @@ export default {
       this.stage = 'hatching';
 
       await this.$nextTick();
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      await this.preloadDragonImage();
 
       this.stage = 'welcomed';
     },
@@ -145,6 +175,11 @@ export default {
   min-height: 60vh;
   padding: 24px 16px;
   color: #494256;
+}
+
+.dragon-introduction :deep(.image-loading) {
+  min-height: 60vh;
+  border-radius: 16px;
 }
 
 .introduction-card {
@@ -302,6 +337,10 @@ export default {
   .dragon-introduction {
     min-height: auto;
     padding: 16px 12px;
+  }
+
+  .dragon-introduction :deep(.image-loading) {
+    min-height: 50vh;
   }
 
   .introduction-card {

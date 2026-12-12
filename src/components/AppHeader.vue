@@ -1,3 +1,4 @@
+
 <template>
   <header class="app-header">
     <div class="header-content">
@@ -53,7 +54,7 @@
 </template>
 
 <script>
-const baseUrl = import.meta.env.BASE_URL;
+import { DRAGON_EVOLUTION_STAGES } from '@/constants/dragonProfile.js';
 
 export default {
   name: 'AppHeader',
@@ -77,38 +78,17 @@ export default {
 
   computed: {
     currentStage() {
-      const stages = [
-        {
-          name: 'Hatchling',
-          image: `${baseUrl}images/dragons/hatchling.png`,
-        },
-        {
-          name: 'Curious',
-          image: `${baseUrl}images/dragons/curious.png`,
-        },
-        {
-          name: 'Quick Learner',
-          image: `${baseUrl}images/dragons/quick-learner.png`,
-        },
-        {
-          name: 'Clever Thinker',
-          image: `${baseUrl}images/dragons/clever-thinker.png`,
-        },
-        {
-          name: 'Rising Star',
-          image: `${baseUrl}images/dragons/rising-star.png`,
-        },
-        {
-          name: 'Chess Champion',
-          image: `${baseUrl}images/dragons/chess-champion.png`,
-        },
-      ];
-
       const selectedIndex =
         this.profile?.selectedStageIndex ?? this.profile?.levelIndex ?? 0;
 
-      return stages[selectedIndex] ?? stages[0];
+      return DRAGON_EVOLUTION_STAGES[selectedIndex] ?? DRAGON_EVOLUTION_STAGES[0];
     },
+  },
+
+  mounted() {
+    console.log('Profile:', this.profile);
+  console.log('Current stage:', this.currentStage);
+  console.log('Image URL:', this.currentStage.image);
   },
 };
 </script>
