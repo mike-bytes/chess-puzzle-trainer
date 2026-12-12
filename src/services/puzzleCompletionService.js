@@ -6,33 +6,60 @@ export class PuzzleCompletionService {
     this.dragonProfile = dragonProfile;
   }
 
+  getSelectedTheme(currentPuzzle) {
+    return (
+      currentPuzzle.theme ??
+      (Array.isArray(this.session.state.lesson.theme)
+        ? currentPuzzle.themes?.find((theme) =>
+            this.session.state.lesson.theme.includes(theme)
+          )
+        : this.session.state.lesson.theme)
+    );
+  }
+
+  recordIncorrectMove() {
+    const currentPuzzle = this.session.state.currentPuzzle;
+
+    if (!currentPuzzle) {
+      throw new Error('There is no active puzzle');
+    }
+
+    const selectedTheme = this.getSelectedTheme(currentPuzzle);
+
+    if (selectedTheme) {
+      this.puzzleRatings.recordPuzzleResult({
+        theme: selectedTheme,
+        puzzleRating: currentPuzzle.rating,
+        solvedWithoutMistakes: false,
+      });
+
+      this.puzzleRatings.save();
+    }
+
+    return {
+      selectedTheme,
+      puzzleRatings: this.puzzleRatings.state,
+    };
+  }
+
   completePuzzle() {
     if (!this.session.state.currentPuzzle) {
       throw new Error('There is no active puzzle');
     }
 
     const currentPuzzle = this.session.state.currentPuzzle;
-
-    if (!this.session.state.completed && !this.session.state.currentPuzzle) {
-      throw new Error('There is no active puzzle');
-    }
-
     const previousLevel = this.dragonProfile.state.level;
     const hadIncorrectMove = this.session.state.currentPuzzleHadIncorrectMove;
 
-    const selectedTheme =
-      currentPuzzle.theme ??
-      (Array.isArray(this.session.state.lesson.theme)
-        ? currentPuzzle.themes?.find((theme) =>
-            this.session.state.lesson.theme.includes(theme)
-          )
-        : this.session.state.lesson.theme);
+    const selectedTheme = this.getSelectedTheme(currentPuzzle);
 
-    if (selectedTheme) {
+    // Only clean completions need their rating recorded here.
+    // Incorrect results were already recorded on the first mistake.
+    if (!hadIncorrectMove && selectedTheme) {
       this.puzzleRatings.recordPuzzleResult({
         theme: selectedTheme,
         puzzleRating: currentPuzzle.rating,
-        solvedWithoutMistakes: !hadIncorrectMove,
+        solvedWithoutMistakes: true,
       });
 
       this.puzzleRatings.save();
